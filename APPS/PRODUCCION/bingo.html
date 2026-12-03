@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Clásico 75 Balotas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bingo-cell {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            user-select: none;
+            transition: all 0.15s ease;
+        }
+        .ball-badge {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Encabezado -->
+    <header class="bg-red-700 text-white py-4 shadow-md no-print">
+        <div class="container mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🎱</span>
+                <h1 class="text-2xl font-extrabold tracking-wider">BINGO CLÁSICO (75)</h1>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="switchTab('student')" id="btn-tab-student" class="px-4 py-2 bg-red-900 font-semibold rounded-lg shadow transition text-sm">Cartón Estudiante</button>
+                <button onclick="switchTab('teacher')" id="btn-tab-teacher" class="px-4 py-2 bg-red-600 font-semibold rounded-lg shadow hover:bg-red-800 transition text-sm">Balotera Docente</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="container mx-auto px-4 py-6 flex-grow">
+
+        <!-- VISTA ESTUDIANTE -->
+        <section id="view-student" class="space-y-6">
+            
+            <!-- Controles de creación -->
+            <div class="bg-white p-5 rounded-xl shadow-md max-w-lg mx-auto no-print">
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3 mb-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Tu Cartón de Juego</h2>
+                        <p class="text-xs text-slate-500">Elige cómo armar tu tabla B-I-N-G-O</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="generateRandomCard()" class="px-3 py-2 bg-red-600 text-white text-xs font-bold rounded-lg shadow hover:bg-red-700 transition">🎲 Aleatorio</button>
+                        <button onclick="toggleManualEditor()" class="px-3 py-2 bg-slate-700 text-white text-xs font-bold rounded-lg shadow hover:bg-slate-800 transition">✏️ Personalizar</button>
+                    </div>
+                </div>
+
+                <!-- Editor Manual (Oculto por defecto) -->
+                <div id="manual-editor" class="hidden border-t border-slate-200 pt-4 mt-3 space-y-3 text-xs">
+                    <p class="text-slate-600 font-medium">Ingresa 5 números sin repetir por columna (o deja vacío para llenar al azar):</p>
+                    <div class="grid grid-cols-5 gap-2 text-center font-bold text-red-700">
+                        <div>B (1-15)</div>
+                        <div>I (16-30)</div>
+                        <div>N (31-45)*</div>
+                        <div>G (46-60)</div>
+                        <div>O (61-75)</div>
+                    </div>
+                    <div id="manual-inputs" class="grid grid-cols-5 gap-2">
+                        <!-- Inputs generados por JS -->
+                    </div>
+                    <p class="text-[11px] text-slate-400">*En la columna N solo se usan 4 números porque el centro es LIBRE.</p>
+                    <button onclick="applyManualCard()" class="w-full py-2 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700">Aplicar Números al Cartón</button>
+                </div>
+            </div>
+
+            <!-- Cartón Visual -->
+            <div class="bg-white p-5 rounded-2xl shadow-lg max-w-md mx-auto border-4 border-red-700">
+                <div class="flex justify-between items-center mb-3">
+                    <span id="card-serial" class="text-xs font-mono font-bold text-slate-400">SERIAL: #0000</span>
+                    <div class="flex gap-2 no-print">
+                        <button onclick="clearMarks()" class="text-xs bg-slate-100 px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-200">Limpiar</button>
+                        <button onclick="window.print()" class="text-xs bg-slate-100 px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-200">🖨️ Imprimir</button>
+                    </div>
+                </div>
+
+                <!-- Cabecera BINGO -->
+                <div class="grid grid-cols-5 gap-2 mb-2 text-center">
+                    <div class="bg-red-700 text-white font-black text-2xl py-2 rounded-lg shadow">B</div>
+                    <div class="bg-red-700 text-white font-black text-2xl py-2 rounded-lg shadow">I</div>
+                    <div class="bg-red-700 text-white font-black text-2xl py-2 rounded-lg shadow">N</div>
+                    <div class="bg-red-700 text-white font-black text-2xl py-2 rounded-lg shadow">G</div>
+                    <div class="bg-red-700 text-white font-black text-2xl py-2 rounded-lg shadow">O</div>
+                </div>
+
+                <!-- Grilla 5x5 -->
+                <div id="bingo-grid" class="grid grid-cols-5 gap-2 bg-slate-200 p-2 rounded-xl">
+                    <!-- Celdas generadas por JS -->
+                </div>
+
+                <!-- Alerta de Victoria -->
+                <div id="win-banner" class="hidden mt-4 p-3 bg-amber-100 border-2 border-amber-500 text-amber-900 rounded-xl text-center font-extrabold animate-bounce">
+                    🎉 ¡TIENES BINGO! 🎉
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA DOCENTE (BALOTERA Y TABLERO DE CONTROL) -->
+        <section id="view-teacher" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                
+                <!-- Panel Izquierdo: Balotera -->
+                <div class="bg-white p-6 rounded-xl shadow-md flex flex-col items-center justify-between text-center">
+                    <div class="w-full">
+                        <h2 class="text-lg font-bold text-slate-800">Balotera Oficial</h2>
+                        <p class="text-xs text-slate-500">Balotas restantes: <span id="remaining-count" class="font-bold text-red-600">75</span> / 75</p>
+                    </div>
+
+                    <!-- Balota Actual -->
+                    <div class="my-6">
+                        <div id="current-ball" class="w-36 h-36 rounded-full bg-gradient-to-br from-red-600 to-red-800 text-white flex flex-col items-center justify-center shadow-xl border-4 border-amber-400 mx-auto">
+                            <span id="ball-letter" class="text-2xl font-black tracking-widest opacity-90">-</span>
+                            <span id="ball-number" class="text-5xl font-black leading-none">--</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full space-y-2">
+                        <button onclick="drawNextBall()" id="btn-draw" class="w-full py-3 bg-red-600 text-white font-extrabold rounded-xl shadow-lg hover:bg-red-700 transition text-lg">🎱 Sacar Balota</button>
+                        <button onclick="resetTeacherGame()" class="w-full py-2 bg-slate-200 text-slate-700 font-semibold rounded-lg hover:bg-slate-300 transition text-xs">Reiniciar Juego Completo</button>
+                    </div>
+
+                    <!-- Últimas 5 balotas -->
+                    <div class="w-full mt-6 pt-4 border-t border-slate-200">
+                        <span class="text-xs font-bold text-slate-500 block mb-2">Últimas 5 balotas:</span>
+                        <div id="recent-balls" class="flex justify-center gap-2 min-h-[36px]">
+                            <span class="text-xs text-slate-400 italic">Sin jugadas</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel Derecho: Tablero Maestro de Registro (1-75) -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-bold text-slate-800">Tablero de Registro (1 al 75)</h2>
+                        <span class="text-xs bg-slate-100 px-3 py-1 rounded-full font-semibold text-slate-600">Cantadas: <span id="called-total" class="text-red-600">0</span></span>
+                    </div>
+
+                    <div id="master-board" class="space-y-2">
+                        <!-- Filas B, I, N, G, O generadas por JS -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400 no-print">
+        Bingo Clásico 75 Balotas • Herramienta Interactiva para el Aula
+    </footer>
+
+    <script>
+        // ================= ESTADO GLOBAL =================
+        let cardMatrix = []; // 5 filas x 5 columnas
+        let markedMatrix = []; // boolean 5x5
+        let availableBalls = [];
+        let calledBalls = [];
+
+        const COLUMNS = [
+            { letter: 'B', min: 1, max: 15 },
+            { letter: 'I', min: 16, max: 30 },
+            { letter: 'N', min: 31, max: 45 },
+            { letter: 'G', min: 46, max: 60 },
+            { letter: 'O', min: 61, max: 75 }
+        ];
+
+        // ================= NAVEGACIÓN =================
+        function switchTab(tab) {
+            const vStudent = document.getElementById('view-student');
+            const vTeacher = document.getElementById('view-teacher');
+            const bStudent = document.getElementById('btn-tab-student');
+            const bTeacher = document.getElementById('btn-tab-teacher');
+
+            if (tab === 'student') {
+                vStudent.classList.remove('hidden');
+                vTeacher.classList.add('hidden');
+                bStudent.className = "px-4 py-2 bg-red-900 font-semibold rounded-lg shadow transition text-sm";
+                bTeacher.className = "px-4 py-2 bg-red-600 font-semibold rounded-lg shadow hover:bg-red-800 transition text-sm";
+            } else {
+                vStudent.classList.add('hidden');
+                vTeacher.classList.remove('hidden');
+                bStudent.className = "px-4 py-2 bg-red-600 font-semibold rounded-lg shadow hover:bg-red-800 transition text-sm";
+                bTeacher.className = "px-4 py-2 bg-red-900 font-semibold rounded-lg shadow transition text-sm";
+            }
+        }
+
+        // ================= LÓGICA DEL CARTÓN (ESTUDIANTE) =================
+        function getRandomNumbers(min, max, count) {
+            const pool = [];
+            for (let i = min; i <= max; i++) pool.push(i);
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            return pool.slice(0, count);
+        }
+
+        function generateRandomCard() {
+            cardMatrix = Array.from({ length: 5 }, () => Array(5).fill(null));
+            markedMatrix = Array.from({ length: 5 }, () => Array(5).fill(false));
+
+            for (let col = 0; col < 5; col++) {
+                const nums = getRandomNumbers(COLUMNS[col].min, COLUMNS[col].max, 5);
+                for (let row = 0; row < 5; row++) {
+                    if (col === 2 && row === 2) {
+                        cardMatrix[row][col] = 'FREE';
+                        markedMatrix[row][col] = true;
+                    } else {
+                        cardMatrix[row][col] = nums[row];
+                    }
+                }
+            }
+            document.getElementById('card-serial').innerText = `SERIAL: #${Math.floor(1000 + Math.random() * 9000)}`;
+            renderCard();
+        }
+
+        function renderCard() {
+            const grid = document.getElementById('bingo-grid');
+            grid.innerHTML = '';
+
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    const val = cardMatrix[row][col];
+                    const isMarked = markedMatrix[row][col];
+                    const cell = document.createElement('div');
+
+                    if (val === 'FREE') {
+                        cell.className = "bingo-cell bg-amber-400 text-red-900 rounded-lg shadow-inner text-xs sm:text-sm font-black border-2 border-amber-500";
+                        cell.innerHTML = "★<br>LIBRE";
+                    } else {
+                        cell.className = `bingo-cell rounded-lg shadow cursor-pointer text-xl sm:text-2xl border ${
+                            isMarked 
+                            ? 'bg-red-600 text-white border-red-800 scale-95 ring-2 ring-amber-400' 
+                            : 'bg-white text-slate-800 border-slate-300 hover:bg-red-50'
+                        }`;
+                        cell.innerText = val;
+                        cell.onclick = () => toggleCell(row, col);
+                    }
+                    grid.appendChild(cell);
+                }
+            }
+            checkBingoWin();
+        }
+
+        function toggleCell(row, col) {
+            markedMatrix[row][col] = !markedMatrix[row][col];
+            renderCard();
+        }
+
+        function clearMarks() {
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    markedMatrix[r][c] = (r === 2 && c === 2);
+                }
+            }
+            renderCard();
+        }
+
+        function checkBingoWin() {
+            let hasWin = false;
+
+            // Filas y Columnas
+            for (let i = 0; i < 5; i++) {
+                if (markedMatrix[i].every(Boolean)) hasWin = true;
+                if ([0, 1, 2, 3, 4].every(r => markedMatrix[r][i])) hasWin = true;
+            }
+            // Diagonales
+            if ([0, 1, 2, 3, 4].every(i => markedMatrix[i][i])) hasWin = true;
+            if ([0, 1, 2, 3, 4].every(i => markedMatrix[i][4 - i])) hasWin = true;
+
+            const banner = document.getElementById('win-banner');
+            if (hasWin) banner.classList.remove('hidden');
+            else banner.classList.add('hidden');
+        }
+
+        // ================= EDITOR MANUAL DE CARTÓN =================
+        function buildManualInputs() {
+            const container = document.getElementById('manual-inputs');
+            container.innerHTML = '';
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    if (row === 2 && col === 2) {
+                        const freeBox = document.createElement('div');
+                        freeBox.className = "bg-amber-100 text-amber-800 font-bold flex items-center justify-center rounded border border-amber-300 text-[10px]";
+                        freeBox.innerText = "LIBRE";
+                        container.appendChild(freeBox);
+                    } else {
+                        const input = document.createElement('input');
+                        input.type = 'number';
+                        input.min = COLUMNS[col].min;
+                        input.max = COLUMNS[col].max;
+                        input.placeholder = `${COLUMNS[col].min}-${COLUMNS[col].max}`;
+                        input.id = `inp-${row}-${col}`;
+                        input.className = "w-full p-1 text-center border border-slate-300 rounded focus:outline-none focus:border-red-500";
+                        container.appendChild(input);
+                    }
+                }
+            }
+        }
+
+        function toggleManualEditor() {
+            const editor = document.getElementById('manual-editor');
+            editor.classList.toggle('hidden');
+        }
+
+        function applyManualCard() {
+            const newMatrix = Array.from({ length: 5 }, () => Array(5).fill(null));
+            
+            for (let col = 0; col < 5; col++) {
+                const { min, max } = COLUMNS[col];
+                const usedInCol = new Set();
+                const fallbackPool = getRandomNumbers(min, max, 5);
+
+                for (let row = 0; row < 5; row++) {
+                    if (row === 2 && col === 2) {
+                        newMatrix[row][col] = 'FREE';
+                        continue;
+                    }
+                    const inp = document.getElementById(`inp-${row}-${col}`);
+                    const val = parseInt(inp.value);
+
+                    if (!isNaN(val)) {
+                        if (val < min || val > max) {
+                            alert(`El número ${val} no pertenece a la columna ${COLUMNS[col].letter} (${min}-${max}).`);
+                            return;
+                        }
+                        if (usedInCol.has(val)) {
+                            alert(`El número ${val} está repetido en la columna ${COLUMNS[col].letter}.`);
+                            return;
+                        }
+                        usedInCol.add(val);
+                        newMatrix[row][col] = val;
+                    }
+                }
+
+                // Rellenar espacios vacíos sin repetir
+                for (let row = 0; row < 5; row++) {
+                    if (newMatrix[row][col] === null) {
+                        const filler = fallbackPool.find(n => !usedInCol.has(n));
+                        usedInCol.add(filler);
+                        newMatrix[row][col] = filler;
+                    }
+                }
+            }
+
+            cardMatrix = newMatrix;
+            clearMarks();
+            document.getElementById('manual-editor').classList.add('hidden');
+            document.getElementById('card-serial').innerText = `SERIAL: #MANUAL-${Math.floor(100 + Math.random() * 900)}`;
+        }
+
+        // ================= LÓGICA DE LA BALOTERA (DOCENTE) =================
+        function initTeacherBoard() {
+            const board = document.getElementById('master-board');
+            board.innerHTML = '';
+
+            COLUMNS.forEach(col => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = "flex items-center gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200";
+
+                const letterBadge = document.createElement('div');
+                letterBadge.className = "w-8 h-8 flex-shrink-0 bg-red-700 text-white font-black rounded-md flex items-center justify-center shadow-sm";
+                letterBadge.innerText = col.letter;
+                rowDiv.appendChild(letterBadge);
+
+                const numsWrap = document.createElement('div');
+                numsWrap.className = "flex flex-wrap gap-1.5";
+
+                for (let n = col.min; n <= col.max; n++) {
+                    const numCell = document.createElement('span');
+                    numCell.id = `board-num-${n}`;
+                    numCell.className = "w-7 h-7 text-xs font-bold rounded-full flex items-center justify-center bg-white text-slate-400 border border-slate-200 transition";
+                    numCell.innerText = n;
+                    numsWrap.appendChild(numCell);
+                }
+
+                rowDiv.appendChild(numsWrap);
+                board.appendChild(rowDiv);
+            });
+        }
+
+        function resetTeacherGame() {
+            availableBalls = [];
+            calledBalls = [];
+            for (let i = 1; i <= 75; i++) availableBalls.push(i);
+
+            document.getElementById('ball-letter').innerText = '-';
+            document.getElementById('ball-number').innerText = '--';
+            document.getElementById('remaining-count').innerText = '75';
+            document.getElementById('called-total').innerText = '0';
+            document.getElementById('recent-balls').innerHTML = '<span class="text-xs text-slate-400 italic">Sin jugadas</span>';
+            document.getElementById('btn-draw').disabled = false;
+            document.getElementById('btn-draw').classList.remove('opacity-50');
+
+            initTeacherBoard();
+        }
+
+        function getLetterForNumber(num) {
+            if (num <= 15) return 'B';
+            if (num <= 30) return 'I';
+            if (num <= 45) return 'N';
+            if (num <= 60) return 'G';
+            return 'O';
+        }
+
+        function drawNextBall() {
+            if (availableBalls.length === 0) {
+                alert("¡Ya salieron todas las 75 balotas!");
+                return;
+            }
+
+            const idx = Math.floor(Math.random() * availableBalls.length);
+            const num = availableBalls.splice(idx, 1)[0];
+            const letter = getLetterForNumber(num);
+
+            calledBalls.unshift({ letter, num });
+
+            // Actualizar Balota Grande
+            document.getElementById('ball-letter').innerText = letter;
+            document.getElementById('ball-number').innerText = num;
+            document.getElementById('remaining-count').innerText = availableBalls.length;
+            document.getElementById('called-total').innerText = calledBalls.length;
+
+            // Iluminar en Tablero Maestro
+            const boardCell = document.getElementById(`board-num-${num}`);
+            if (boardCell) {
+                boardCell.className = "w-7 h-7 text-xs font-black rounded-full flex items-center justify-center bg-red-600 text-white shadow scale-110 ring-2 ring-amber-400 transition";
+            }
+
+            // Actualizar últimas 5
+            const recentDiv = document.getElementById('recent-balls');
+            recentDiv.innerHTML = '';
+            calledBalls.slice(0, 5).forEach((b, i) => {
+                const badge = document.createElement('span');
+                badge.className = `ball-badge ${i === 0 ? 'bg-amber-400 text-red-950 ring-2 ring-red-600' : 'bg-slate-200 text-slate-700'}`;
+                badge.innerText = `${b.letter}${b.num}`;
+                recentDiv.appendChild(badge);
+            });
+
+            if (availableBalls.length === 0) {
+                document.getElementById('btn-draw').disabled = true;
+                document.getElementById('btn-draw').classList.add('opacity-50');
+            }
+        }
+
+        // ================= INICIALIZACIÓN =================
+        window.onload = function() {
+            buildManualInputs();
+            generateRandomCard();
+            resetTeacherGame();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NUEVO HORIZONTE IED Reportes de convivencia</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --nh-blue: #0077c8;
+      --nh-yellow: #fdb813;
+      --nh-green: #39a935;
+      --nh-dark-blue: #004b87;
+    }
+
+    body {
+      background-color: #f4f6f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+    }
+
+    /* Encabezado Institucional */
+    .header-institutional {
+      background: linear-gradient(135deg, var(--nh-dark-blue) 0%, var(--nh-blue) 100%);
+      color: white;
+      padding: 1.2rem 1rem;
+      border-bottom: 5px solid var(--nh-yellow);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .header-title {
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      font-size: 1.6rem;
+      text-transform: uppercase;
+      margin: 0;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .header-subtitle {
+      font-size: 1.05rem;
+      color: #e0f2fe;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* Card Principal */
+    .main-card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+      overflow: hidden;
+      background: white;
+    }
+
+    .btn-institutional {
+      background-color: var(--nh-blue);
+      color: white;
+      font-weight: 600;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-institutional:hover {
+      background-color: var(--nh-dark-blue);
+      color: white;
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="header-institutional mb-4">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div>
+          <h1 class="header-title">NUEVO HORIZONTE IED Reportes de convivencia</h1>
+          <div class="header-subtitle"><i class="bi bi-shield-check me-1"></i> Sistema de Control y Seguimiento Convivencial</div>
+        </div>
+      </div>
+      <div class="text-end d-none d-sm-block">
+        <span class="badge bg-light text-dark px-3 py-2 rounded-pill shadow-sm fw-normal fs-6">
+          <i class="bi bi-building me-1 text-primary"></i> Jornada Tarde
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mb-5">
+    <div class="main-card p-4">
+
+      <!-- FORMULARIO DE REPORTE -->
+      <div id="formSection">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+          <h4 class="fw-bold text-primary m-0"><i class="bi bi-plus-circle me-2"></i>Nuevo Reporte Convivencial</h4>
+        </div>
+
+        <form id="reporteForm" class="needs-validation" novalidate>
+          <div class="row g-3">
+            
+            <!-- FECHA Y HORA -->
+            <div class="col-md-6">
+              <label for="fechaReporte" class="form-label fw-semibold">Fecha y Hora</label>
+              <input type="datetime-local" class="form-control" id="fechaReporte" required>
+            </div>
+
+            <!-- SELECCIÓN DE DOCENTE -->
+            <div class="col-md-6">
+              <label for="selectDocente" class="form-label fw-semibold">Docente que Reporta</label>
+              <select class="form-select" id="selectDocente" required>
+                <option value="" selected disabled>-- Selecciona el docente --</option>
+              </select>
+            </div>
+
+            <!-- SELECCIÓN DE CURSO -->
+            <div class="col-md-6">
+              <label for="selectCurso" class="form-label fw-semibold">Curso / Grado</label>
+              <select class="form-select" id="selectCurso" required>
+                <option value="" selected disabled>-- Selecciona un curso --</option>
+              </select>
+            </div>
+
+            <!-- SELECCIÓN DE ESTUDIANTE -->
+            <div class="col-md-6">
+              <label for="selectEstudiante" class="form-label fw-semibold">Estudiante</label>
+              <select class="form-select" id="selectEstudiante" required disabled>
+                <option value="" selected disabled>-- Primero selecciona un curso --</option>
+              </select>
+            </div>
+
+            <!-- TIPO DE FALTA -->
+            <div class="col-md-12">
+              <label for="selectFalta" class="form-label fw-semibold">Tipo de Falta</label>
+              <select class="form-select" id="selectFalta" required>
+                <option value="" selected disabled>-- Selecciona el tipo de falta --</option>
+                <option value="Impuntualidad">Impuntualidad</option>
+                <option value="Inasistencia">Inasistencia</option>
+                <option value="Uso inadecuado del celular">Uso inadecuado del celular</option>
+                <option value="Incumplimiento académico">Incumplimiento académico</option>
+                <option value="Indisciplina">Indisciplina</option>
+                <option value="Falta de uniforme">Falta de uniforme</option>
+                <option value="Ausencia de materiales">Ausencia de materiales</option>
+                <option value="Evasión de clase">Evasión de clase</option>
+                <option value="Daño de recursos">Daño de recursos</option>
+              </select>
+            </div>
+
+            <!-- OBSERVACIÓN ADICIONAL -->
+            <div class="col-md-12">
+              <label for="observacionReporte" class="form-label fw-semibold">Observaciones / Detalles (Opcional)</label>
+              <textarea class="form-control" id="observacionReporte" rows="3" placeholder="Escribe detalles adicionales de la situación o acuerdos realizados..."></textarea>
+            </div>
+
+          </div>
+
+          <div class="mt-4 pt-2 text-end">
+            <button type="submit" class="btn btn-institutional btn-lg shadow-sm">
+              <i class="bi bi-check-circle-fill me-1"></i> Guardar Reporte
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MODAL DE CONFIRMACIÓN -->
+  <div class="modal fade" id="modalPostReporte" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-check-circle me-2"></i>Reporte Guardado Exitosamente</h5>
+        </div>
+        <div class="modal-body text-center py-4">
+          <i class="bi bi-file-earmark-check text-success display-3 mb-3"></i>
+          <p class="fs-5 mb-1">El reporte de convivencia ha sido registrado en el sistema.</p>
+          <p class="text-muted small">¿Deseas registrar un nuevo reporte?</p>
+        </div>
+        <div class="modal-footer justify-content-center bg-light">
+          <button type="button" class="btn btn-institutional px-4" id="btnEnviarOtro">
+            <i class="bi bi-plus-lg me-1"></i> Enviar Otro Reporte
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const URL_WEBHOOK_GOOGLE = "https://script.google.com/macros/s/AKfycbwDCg9TdOrk0OTyoDZFR3lfsY-Ijt6IbcX4Y8n1OHciir9JLkTXsY0WSC8WbbBYKAy3ag/exec";    
+    
+    // LISTA DE DOCENTES
+    const listaDocentes = [
+      "ALBERTO PERALTA", "ANA AGUILAR", "ANGELA BEJARANO", "DANIEL FORERO",
+      "DIANA MONROY", "DORA VANEGAS", "FRANCISCO JAVIER FINO AGUDELO", "GERSON MATEUS",
+      "GLORIA BLANCO", "GLORIA GARZON", "JESUS HERMIDA", "JULIO GARCIA",
+      "LAURA SANTOS", "LILIANA ALEXANDRA ROJAS", "LUIS URBINA", "NELMA RUBIANO",
+      "OSCAR ARDILA", "RICARDO ARDILA", "ROBINSON GALICIA", "RUBY BARAHONA",
+      "SANDRA MILENA AMANO", "ZOBEIDA LATORRE"
+    ];
+
+    // BASE DE DATOS COMPLETA DE ESTUDIANTES JORNADA TARDE (COLEGIO NUEVO HORIZONTE IED)
+    const estudiantesData = {
+      "601": ["ANIBAL JAMAICA JUNIOR JOSE","BERNAL MARTINEZ ANGIE DANIELA","BLANCO RANGEL ADRIANA ","CADENA BUSTAMANTE RAFAEL ENRIQUE","CADENA ROJAS SHARLOTH ALEJANDRA","CARRERO GUALTEROS JHOAN SEBASTIAN","CORREA DIAZ WISARD DAVID","CRISTALINO CHAVEZ GUSTAVO ALFONSO","GUERRERO CERVANTES FREYDDER YUNIOR","HERRERA BADILLO DAMIAN JOSE","JIMENEZ VIDES BRAYAN YESID","LAZARO VELAIDES JASBLEIDY ","MARTINEZ CRUZ LUIS HERNAN","MEJIA OLIVEROS YILENA YURITH","MENDEZ ADAMES MATIAS ","MORALES ATENCIO SEBASTIAN JOSUE","NEIRA MORERA ANDERSON ","ORDOÑEZ GARZON MARIA JOSE","PINTO PEREZ VICTORIA SARAI","RAMIREZ PULGAR DEYLAN AMTWAN","ROSALES AMADO SARA MARIA","SANDOVAL HERNANDEZ JUAN BAUTISTA","SIERRA GONZALEZ HERNAN DAVID","SILVA CHINCHILLA ARANZA SOFIA","SOLAR USMA DANIEL STIVEN","SUAREZ ROMERO WILLIAM DANIEL","TAPIA MERCADO LORHEIDYS ","VELASQUEZ TEJADA GABRIEL EDUARDO","VELAZCO FLORES ABRAHAM JESUS","VITOLA MOVILLA AYLEN JHOANA"],
+      "602": ["ALVARADO MONTERROZA JORGE SAMHIR","BELEÑO BELEÑO YABIL ANDRES","BERROCAL NIEVES MAYTE LUCIA","CAJAMARCA ROZO YISETH DAYANNA","CARDOZO PINEDA MAIKOL STIVEN","CASTILLO MUJICA LUIS DAVID","CHIQUILLO TEHERAN ARLEDIS YILIE","CHIRINOS VALERA KIMBERLY MARIA","DURAN DURAN DAVID ALEJANDRO","FARFAN ROJAS MIGUEL ANGEL","FRIAS LUNA YONATHAN XAVIER","FUENTES GUZMAN VALERIA SOFIA","GAMBINDO GOMEZ LAURA VALENTINA","GONZALEZ RUIZ JEAMPIERRE ","GUERRA ANGULO ISAAC DAVID","GUERRA BRAVO SANTIAGO ","HERREÑO OLIVARES MARIA FERNANDA","JIMENEZ ARRIETA NATHALY ","LOMELIN REY MARYI ALEJANDRA","LUNA MANJARREZ SARA VALENTINA","MEJIA MEJIA KENIA CAMILA","MIRANDA SANCHEZ MERILYN JULIETH","MONTALVO TORO DALLANA SOFIA","MORENO ORTIZ SHARID NICOLE","PAEZ BELTRAN JOSE JAIRO","PANQUEVA GALLO DAVID ALEJANDRO","PANQUEVA GALLO MIGUEL ANGEL","SANTIESTEBAN BOYACA SOFIA ","SEVERICHE MONTES LEANDRO MANUEL","VELA YAIMA JOSE ALEJANDRO","VELAIDES BRU JORGE LUIS","VELAIDES VIVEROS GABRIEL JOSE"],
+      "603": ["AYALA BAUTISTA SARA VALENTINA","BARRIOS MORILLO JOSE GREGORIO","CAMARGO LOPEZ DIEGO ALEXANDER","CHAPARRO FONSECA DUBAN DANIEL","CRESPO CASTELLANOS JARLIN JHOAN","GONZALEZ CARDENAS JULIAN ESTIF","GONZALEZ CORPUS KATERINE SOFIA","GONZALEZ MORALES PABLO MANUEL","HERNANDEZ HERNANDEZ FATIMA MARIANGEL","HERNANDEZ HERNANDEZ FAVIANA MARBIOLIS","HERNANDEZ MARTINEZ JOHN MARLON","JIMENEZ PEREZ JOSE DAVID","JULIO CAMPO GARRYNEBIL ","LLOVERA FIGUERA RAYNELLYS SOFIA","MARTINEZ HERNANDEZ DAYANA MILAGROS","MEDINA ROJAS JHON SEBASTIAN","MENDOZA BASTIDAS JEREMMY SAID","MONSALVE HINESTROSA GRICELYS NAYARITH","MONTES MERCADO ELIECER DARIO","OÑATE HINESTROSA LIBER DANIEL","PEÑA LOPEZ MARIA ISABEL","QUIJANO MARTINEZ CRISTIAN DAVID","RAMIREZ FRANCO JUAN DANIEL","SEGURA LEGUIZAMON JERONIMO ","SILVA DIAZ BELKYS LILIANA","TELLEZ PULIDO JHON ESTIVEN","VALBUENA MONTANER MIA YOLANDA","VARGAS PEREZ JHONN HENRY"],
+      "604": ["ALBORNOZ SANCHEZ LINA GABRIELA","ARAUJO PALACIOS JUAN PABLO","ARCAYA PEÑA JHORMARI VALENTINA","ARCAYA PEÑA LAURIMAR VALENTINA","BARRETO ACUÑA JEANKEINER ALEJANDRO","BATISTA DIAZ EMILY VALENTINA","CARDENAS VELANDIA JUAN MANUEL","CASTILLO SANDOVAL ANAMARIA ","CHAVES MONTES ALESSANDRO ","FERRER DIAZ SAMY VALENTINA","FRIAS LUNA YOHAN GABRIEL","GARCIA RODRIGUEZ ANDRES CAMILO","GARZON HERNANDEZ SNEIDER ","GUERRERO PICON SARAI SABRINA","INDABURO VEGA JHOSTIN SMITH","LEMUS GUERRA MARIA ANGEL","LEON TIBABIJO MIKEL JOSE","LOPEZ CAMARGO JUAN MIGUEL","LOPEZ NAVARRO DAYROVIS PAOLA","LOZANO MARIN LUCAS MOISES","MARTINEZ MENDEZ JOSE ALEJANDRO","MEDINA UZCATEGUI CRISTOPHER HERNAN","MENDOZA GUERRERO JUAN JOSE","MONTILLA CARRUIDO JOSCAR JESUS","MORENO CASTRO DANA SOFIA","MUÑOZ GUTIERREZ SERGIO ALEJANDRO","NIETO CHAVES SARA ESTEFANIA","PENSO SANCHEZ EDUARDO ENRIQUE","TEJEDOR ORTEGA JUAN DAVID","VIELMA NAVAS DIEGO ALEXANDER","VILLALOBOS MEJIA GERALDINE "],
+      "701": ["ALARCON OCHOA SHARID VALERIA","ARAGON QUINTERO ROBINSON DAMIAN","BARRIOS PÉREZ JOSE ALEJANDRO","BLANCO BARRIOS NIKOL CRISMARY","BUITRAGO MORA JHAN CARLOS","CADENA VILLARREAL EILEEN SOFIA","CARIPA ROMERO JHEYBERTH JOSUE","CASALLAS OSORIO YIMI ALEJANDRO","CHIRINOS YANEZ AINHOA ISABELLA","GARCIA ZABALA ZHARICK ","GIL MARROQUIN BRANDON SMITH","GOMEZ TORO CARMEN CECILIA","GRUESO ALVARADO JUAN MANUEL","GUTIERREZ PARRA SEBASTIAN DAVID","JIMENEZ ARRIETA NILSON ENRIQUE","LEON GOMEZ ANDRES FELIPE","LEYTON LOPEZ MARIANA ","LOPEZ NAVARRO LEINER EDUARDO","LUNA MORA FRANYER DAVID","MARTINEZ AREVALO ANABELLA MICHEL","MOLINA PEREZ ANGEL ANDRES","MORAN FINOL ANGEL ENRIQUE","MORENO TUIRAN ANTONELLA ","NOGUERA PALENCIA CRISTIAN JOSE","OLAYA MUÑOZ JOHAN SANTIAGO","OSORIO LEMUS MIGUEL ANGEL","PADILLA BALTAZAR DANY MARCELA","PAJOY QUILINDO JOSEPH MATIAS","ROMERO MARTINEZ GONZALO JOSE","SERPA SOLANO SANTIAGO ","SILVA CHINCHILLA ELIEZER DANIEL","TINOCO MARTINEZ SOL DANIELA","ZUÑIGA FERIA OMAIRA PAOLA"],
+      "702": ["AMAYA GONZALEZ ABRAHAM ALEJANDRO","ANGARITA AMESTY VALERIA SOFIA","ANGULO ROJAS OMAR ANDREY","BERROCAL WILCHES LAURA SOFIA","CASTILLA DORIA VALERIA ","CORREA MARTINEZ DIANA MARIA","CRESPO CASTELLANO ARCANGEL MIGUEL","DUARTE FERNANDEZ MAICOL STIVEN","GOMEZ PEREIRA KEIVER ALEXANDER","GONZALEZ CASTAÑEDA MARIA ALEJANDRA","JEREZ ALVAREZ OMAIRA VALENTINA","JIMENEZ GUERRERO NATALIE ISABEL","LEMUS RODRIGUEZ SARA SOFIA","LIMAS PRIETO MARIAM NICOLLE","LOPEZ PRIETO MIGUEL ANGEL","LOPEZ ROMERO NAHOMI SUSANA","MACIAS CARO HENRY SAMUEL","MARTINEZ CUEVAS DILAN STIVEN","MEDINA ARTUNDUAGA SARA SOFIA","MERCADO PEREZ EMILIANO JOSE","MERCADO TORRES LUIS FERNANDO","MOLINA ROMERO DAIVERT SANTIAGO","MOYANO URREGO NATALY LORENA","NARES OLIVERO YEIDER DAVID","NARVAEZ CARDENAS LINDA DANNA","PEREZ ROMERO MIA CAROLINA","QUINTERO PARRA CHARIDT VALENTINA","REYES CASTRO MARIA FERNANDA","RINCON MORENO ERICA YICED","SIERRA PADILLA DUVAN FELIPE","SILVA CHINCHILLA SAMUEL DAVID","VANEGAS MEJIA KEINER CAMILO","VERGARA ANAYA DANYEL SOFIA"],
+      "703": ["ARTEAGA DIAZ YORWIN LEONEL","BELAIDES AREVALO FRANYELY PAOLA","BENAVIDES NIETO MILEIDIS ","BERNAL QUIÑONEZ TANIA SOFIA","CASTAÑEDA LADINO YOJAN ALEXANDER","CHAPARRO SANJUAN AMY SAMANTHA","CHILITO MARTINEZ IBETH SARAY","CUADROS ALVARADO YEINER ANDRES","ECHEVERRIA ORTEGA KERLIANYS ISLEIDIS","FERRER VALERA YOELY YURIANNY","GARCIA ZABALA MARIA PAULA","HIDALGO HERNANDEZ LIZETH LORENA","HOYOS MORAN JULIA ZARAY","LOZANO MARIN MATEO DAVID","MARTINEZ GARCIA SAMUEL ENRIQUE","MEJIA PARRA JUAN JOSE","MONTIEL MENDOZA BRAYAN STIVEN","MONTILLA CARRUIDO JOSWILL ANDRES","MORALES ZAPATA DARIANA LUCIA","MORENO VARGAS JOHAN ALEXANDER","MUÑOZ HERNANDEZ VALERY ","PEREZ PEDROZO EDILBERTO DE JESUS","RODRIGUEZ CICERO GABRIELA ","SANCHEZ MORILLO KELVIS ENRIQUE","SANDOVAL CHACUE YURI NATALIA","SILVA MONTIEL MARLON JOSE","TABORDA PACHECO CARLOS EDUARDO","UNRIZA OLIVEROS ALEXANDRA ","VIUCHE YATE KEVIN SANTIAGO"],
+      "801": ["AMARILLO CORREDOR JOHAN DAVID","BERROCAL NIEVES VALERIA SOFIA","BRACHO MANRIQUE NICOLE DEL CARMEN","BRAVO GARCIA EILER NEOMAR","ENSUNCHO BERROCAL IVAN ANDRES","FRIAS LUNA YEIDERSON ALEXANDER","GIL MARROQUIN ALISON BRISNEY","GOURIYU ESCORCIA JORGE LUIS","GUALTEROS RODRIGUEZ MIGUEL ANGEL","LARA ALVAREZ ORIANA ","MARQUEZ CASTILLO CHANTAL CAMILA","MARTINEZ FLOREZ MARIA FERNANDA","MERCADO SANCHEZ SEBASTIAN ","MONTES MERCADO YUNEIDI ","MUÑOZ GUTIERREZ MARA CATALINA","NOGUERA SERPA ANDRES FELIPE","OLASCUAGA CASTRO LUCIANA ","OVIEDO MURILLO SAMARA ","PARRA CAMACHO CRISTIAN ANDRES","PATERNINA PAGUANA LUIS FERNANDO","PEREZ GONZALEZ SAMUEL STEBEEN","PINTO SANABRIA LUNA BRIGITH","RAMOS JULIO ERICK SAMIR","RODRIGUEZ DEVIA JULIAN FELIPE","RODRIGUEZ GONZALEZ JASON HEYWAR","ROYERO SERPA TALIANA YULIETH","SERNA CASTELLANOS FRANCY ESNEDA","SEVERICHE MONTES MARIA ANGEL","SOLER ORJUELA KEVIN ERNESTO","VALDES GUERRA LAURA SOFIA","VARGAS PRADA EMILY ALEXANDRA","VELAZCO FLORES ANAIS SOFIA"],
+      "802": ["ALMARALES PEÑA SHAIRA MYCHEL","ALVAREZ ARAGON KIMBERLY SHIRLEY","ATENCIO BLANCO ANA MARIA","BERROCAL WILCHEZ LUIS MIGUEL","CADENA ROJAS MARIA CAMILA","CARRUIDO REBOLLEDO ALYELIN MILAGROS","DIAZ PARRA JUAN ANTONIO","GARZON CAMACHO ESTEFANY CAMILA","GONZALEZ MOJICA DANA SOFIA","HINCAPIE EPIAYU NELVANA ","MACIAS CARO HANNA GABRIELA","MANRIQUE VARGAS CAMILO ANDRES","MARTINEZ JAMAICA YOCELIN FABIANA","MARTINEZ PEÑA JOHAN SNEIDER","MAYORAL ORTIZ YORDAN MICHEL","MEDINA ALVARADO KEIDI MICHEL","MEDINA PEREZ CHELSY MISHEL","MEDINA UZCATEGUI JOSHUA HERNAN","MORENO MONTILLA JHONEXY ISAIRIS","PARRA VELASQUEZ NASHLI VANNESA","PEREIRA VERGARA MAURICIO ORANGEL","RATIVA HERNANDEZ NICOLLE TATIANA","REYES HERNANDEZ NICOL NATALIA","ROMERO NUÑEZ ANNIE VALERIA","VILLALOBOS GUERRERO VALLOLETH MICHELL","VIRGUEZ ROJAS YOSER FERNEY"],
+      "803": ["ARAGON LESMES CRISTIAN DAVID","BENAVIDES MATEUS NICOL GIMENA","BERMUDEZ LOPEZ SARA JULIANA","CARRILLO PATERNINA LINDA CLARENA","CHAVEZ AVILA JAENFRANYELIS ALEJANDRA","CUBILLOS PATARROYO DANNA GABRIELA","ESTRADA BAEZ JUNIOR OSVALDO","GALVIS CONTRERAS TIZIANA ","GARCIA DUEÑAS CHRISTIAN DAVID","GIL MEZA MADELEN DEL CARMEN","GONZALEZ MORENO KEBIN LEONEL","GUTIERREZ MONTIEL GEREMY ANIBAL","LAGUNA VALERA ANYERLIS ALEJANDRA","LAGUNA VALERA AURIMAR ELISBETH","LUCERO ARIAS CRISTIAN ","MARTINEZ ARIAS ALEJANDRO JOSE","MERCADO JIMENEZ NICOLLE ARIANA","MORA BAUTISTA VALENTINA ","PACHECO GOMEZ GISELLE NAIROBI","PARRA HERNANDEZ VICTOR LEON","PATIÑO COVA JESSICA NAILET","PEREZ AVILA VALERIA NATHALY","PEÑA LOPEZ DANIEL FERNANDO","PINTO PAJARO MELANIS ","RAMIREZ DIAZ YEREMI JESUS","SERRANO MORALES ANGEL DANIEL","SOTO MORENO DANIEL ESTEBAN"],
+      "901": ["AMARIS ESCALONA SANTIAGO JOEL","BADILLO ARIAS DISNEDERLY ","BELEÑO MONTENEGRO MARIA ANGELICA","BELTRAN MELO FABIAN ESTEBAN","BENITEZ ESCOBAR YAEL JOSE","BUITRAGO OLIVARES EDGAR ALEXANDER","BURBANO TORO PAULA ANDREA","CARDENAS GARCIAS EILY YISETH","CARDONA DUARTE ANA MARIA","CASTRO RAMIREZ NICOLL SOFIA","CLARO CERPA ESTEBAN ALEJANDRO","CONTRERAS CHACON HASLY MAILETH","GOMEZ GUEVARA CARLOS ANDRES","HUILA ESPEJO SARA SOFIA","JOYA UYABAN SEBASTIAN EDUARDO","MARICHAL CELESTINO MAURA JOSE","MORA BAUTISTA MARIAN SOFIA","MOSQUERA TORRES KAREN ANDREA","NAVARRO VERGARA ISAAC DAVID","OCHOA MOTA JEAN CARLOS","ORDOSGOITIA CONTRERAS SARA VALENTINA","OSPINO BERRIO MARIA JOSE","PALACIO PUERTA MATIAS ","QUIÑONEZ MOLINA LUISA DANIELA","RODRIGUEZ CADENA DAYANA PAOLA","ROJANO PEREIRA WILSON ORLANDO","SANCHEZ TORRES LAURA ALEXANDRA","SANCHEZ TORRES SARA JIMENA","SEVERICHE MEJIA CAMILO ANDRES","VARGAS TIBATA ANDRES CAMILO","VARGAS TIBATA JUAN FELIPE","VILLANO MANCHOA NICOL VALENTINA","ZARATE RUIZ JUAN PABLO"],
+      "902": ["ADALFIO FRAGACHAN YOSMARLIN VALENTINA","BLANCO PEREIRA SEBASTIAN ALEJANDRO","CADENA CHAPARRO MAICOL SANTIAGO","CALVO SANCHEZ FRANCY VALENTINA","CASTELLANO HERNANDEZ YONAIKER EDUARDO","CASTRO CHIQUILLO YADIMAR PAOLA","CESPEDES CASTRO SAIDY MISHELLE","CHARRY HUESO CHAROL NICOL","CRUZ YEPEZ VALENTINA ","DIAZ RIVERA KAREN SOFIA","DUARTE ACUÑA ERIAGNYS ISABEL","ESTRADA VELEZ YEIMI ALEJANDRA","GALVIS ROJAS SAHAIRA ","GIL MEZA MAIDELYS CAROLINA","GOMEZ BRICEÑO ANDRES EDUARDO","GOMEZ GOMEZ SABRINA MARIA","GOMEZ JULIO DAIBELIS DANIELA","GOMEZ JULIO JOHANA ESTHER","GONZALEZ MONTAÑA JUAN SEBASTIAN","MANJARREZ MERCADO STEFANNY SOFIA","MELENDEZ ANAYA NATALY NICOLL","MERCADO MARTINEZ CARLOS MANUEL","MONTOYA CRUZ MISHELL ALEXANDRA","PADILLA COGOLLO SHANNY ","PEREZ CAMARGO LAURA BIBIANA","PEREZ DIAZ SANTIAGO DAVID","PEREZ HUESO LAURA TATIANA","PUCHE QUIROZ SHARICK DAYANNA","SOLANO FONSECA ALVARO ESTIVEN"],
+      "1001": ["BELTRAN TOBAR JHOAN ESTIBEN","CHIQUILLO TEHERAN BLAIDER MANUEL","CHIQUILLO TEHERAN MENIFER DANIELA","COLON LEIVA JOSE DAVID","CORREDOR TELLO HAROL ANDRES","DIAZ RIVERA SHARIK NICKOL","FIGUERA VILLA SEBASTIAN DE JESUS","GARCIA JARAMILLO JULIAN ANDRES","GUERRERO CORREA CARLOS ANDRES","MALAGON ESPITIA MIGUEL ANGEL","MANARES SOTO NAIVELIS NAZARET","MARTINEZ GARCIA JUAN CAMILO","MENDIVELSO CUEVAS ERIKA VIVIANA","PEREZ GONZALEZ MARIA JOSE","PUCHE QUIROZ DIEGO ANDRES","ROMERO MARTINEZ LUISA FERNANDA","SANABRIA CALDERON XIOMARA ESTEFANIA","SANCHEZ RUIZ FLOR ANGELA","SILVA MONTIEL GREIMAR ","TORRES ZUÑIGA KEINER JOSE","VELLOJIN DELTORO ANGY CAROLAY"],
+      "1002": ["ALBORNOZ SANCHEZ LAURA SOFIA","AMUNDARAIN RIOS DERWIN MANUEL","ARUACHAN BENITEZ MARY ANGEL","AVILA RANGEL WILMAR SANTIAGO","CONTRERAS TARAZONA EBY MARIANY","CRISTALINO CHAVEZ NICOLLE SARAHÍ","GUERRA PACHECO LAURA DANIELA","LOBO PEREZ JAHZEEL ARELI","MAMBELL ORTIZ YOERMA JESUS","MEDINA ALVARADO YARID DISNEID","MUÑOZ GUTIERREZ SEBASTIAN ","PEREZ AREVALO SILVIO ALEJANDRO","RAMIREZ PULGAR MARIA FERNANDA","RODRIGUEZ PENAGOS MARIANA ","RONDON DEL TORO LUIS DANIEL","SORA GAITAN FREDY ALEXANDER","THERAN TORRES NORQUYS ","VAQUERO TOVAR VALERIA ","VELASQUEZ TABORDA LUZ ADRIANA","VELLOJIN CASTAÑO YULI PAMELA"],
+      "1101": ["ARBOLEDA ARBOLEDA YENNY DEL CARMEN","ARTEAGA MAVO CHRISTAN AMADO","BELEÑO MONTENEGRO JOSE ANGEL","BERMUDEZ LOPEZ JENNIFER GABRIELA","BERNAL GUERRERO ZARITH GIMENA","DEAN MORENO DAYANIS ","DIEGO SALCEDO MICHELL ","HERNANDEZ VILLALOBOS ROICIBEL ","LEON GOMEZ LUIS DAVID","LESMES GARCIA ESTEBAN RAMCE","MANARES SOTO JONDERWIN DE JESUS","MARTINEZ PEÑA WENDY NATHALIA","MERCADO GARAVITO ALLINSON ","MOLINA DELGADO JUAN DAVID","MORENO MONTILLA ALBERT YONAYKER","NAVARRO CARO ELIZABETH ","NUÑEZ AMADO ANGIE MICHELL","PANQUEVA GALLO EDIN CAMILO","PEDROZO GUEVARA YAHER JADITH","RIVALDO BERTEL SINDY PAOLA","RUIZ LOPEZ DAYANA ","SALAS MONTES LUIS SANTIAGO","SANCHEZ DABOIN ANGEL RAMON","SANCHEZ QUINTANA MELYS DAYANA","SOLAR PIERRO ALISON JISETH","SOLAR PIERRO ANA SOFIA","TIRIA RUIZ JULIAN DAVID","URREGO CHAPARRO SARA SOFIA","VELA YAIMA OSCAR JULIAN","VELASQUEZ TABORDA LUIS ALEJANDRO","VILLALOBOS REYES MARIA DEL MAR","ZAMBRANO BRAVO JULIETH KARINA","ZAMBRANO FARFAN KAREN SOFIA"]
+    };
+
+    function obtenerReportesGuardados() {
+      const data = localStorage.getItem('nh_reportes_convivencia');
+      return data ? JSON.parse(data) : [];
+    }
+
+    function guardarReporteLocal(nuevoReporte) {
+      const reportes = obtenerReportesGuardados();
+      reportes.push(nuevoReporte);
+      localStorage.setItem('nh_reportes_convivencia', JSON.stringify(reportes));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      poblarSelectDocentes();
+      poblarSelectsCursos();
+      establecerFechaActual();
+      setupEventListeners();
+    });
+
+    function establecerFechaActual() {
+      const inputFecha = document.getElementById('fechaReporte');
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      inputFecha.value = now.toISOString().slice(0, 16);
+    }
+
+    function poblarSelectDocentes() {
+      const selectDocente = document.getElementById('selectDocente');
+      listaDocentes.forEach(docente => {
+        const opt = new Option(docente, docente);
+        selectDocente.add(opt);
+      });
+    }
+
+    function poblarSelectsCursos() {
+      const selectCursoForm = document.getElementById('selectCurso');
+      const cursos = Object.keys(estudiantesData);
+      
+      cursos.forEach(curso => {
+        const opt = new Option(`Curso ${curso}`, curso);
+        selectCursoForm.add(opt);
+      });
+    }
+
+    function setupEventListeners() {
+      document.getElementById('selectCurso').addEventListener('change', (e) => {
+        poblarEstudiantes(e.target.value, 'selectEstudiante');
+      });
+
+      const form = document.getElementById('reporteForm');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          e.stopPropagation();
+          form.classList.add('was-validated');
+          return;
+        }
+
+        const nuevoReporte = {
+          id: Date.now(),
+          fecha: document.getElementById('fechaReporte').value,
+          docente: document.getElementById('selectDocente').value,
+          curso: document.getElementById('selectCurso').value,
+          estudiante: document.getElementById('selectEstudiante').value,
+          falta: document.getElementById('selectFalta').value,
+          observacion: document.getElementById('observacionReporte').value.trim()
+        };
+
+        guardarReporteLocal(nuevoReporte);
+        
+        try {
+          await fetch(URL_WEBHOOK_GOOGLE, {
+            method: "POST",
+            mode: "no-cors",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(nuevoReporte)
+          });
+          console.log("Reporte enviado exitosamente a Google Sheets.");
+        } catch (error) {
+          console.error("Error al enviar el reporte a Google Sheets:", error);
+        }
+
+        const modalEl = document.getElementById('modalPostReporte');
+        const modal = new bootstrap.Modal(modalEl);
+        modal.show();
+      });
+
+      document.getElementById('btnEnviarOtro').addEventListener('click', () => {
+        const modalEl = document.getElementById('modalPostReporte');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        modal.hide();
+
+        resetearFormulario();
+      });
+    }
+
+    function poblarEstudiantes(curso, selectId) {
+      const selectEst = document.getElementById(selectId);
+      selectEst.innerHTML = '<option value="" selected disabled>-- Selecciona un estudiante --</option>';
+      
+      const lista = estudiantesData[curso] || [];
+      lista.forEach(est => {
+        const opt = new Option(est, est);
+        selectEst.add(opt);
+      });
+
+      selectEst.disabled = false;
+    }
+
+    function resetearFormulario() {
+      const form = document.getElementById('reporteForm');
+      form.reset();
+      form.classList.remove('was-validated');
+      document.getElementById('selectEstudiante').disabled = true;
+      document.getElementById('selectEstudiante').innerHTML = '<option value="" selected disabled>-- Primero selecciona un curso --</option>';
+      establecerFechaActual();
+    }
+  </script>
+</body>
+</html>

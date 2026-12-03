@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Horario Colegio Nuevo Horizonte IED</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      margin: 20px;
+      color: #333;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #1f4e79;
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9em;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+
+    /* Estilos para ocultar/mostrar elementos dinámicamente */
+    .hidden {
+      display: none;
+    }
+
+    /* Estilos de la lista de clases */
+    .class-list {
+      list-style-type: none;
+      padding: 0;
+      margin-top: 25px;
+    }
+
+    .class-item {
+      background-color: #f8fafc;
+      border-left: 5px solid #1f4e79;
+      border-top: 1px solid #e1e8ed;
+      border-right: 1px solid #e1e8ed;
+      border-bottom: 1px solid #e1e8ed;
+      margin-bottom: 12px;
+      padding: 15px;
+      border-radius: 4px;
+    }
+
+    .class-time {
+      font-weight: bold;
+      color: #1f4e79;
+      margin-bottom: 8px;
+      font-size: 1.05em;
+    }
+
+    .class-info {
+      margin: 4px 0;
+    }
+
+    .empty-state {
+      color: #777;
+      font-style: italic;
+      text-align: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Colegio Nuevo Horizonte IED</h2>
+    <div class="subtitle">Cra 5B 189B 30, Bogotá - Consulta de Horarios</div>
+
+    <!-- Selección de Modo de Consulta -->
+    <div class="form-group">
+      <label for="selectMode">Consultar por:</label>
+      <select id="selectMode" onchange="toggleMode()">
+        <option value="course">Curso</option>
+        <option value="teacher">Docente</option>
+      </select>
+    </div>
+
+    <!-- Filtro de Curso -->
+    <div class="form-group" id="courseGroup">
+      <label for="selectCourse">Selecciona el Curso:</label>
+      <select id="selectCourse" onchange="renderSchedule()">
+        <option value="">-- Seleccionar Curso --</option>
+        <option value="601">601</option>
+        <option value="602">602</option>
+        <option value="603">603</option>
+        <option value="604">604</option>
+        <option value="701">701</option>
+        <option value="702">702</option>
+        <option value="703">703</option>
+        <option value="801">801</option>
+        <option value="802">802</option>
+        <option value="803">803</option>
+        <option value="901">901</option>
+        <option value="902">902</option>
+        <option value="1001">1001</option>
+        <option value="1002">1002</option>
+        <option value="1101">1101</option>
+      </select>
+    </div>
+
+    <!-- Filtro de Docente (Oculto por defecto) -->
+    <div class="form-group hidden" id="teacherGroup">
+      <label for="selectTeacher">Selecciona el Docente:</label>
+      <select id="selectTeacher" onchange="renderSchedule()">
+        <option value="">-- Seleccionar Docente --</option>
+      </select>
+    </div>
+
+    <!-- Filtro de Día -->
+    <div class="form-group">
+      <label for="selectDay">Selecciona el Día:</label>
+      <select id="selectDay" onchange="renderSchedule()">
+        <option value="">-- Seleccionar Día --</option>
+        <option value="lunes">Lunes</option>
+        <option value="martes">Martes</option>
+        <option value="miercoles">Miércoles</option>
+        <option value="jueves">Jueves</option>
+        <option value="viernes">Viernes</option>
+      </select>
+    </div>
+
+    <!-- Contenedor de la Lista -->
+    <ul id="scheduleList" class="class-list"></ul>
+  </div>
+
+  <script>
+    // Datos completos extraídos del horario escolar
+    const scheduleData = {
+      "601": {
+        "lunes": [
+          { hour: 1, subject: "Física", room: "101 B", teacher: "Fino Francisco" },
+          { hour: 2, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" },
+          { hour: 3, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" },
+          { hour: 4, subject: "Ingles", room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 5, subject: "Tecnología", room: "403", teacher: "Urbina Luis" },
+          { hour: 6, subject: "Biología", room: "101 B", teacher: "Garcia Julio" }
+        ],
+        "martes": [
+          { hour: 1, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis" },
+          { hour: 2, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis" },
+          { hour: 3, subject: "Sociales", room: "401", teacher: "Aguilar Ana" },
+          { hour: 4, subject: "Religión", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 5, subject: "Artes", room: "401", teacher: "Aguilar Ana" },
+          { hour: 6, subject: "Artes", room: "401", teacher: "Aguilar Ana" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 2, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 3, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 4, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 5, subject: "Biología",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 6, subject: "Biología",room: "101 B", teacher: "Garcia Julio" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Lengua Castellana",room: "201", teacher: "Rojas Liliana" },
+          { hour: 2, subject: "Lengua Castellana",room: "201", teacher: "Rojas Liliana" },
+          { hour: 3, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 4, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 5, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 6, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" }
+        ],
+        "viernes": [
+          { hour: 1, subject: "Educación Física",room: "403", teacher: "Barahona Ruby" },
+          { hour: 2, subject: "Educación Física",room: "403", teacher: "Barahona Ruby"  },
+          { hour: 3,subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 4,subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 5, subject: "Etica",room: "202", teacher: "Monroy Diana" },
+          { hour: 6, subject: "Química",room: "202", teacher: "Monroy Diana" }
+        ]
+      },
+      "602": {
+        "lunes": [
+          { hour: 1, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 2, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 3, subject: "Biología",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 4, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 5, subject: "Física", room: "101 B", teacher: "Fino Francisco" },
+          { hour: 6, subject: "Religión", room: "306 B", teacher: "Hermida Jesus"  }
+        ],
+        "martes": [
+          { hour: 1, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 2, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora"  },
+          { hour: 3, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 4, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 5, subject: "Educación Física",room: "403", teacher: "Barahona Ruby" },
+          { hour: 6, subject: "Educación Física",room: "403", teacher: "Barahona Ruby" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Lengua Castellana",room: "201", teacher: "Rojas Liliana" },
+          { hour: 2, subject: "Lengua Castellana",room: "201", teacher: "Rojas Liliana" },
+          { hour: 3, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 4, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 5, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora"},
+          { hour: 6, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Física", room: "303", teacher: "Fino Francisco"  },
+          { hour: 2, subject: "Química",room: "202", teacher: "Monroy Diana" },
+          { hour: 3, subject: "Artes", room: "401", teacher: "Aguilar Ana" },
+          { hour: 4,  subject: "Artes", room: "401", teacher: "Aguilar Ana"  },
+          { hour: 5,  subject: "Sociales", room: "401", teacher: "Aguilar Ana" },
+          { hour: 6, subject: "Tecnología", room: "403", teacher: "Urbina Luis" }
+        ],
+        "viernes": [
+          { hour: 1, subject: "Lengua Castellana",room: "201", teacher: "Rojas Liliana" },
+          { hour: 2, subject: "Lengua Castellana",room: "201", teacher: "Rojas Liliana" },
+          { hour: 3, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis" },
+          { hour: 4, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis"  },
+          { hour: 5, subject: "Biología",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 6, subject: "Biología",room: "101 B", teacher: "Garcia Julio" }
+        ]
+      },
+      "603": {
+        "lunes": [
+          { hour: 1, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 2, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 3, subject: "Física", room: "304", teacher: "Fino Francisco"  },
+          { hour: 4, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"  },
+          { hour: 5, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 6, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" }
+        ],
+        "martes": [
+          { hour: 1, subject: "Lengua Castellana",room: "303", teacher: "Bejarano Angela" },
+          { hour: 2, subject: "Lengua Castellana",room: "303", teacher: "Bejarano Angela"  },
+          { hour: 3, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis" },
+          { hour: 4, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis"},
+          { hour: 5, subject: "Etica",room: "403", teacher: "Santos Laura" },
+          { hour: 6, subject: "Sociales",room: "404", teacher: "Forero Daniel" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Artes",room: "403", teacher: "Santos Laura"},
+          { hour: 2, subject: "Artes",room: "403", teacher: "Santos Laura" },
+          { hour: 3, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 4, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 5, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 6, subject: "Sociales",room: "404", teacher: "Forero Daniel" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Educación Física",room: "403", teacher: "Barahona Ruby" },
+          { hour: 2, subject: "Educación Física",room: "403", teacher: "Barahona Ruby" },
+          { hour: 3, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 4, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 5, subject: "Lengua Castellana",room: "303", teacher: "Bejarano Angela" },
+          { hour: 6, subject: "Lengua Castellana",room: "303", teacher: "Bejarano Angela"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Química",room: "302", teacher: "Monroy Diana" },
+          { hour: 2, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 3, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto"},
+          { hour: 4, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 5, subject: "Religión", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 6, subject: "Tecnología", room: "403", teacher: "Urbina Luis" }
+        ]
+      },
+      "604": {
+        "lunes": [
+          { hour: 1, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 2, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 3, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"  },
+          { hour: 4, subject: "Física", room: "201", teacher: "Fino Francisco" },
+          { hour: 5, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" },
+          { hour: 6, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" }
+        ],
+        "martes": [
+          { hour: 1, subject: "Artes",room: "403", teacher: "Santos Laura"},
+          { hour: 2, subject: "Artes",room: "403", teacher: "Santos Laura"  },
+          { hour: 3, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 4, subject: "Sociales",room: "404", teacher: "Forero Daniel"},
+          { hour: 5, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 6, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Educación Física",room: "202", teacher: "Barahona Ruby"},
+          { hour: 2, subject: "Educación Física",room: "202", teacher: "Barahona Ruby" },
+          { hour: 3,  subject: "Química",room: "202", teacher: "Monroy Diana"},
+          { hour: 4, subject: "Biología",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 5, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis" },
+          { hour: 6, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Tecnología", room: "403", teacher: "Urbina Luis" },
+          { hour: 2, subject: "Religión", room: "403", teacher: "Urbina Luis" },
+          { hour: 3, subject: "Biología",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 4, subject: "Biología",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 5, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 6, subject: "Etica",room: "403", teacher: "Santos Laura"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Sociales",room: "404", teacher: "Forero Daniel"},
+          { hour: 2, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 3, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 4, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 5, subject: "Lengua Castellana",room: "302", teacher: "Mateus Gerson" },
+          { hour: 6, subject: "Lengua Castellana",room: "302", teacher: "Mateus Gerson" }
+        ]
+      },
+      "701": {
+        "lunes": [
+          { hour: 1, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar"  },
+          { hour: 2, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar"},
+          { hour: 3, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 4, subject: "Biología",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 5, subject: "Artes",room: "403", teacher: "Santos Laura" },
+          { hour: 6, subject: "Educación Física",room: "403", teacher: "Barahona Ruby"}
+        ],
+        "martes": [
+          { hour: 1, subject: "Biología",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 2, subject: "Biología",room: "101 B", teacher: "Garcia Julio"  },
+          { hour: 3, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" },
+          { hour: 4, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana"},
+          { hour: 5, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 6, subject: "Etica",room: "101 B", teacher: "Garcia Julio" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Sociales",room: "402", teacher: "Rubiano Nelma"},
+          { hour: 2, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 3, subject: "Educación Física",room: "102 B", teacher: "Barahona Ruby"},
+          { hour: 4, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 5, subject: "Religión", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 6, subject: "Tecnología", room: "403", teacher: "Ardila Oscar" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora"},
+          { hour: 2, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 3, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 4, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 5, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" },
+          { hour: 6, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" },
+          { hour: 2, subject: "Química",room: "Lab Química", teacher: "Monroy Diana" },
+          { hour: 3, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 4, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 5, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 6, subject: "Artes",room: "403", teacher: "Santos Laura" }
+        ]
+      },
+      "702": {
+        "lunes": [
+          { hour: 1, subject: "Artes",room: "403", teacher: "Santos Laura" },
+          { hour: 2, subject: "Artes",room: "403", teacher: "Santos Laura" },
+          { hour: 3, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 4, subject: "Tecnología", room: "403", teacher: "Ardila Oscar" },
+          { hour: 5, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 6, subject: "Sociales",room: "402", teacher: "Rubiano Nelma"}
+        ],
+        "martes": [
+          { hour: 1, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" },
+          { hour: 2, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" },
+          { hour: 3, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 4, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora"},
+          { hour: 5, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar" },
+          { hour: 6, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Etica",room: "101 B", teacher: "Garcia Julio"},
+          { hour: 2, subject: "Religión", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 3, subject: "Biología",room: "101 B", teacher: "Garcia Julio"},
+          { hour: 4, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"},
+          { hour: 5, subject: "Educación Física",room: "403", teacher: "Barahona Ruby"},
+          { hour: 6, subject: "Educación Física",room: "403", teacher: "Barahona Ruby" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 2, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" },
+          { hour: 3, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 4, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 5, subject: "Biología",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 6, subject: "Biología",room: "101 B", teacher: "Garcia Julio"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Sociales",room: "402", teacher: "Rubiano Nelma"},
+          { hour: 2, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 3, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 4, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 5, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana"},
+          { hour: 6, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" }
+        ]
+      },
+      "703": {
+        "lunes": [
+          { hour: 1,subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 2, subject: "Biología",room: "101 B", teacher: "Garcia Julio"},
+          { hour: 3, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora"  },
+          { hour: 4, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora" },
+          { hour: 5, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar" },
+          { hour: 6, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar" }
+        ],
+        "martes": [
+          { hour: 1, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 2, subject: "Sociales",room: "402", teacher: "Rubiano Nelma"  },
+          { hour: 3, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 4, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 5, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" },
+          { hour: 6, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora"},
+          { hour: 2, subject: "Biología",room: "101 B", teacher: "Garcia Julio"},
+          { hour: 3, subject: "Artes",room: "403", teacher: "Santos Laura"},
+          { hour: 4, subject: "Artes",room: "403", teacher: "Santos Laura"},
+          { hour: 5, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco"},
+          { hour: 6, subject: "Religión", room: "306 B", teacher: "Hermida Jesus" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Etica",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 2, subject: "Ingles",room: "302", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 3, subject: "Tecnología", room: "403", teacher: "Ardila Oscar" },
+          { hour: 4, subject: "Química",room: "Lab Química", teacher: "Monroy Diana" },
+          { hour: 5, subject: "Educación Física",room: "301", teacher: "Barahona Ruby" },
+          { hour: 6, subject: "Educación Física",room: "301", teacher: "Barahona Ruby"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Matemáticas",room: "305 B", teacher: "Vanegas Dora"},
+          { hour: 2, subject: "Biología",room: "101 B", teacher: "Garcia Julio" },
+          { hour: 3, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana"},
+          { hour: 4, subject: "Lengua Castellana", room: "201", teacher: "Rojas Liliana"},
+          { hour: 5, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 6, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" }
+        ]
+      },
+      "801": {
+        "lunes": [
+          { hour: 1, subject: "Tecnología", room: "403", teacher: "Urbina Luis" },
+          { hour: 2, subject: "Educación Física",room: "306 B", teacher: "Barahona Ruby" },
+          { hour: 3, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo"  },
+          { hour: 4, subject: "Etica",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 5, subject: "Artes", room: "401", teacher: "Aguilar Ana" },
+          { hour: 6, subject: "Artes", room: "401", teacher: "Aguilar Ana" }
+        ],
+        "martes": [
+          { hour: 1, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 2, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria"  },
+          { hour: 3, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 4, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 5, subject: "Lengua Castellana",room: "303", teacher: "Bejarano Angela" },
+          { hour: 6, subject: "Religión", room: "306 B", teacher: "Hermida Jesus" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Educación Física", room: "401", teacher: "Aguilar Ana"},
+          { hour: 2, subject: "Lengua Castellana",room: "302", teacher: "Mateus Gerson" },
+          { hour: 3, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria"},
+          { hour: 4, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 5, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto"},
+          { hour: 6, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco"  }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"  },
+          { hour: 2, subject: "Ingles",room: "302", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 3, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 4, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 5, subject: "Lengua Castellana",room: "302", teacher: "Mateus Gerson" },
+          { hour: 6, subject: "Lengua Castellana",room: "302", teacher: "Mateus Gerson"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis"},
+          { hour: 2, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis" },
+          { hour: 3, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria"},
+          { hour: 4, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 5, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 6, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" }
+        ]
+      },
+      "802": {
+        "lunes": [
+          { hour: 1, subject: "Educación Física", room: "305 B", teacher: "Barahona Ruby"},
+          { hour: 2, subject: "Educación Física", room: "401", teacher: "Aguilar Ana"  },
+          { hour: 3, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto"  },
+          { hour: 4, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 5, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 6, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" }
+        ],
+        "martes": [
+          { hour: 1, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 2, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto"  },
+          { hour: 3, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 4, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 5, subject: "Etica",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 6, subject: "Tecnología", room: "403", teacher: "Urbina Luis" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Religión", room: "306 B", teacher: "Hermida Jesus"},
+          { hour: 2, subject: "Lengua Castellana",room: "303", teacher: "Bejarano Angela"},
+          { hour: 3, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco"},
+          { hour: 4, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 5, subject: "Sociales",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 6, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Lengua Castellana",room: "301", teacher: "Garzón Gloria" },
+          { hour: 2, subject: "Ingles",room: "302", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 3, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis" },
+          { hour: 4, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis" },
+          { hour: 5, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 6, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Artes", room: "401", teacher: "Aguilar Ana" },
+          { hour: 2, subject: "Artes", room: "401", teacher: "Aguilar Ana"  },
+          { hour: 3, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"},
+          { hour: 4, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 5, subject: "Lengua Castellana",room: "301", teacher: "Garzón Gloria" },
+          { hour: 6, subject: "Lengua Castellana",room: "301", teacher: "Garzón Gloria"}
+        ]
+      }
+    ,
+      "803": {
+        "lunes": [
+          { hour: 1, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"  },
+          { hour: 2, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 3, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis"  },
+          { hour: 4, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Urbina Luis"},
+          { hour: 5, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 6, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto"}
+        ],
+        "martes": [
+          { hour: 1, subject: "Educación Física", room: "401", teacher: "Aguilar Ana"  },
+          { hour: 2, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 3, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 4, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto"},
+          { hour: 5, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 6, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 2, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 3, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo"},
+          { hour: 4, subject: "Tecnología", room: "403", teacher: "Urbina Luis" },
+          { hour: 5, subject: "Sociales", room: "401", teacher: "Aguilar Ana" },
+          { hour: 6, subject: "Química",room: "Lab Química", teacher: "Monroy Diana" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Artes", room: "401", teacher: "Aguilar Ana" },
+          { hour: 2, subject: "Artes", room: "401", teacher: "Aguilar Ana"  },
+          { hour: 3, subject: "Educación Física",room: "302", teacher: "Barahona Ruby"  },
+          { hour: 4, subject: "Religión", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 5, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" },
+          { hour: 6, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" }
+        ],
+        "viernes": [
+          { hour: 1, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" },
+          { hour: 2, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida"  },
+          { hour: 3, subject: "Etica",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo"},
+          { hour: 4, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" },
+          { hour: 5, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria"},
+          { hour: 6, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" }
+        ]
+      },
+      "901": {
+        "lunes": [
+          { hour: 1, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 2, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 3, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 4, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 5, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 6, subject: "Sociales",room: "404", teacher: "Forero Daniel" }
+        ],
+        "martes": [
+          { hour: 1, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 2, subject: "Educación Física", room: "401", teacher: "Aguilar Ana"  },
+          { hour: 3, subject: "Educación Física",room: "202", teacher: "Barahona Ruby" },
+          { hour: 4, subject: "Tecnología", room: "403", teacher: "Ardila Oscar" },
+          { hour: 5, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" },
+          { hour: 6, subject: "Química",room: "Lab Química", teacher: "Monroy Diana" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 2, subject: "Artes", room: "401", teacher: "Aguilar Ana"},
+          { hour: 3, subject: "Artes", room: "401", teacher: "Aguilar Ana"},
+          { hour: 4, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 5, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 6, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar"  },
+          { hour: 2, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar"  },
+          { hour: 3, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 4, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 5, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 6, subject: "Matemáticas",room: "202", teacher: "galicia Robinson"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Religión", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 2, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" },
+          { hour: 3, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida"},
+          { hour: 4, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" },
+          { hour: 5, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 6, subject: "Etica",room: "305 B", teacher: "Vanegas Dora"  }
+        ]
+      },
+      "902": {
+        "lunes": [
+          { hour: 1,subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"  },
+          { hour: 2,subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 3, subject: "Artes", room: "401", teacher: "Aguilar Ana" },
+          { hour: 4, subject: "Artes", room: "401", teacher: "Aguilar Ana"},
+          { hour: 5, subject: "Lengua Castellana",room: "301", teacher: "Garzón Gloria" },
+          { hour: 6, subject: "Etica",room: "305 B", teacher: "Vanegas Dora"  }
+        ],
+        "martes": [
+          { hour: 1, subject: "Lengua Castellana",room: "301", teacher: "Garzón Gloria" },
+          { hour: 2, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"   },
+          { hour: 3, subject: "Religión", room: "306 B", teacher: "Hermida Jesus"},
+          { hour: 4, subject: "Tecnología",room: "202", teacher: "galicia Robinson" },
+          { hour: 5, subject: "Sociales",room: "404", teacher: "Forero Daniel"  },
+          { hour: 6, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson"},
+          { hour: 2, subject: "Sociales",room: "404", teacher: "Forero Daniel"  },
+          { hour: 3, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 4, subject: "Educación Física",room: "202", teacher: "Barahona Ruby" },
+          { hour: 5, subject: "Matemáticas",room: "202", teacher: "galicia Robinson"  },
+          { hour: 6, subject: "Matemáticas",room: "202", teacher: "galicia Robinson"  }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 2, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" },
+          { hour: 3, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 4, subject: "Matemáticas",room: "202", teacher: "galicia Robinson"  },
+          { hour: 5, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar" },
+          { hour: 6, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Lengua Castellana",room: "301", teacher: "Garzón Gloria"},
+          { hour: 2, subject: "Lengua Castellana",room: "301", teacher: "Garzón Gloria" },
+          { hour: 3, subject: "Sociales",room: "404", teacher: "Forero Daniel" },
+          { hour: 4, subject: "Sociales",room: "404", teacher: "Forero Daniel"  },
+          { hour: 5, subject: "Educación Física", room: "401", teacher: "Aguilar Ana" },
+          { hour: 6, subject: "Biología",room: "Lab Biologia 2do Piso", teacher: "Ardila Ricardo" }
+        ]
+      },
+      "1001": {
+        "lunes": [
+          { hour: 1, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"  },
+          { hour: 2, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"  },
+          { hour: 3, subject: "Educación Física",room: "403", teacher: "Santos Laura"  },
+          { hour: 4, subject: "Educación Física",room: "304", teacher: "Barahona Ruby" },
+          { hour: 5, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" },
+          { hour: 6, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" }
+        ],
+        "martes": [
+          { hour: 1, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 2, subject: "Matemáticas",room: "202", teacher: "galicia Robinson"  },
+          { hour: 3, subject: "Ciencias Economicas",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 4, subject: "Ciencias Economicas",room: "402", teacher: "Rubiano Nelma"},
+          { hour: 5, subject: "Etica",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 6, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Sociales",room: "404", teacher: "Forero Daniel"},
+          { hour: 2, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida"},
+          { hour: 3, subject: "Filosofía", room: "306 B", teacher: "Hermida Jesus"},
+          { hour: 4, subject: "Filosofía", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 5, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 6, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" },
+          { hour: 2, subject: "Religión", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 3, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"  },
+          { hour: 4, subject: "Artes",room: "403", teacher: "Santos Laura"},
+          { hour: 5, subject: "Artes",room: "403", teacher: "Santos Laura" },
+          { hour: 6, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar"},
+          { hour: 2, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar" },
+          { hour: 3, subject: "Matemáticas",room: "202", teacher: "galicia Robinson"},
+          { hour: 4, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 5, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" },
+          { hour: 6, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" }
+        ]
+      },
+      "1002": {
+        "lunes": [
+          { hour: 1, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" },
+          { hour: 2, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" },
+          { hour: 3, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"   },
+          { hour: 4, subject: "Química",room: "Lab Química", teacher: "Monroy Diana" },
+          { hour: 5, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 6, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" }
+        ],
+        "martes": [
+          { hour: 1, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" },
+          { hour: 2, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco"  },
+          { hour: 3, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida"},
+          { hour: 4, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida"},
+          { hour: 5, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"  },
+          { hour: 6, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" }
+        ],
+        "miercoles": [
+          { hour: 1, Etica: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto"},
+          { hour: 2, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" },
+          { hour: 3, subject: "Ciencias Economicas",room: "402", teacher: "Rubiano Nelma"},
+          { hour: 4, subject: "Ciencias Economicas",room: "402", teacher: "Rubiano Nelma"},
+          { hour: 5, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 6, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Religión", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 2, subject: "Artes",room: "403", teacher: "Santos Laura" },
+          { hour: 3, subject: "Artes",room: "403", teacher: "Santos Laura" },
+          { hour: 4, subject: "Educación Física",room: "303", teacher: "Barahona Ruby" },
+          { hour: 5, subject: "Filosofía", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 6, subject: "Filosofía", room: "306 B", teacher: "Hermida Jesus"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Matemáticas",room: "202", teacher: "galicia Robinson"},
+          { hour: 2, subject: "Matemáticas",room: "202", teacher: "galicia Robinson" },
+          { hour: 3, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar"},
+          { hour: 4, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar" },
+          { hour: 5, subject: "Educación Física",room: "403", teacher: "Santos Laura"  },
+          { hour: 6, subject: "Sociales",room: "404", teacher: "Forero Daniel" }
+        ]
+      },
+      "1101": {
+        "lunes": [
+          { hour: 1,subject: "Religión", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 2, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 3, subject: "Educación Física",room: "305 B", teacher: "Barahona Ruby"  },
+          { hour: 4, subject: "Educación Física",room: "403", teacher: "Santos Laura" },
+          { hour: 5, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"  },
+          { hour: 6, subject: "Etica",room: "303", teacher: "Bejarano Angela" }
+        ],
+        "martes": [
+          { hour: 1, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" },
+          { hour: 2, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida" },
+          { hour: 3, subject: "Artes",room: "403", teacher: "Santos Laura"},
+          { hour: 4, subject: "Artes",room: "403", teacher: "Santos Laura"},
+          { hour: 5, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" },
+          { hour: 6, subject: "Ingles",room: "301", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" }
+        ],
+        "miercoles": [
+          { hour: 1, subject: "Química",room: "Lab Química", teacher: "Monroy Diana" },
+          { hour: 2, subject: "Química",room: "Lab Química", teacher: "Monroy Diana"  },
+          { hour: 3, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida"},
+          { hour: 4, subject: "Lengua Castellana",room: "304", teacher: "Latorre Zobeida"},
+          { hour: 5, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" },
+          { hour: 6, subject: "Ingles",room: "303", teacher: "Bejarano Angela / Garzón Gloria / Mateus Gerson" }
+        ],
+        "jueves": [
+          { hour: 1, subject: "Sociales",room: "203 B", teacher: "Blanco Gloria" },
+          { hour: 2, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 3, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" },
+          { hour: 4, subject: "Física", room: "Lab Física 2do piso", teacher: "Fino Francisco" },
+          { hour: 5, subject: "Ciencias Economicas",room: "402", teacher: "Rubiano Nelma" },
+          { hour: 6, subject: "Ciencias Economicas",room: "402", teacher: "Rubiano Nelma"}
+        ],
+        "viernes": [
+          { hour: 1, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto"},
+          { hour: 2, subject: "Matemáticas",room: "204 B", teacher: "Peralta Luis Alberto" },
+          { hour: 3, subject: "Filosofía", room: "306 B", teacher: "Hermida Jesus"},
+          { hour: 4, subject: "Filosofía", room: "306 B", teacher: "Hermida Jesus" },
+          { hour: 5, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar" },
+          { hour: 6, subject: "Informática", room: "SALA SISTEMAS PRIMER PISO", teacher: "Ardila Oscar"}
+        ]
+      }
+    };
+
+    // Función para llenar dinámicamente el selector de docentes
+    function populateTeachers() {
+      const teachersSet = new Set();
+
+      // Recorrer todo el scheduleData buscando docentes
+      for (const course in scheduleData) {
+        for (const day in scheduleData[course]) {
+          scheduleData[course][day].forEach(item => {
+            if (item.teacher) {
+              teachersSet.add(item.teacher.trim());
+            }
+          });
+        }
+      }
+
+      const selectTeacher = document.getElementById("selectTeacher");
+      const sortedTeachers = Array.from(teachersSet).sort();
+
+      sortedTeachers.forEach(teacher => {
+        const option = document.createElement("option");
+        option.value = teacher;
+        option.textContent = teacher;
+        selectTeacher.appendChild(option);
+      });
+    }
+
+    // Alternar la interfaz entre "Curso" y "Docente"
+    function toggleMode() {
+      const mode = document.getElementById("selectMode").value;
+      const courseGroup = document.getElementById("courseGroup");
+      const teacherGroup = document.getElementById("teacherGroup");
+
+      if (mode === "course") {
+        courseGroup.classList.remove("hidden");
+        teacherGroup.classList.add("hidden");
+      } else {
+        teacherGroup.classList.remove("hidden");
+        courseGroup.classList.add("hidden");
+      }
+
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const mode = document.getElementById("selectMode").value;
+      const selectedDay = document.getElementById("selectDay").value;
+      const listContainer = document.getElementById("scheduleList");
+
+      listContainer.innerHTML = "";
+
+      if (!selectedDay) {
+        listContainer.innerHTML = `<li class="empty-state">Por favor, selecciona un día para ver la lista.</li>`;
+        return;
+      }
+
+      // --- MODO CURSO ---
+      if (mode === "course") {
+        const selectedCourse = document.getElementById("selectCourse").value;
+        if (!selectedCourse) {
+          listContainer.innerHTML = `<li class="empty-state">Por favor, selecciona un curso.</li>`;
+          return;
+        }
+
+        const courseDayData = scheduleData[selectedCourse] && scheduleData[selectedCourse][selectedDay];
+
+        if (!courseDayData || courseDayData.length === 0) {
+          listContainer.innerHTML = `<li class="empty-state">No hay información para el curso ${selectedCourse} en el día ${selectedDay}.</li>`;
+          return;
+        }
+
+        courseDayData.forEach(item => {
+          const li = document.createElement("li");
+          li.className = "class-item";
+          li.innerHTML = `
+            <div class="class-time">⏰ Hora ${item.hour}</div>
+            <div class="class-info"><strong>Asignatura:</strong> ${item.subject || 'Sin asignar'}</div>
+            <div class="class-info"><strong>Salón / Aula:</strong> ${item.room}</div>
+            <div class="class-info"><strong>Docente:</strong> ${item.teacher}</div>
+          `;
+          listContainer.appendChild(li);
+        });
+
+      // --- MODO DOCENTE ---
+      } else {
+        const selectedTeacher = document.getElementById("selectTeacher").value;
+        if (!selectedTeacher) {
+          listContainer.innerHTML = `<li class="empty-state">Por favor, selecciona un docente.</li>`;
+          return;
+        }
+
+        const teacherClasses = [];
+
+        // Buscar en todos los cursos las clases que pertenezcan al docente seleccionado
+        for (const course in scheduleData) {
+          if (scheduleData[course][selectedDay]) {
+            scheduleData[course][selectedDay].forEach(item => {
+              if (item.teacher && item.teacher.includes(selectedTeacher)) {
+                teacherClasses.push({
+                  course: course,
+                  hour: item.hour,
+                  subject: item.subject,
+                  room: item.room
+                });
+              }
+            });
+          }
+        }
+
+        if (teacherClasses.length === 0) {
+          listContainer.innerHTML = `<li class="empty-state">El docente no tiene clases registradas el día ${selectedDay}.</li>`;
+          return;
+        }
+
+        // Ordenar las clases por hora
+        teacherClasses.sort((a, b) => a.hour - b.hour);
+
+        teacherClasses.forEach(item => {
+          const li = document.createElement("li");
+          li.className = "class-item";
+          li.innerHTML = `
+            <div class="class-time">⏰ Hora ${item.hour} — Curso ${item.course}</div>
+            <div class="class-info"><strong>Asignatura:</strong> ${item.subject || 'Sin asignar'}</div>
+            <div class="class-info"><strong>Salón / Aula:</strong> ${item.room}</div>
+          `;
+          listContainer.appendChild(li);
+        });
+      }
+    }
+
+    // Inicializar el select de docentes al cargar la página
+    populateTeachers();
+    renderSchedule();
+  </script>
+
+</body>
+</html>

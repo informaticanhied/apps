@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Divisiones y Guía Teórica | Colegio Nuevo Horizonte</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        @media print {
+            .no-print { display: none; }
+            body { background: white; padding: 0; }
+        }
+        .casilla {
+            width: 28px;
+            height: 32px;
+            border: 2px solid #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen p-4 md:p-8 text-slate-800">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8">
+        <!-- Encabezado -->
+        <div class="border-b pb-4 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold text-indigo-900">Colegio Nuevo Horizonte IED</h1>
+                <p class="text-slate-600 text-sm">Algoritmo de la División: Guía Teórica y Proceso Dinámico</p>
+            </div>
+            <div class="text-left md:text-right text-sm text-slate-500">
+                <p><strong>Área:</strong> Matemáticas</p>
+                <p><strong>Nivel:</strong> Educación Básica</p>
+            </div>
+        </div>
+
+        <!-- APARTADO TEÓRICO / RECOMENDACIONES -->
+        <section class="mb-8 bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-6">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="text-3xl">📖</span>
+                <div>
+                    <h2 class="text-lg font-bold text-indigo-950">Paso a Paso Teórico: ¿Cómo resolver una división larga?</h2>
+                    <p class="text-xs text-indigo-700">Sigue estas recomendaciones clave para evitar errores de cálculo y alineación.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-700">
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm">
+                    <h3 class="font-bold text-indigo-900 mb-1 flex items-center gap-2">
+                        <span class="bg-indigo-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">1</span> 
+                        Seleccionar y Estimar
+                    </h3>
+                    <p class="text-xs text-slate-600">Separa de izquierda a derecha en el <strong>dividendo</strong> tantas cifras como tenga el divisor (o una más si las primeras son menores). Pregúntate: <em>¿Cuántas veces cabe el divisor en este número?</em></p>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm">
+                    <h3 class="font-bold text-indigo-900 mb-1 flex items-center gap-2">
+                        <span class="bg-indigo-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">2</span> 
+                        Multiplicar y Restar
+                    </h3>
+                    <p class="text-xs text-slate-600">Multiplica la cifra del cociente por el divisor. Escribe el resultado debajo del número seleccionado del dividendo con signo menos (<strong>-</strong>) y realiza la resta correspondiente.</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm">
+                    <h3 class="font-bold text-indigo-900 mb-1 flex items-center gap-2">
+                        <span class="bg-indigo-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">3</span> 
+                        Bajar la Siguiente Cifra
+                    </h3>
+                    <p class="text-xs text-slate-600">Al lado del resultado de la resta, baja exactamente la siguiente cifra del dividendo. Repite el proceso hasta agotar todos los números.</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm">
+                    <h3 class="font-bold text-indigo-900 mb-1 flex items-center gap-2">
+                        <span class="bg-indigo-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">4</span> 
+                        💡 Recomendación de Oro
+                    </h3>
+                    <p class="text-xs text-slate-600">Usa siempre casillas o cuadricular tu cuaderno. Mantener las columnas perfectamente alineadas evita confundir unidades, decenas y centenas al restar.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controles de Entrada (No se imprimen) -->
+        <div class="bg-slate-50 p-6 rounded-xl mb-6 no-print border border-slate-200">
+            <h2 class="font-bold text-slate-800 mb-3">⚙️ Probemos con tus propios números:</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Dividendo:</label>
+                    <input type="number" id="input-dividendo" value="845" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Divisor:</label>
+                    <input type="number" id="input-divisor" value="4" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                </div>
+            </div>
+            <button onclick="generarDivisionAlgoritmo()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow transition">
+                🚀 Generar Proceso Dinámico Paso a Paso
+            </button>
+        </div>
+
+        <!-- Contenedor del Proceso Dinámico -->
+        <div id="resultado-contenedor" class="space-y-6">
+            <!-- Se llena dinámicamente con JS -->
+        </div>
+
+        <!-- Botón de Impresión -->
+        <div class="mt-8 text-center no-print border-t pt-6">
+            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-6 py-2.5 rounded-xl shadow transition text-sm">
+                🖨️ Imprimir Guía y Ejercicio
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function generarDivisionAlgoritmo() {
+            let D = parseInt(document.getElementById('input-dividendo').value);
+            let d = parseInt(document.getElementById('input-divisor').value);
+            const contenedor = document.getElementById('resultado-contenedor');
+
+            if (isNaN(D) || isNaN(d) || d <= 0) {
+                alert("Por favor, introduce números válidos y un divisor mayor a 0.");
+                return;
+            }
+
+            if (D < d) {
+                contenedor.innerHTML = `
+                    <div class="p-4 bg-amber-50 border-l-4 border-amber-500 text-amber-800 rounded-r-xl">
+                        <strong>Nota:</strong> El dividendo (${D}) es menor que el divisor (${d}). El cociente es <strong>0</strong> y el residuo es <strong>${D}</strong>.
+                    </div>`;
+                return;
+            }
+
+            let cociente = Math.floor(D / d);
+            let residuoFinal = D % d;
+            let simulacionRestas = realizarSimulacionVisual(D, d);
+
+            let html = `
+                <div class="border border-slate-200 p-6 rounded-xl bg-slate-50">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Ejemplo Aplicado: <span class="text-indigo-600">${D} ÷ ${d}</span></h3>
+                    
+                    <div class="flex flex-col md:flex-row items-start gap-8">
+                        <!-- Casillas de la división -->
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="flex items-start gap-4">
+                                <div>
+                                    <div class="flex gap-1 mb-3">`;
+            
+            for (let char of D.toString()) {
+                html += `<div class="casilla">${char}</div>`;
+            }
+
+            html += `</div>`;
+            
+            for (let paso of simulacionRestas) {
+                let espaciosIzq = paso.offset;
+                let prodStr = paso.producto.toString();
+                let residuoStr = paso.residuoBajado.toString();
+
+                html += `<div class="flex items-center gap-1 text-rose-600 font-bold mb-1" style="margin-left: ${espaciosIzq * 30}px;">`;
+                html += `<span class="text-xs mr-1">-</span>`;
+                for (let c of prodStr) {
+                    html += `<div class="casilla text-slate-800">${c}</div>`;
+                }
+                html += `</div>`;
+
+                let anchoLinea = prodStr.length * 30;
+                html += `<div class="border-b-2 border-indigo-400 mb-2" style="width: ${anchoLinea + 15}px; margin-left: ${(espaciosIzq * 30) + 12}px;"></div>`;
+
+                html += `<div class="flex gap-1 mb-2" style="margin-left: ${pasosMargen(paso) * 30}px;">`;
+                for (let c of residuoStr) {
+                    html += `<div class="casilla text-slate-700">${c}</div>`;
+                }
+                html += `</div>`;
+            }
+
+            html += `</div>`;
+
+            let cocienteStr = cociente.toString();
+            let divisorStr = d.toString();
+
+            html += `
+                                <div class="border-l-2 border-indigo-600 pl-4">
+                                    <div class="flex gap-1 mb-2">`;
+            for (let c of divisorStr) {
+                html += `<div class="casilla bg-indigo-50 text-indigo-900">${c}</div>`;
+            }
+            html += `               </div>
+                                    <div class="border-t-2 border-indigo-600 w-full mb-2"></div>
+                                    <div class="flex gap-1">`;
+            for (let c of cocienteStr) {
+                html += `<div class="casilla bg-emerald-50 text-emerald-800">${c}</div>`;
+            }
+            html += `               </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resumen matemático -->
+                        <div class="flex-1 space-y-3 bg-white p-4 rounded-xl border border-slate-200">
+                            <h4 class="font-bold text-slate-700 text-sm">📋 Comprobación del Resultado:</h4>
+                            <ul class="text-xs md:text-sm text-slate-600 space-y-1">
+                                <li><strong>Cociente:</strong> ${cociente}</li>
+                                <li><strong>Residuo:</strong> ${residuoFinal}</li>
+                                <li><strong>Prueba:</strong> (${d} × ${cociente}) + ${residuoFinal} = ${D}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            contenedor.innerHTML = html;
+        }
+
+        function realizarSimulacionVisual(D, d) {
+            let sD = D.toString();
+            let resultados = [];
+            let i = 0;
+            let currentVal = 0;
+
+            while (i < sD.length) {
+                currentVal = currentVal * 10 + parseInt(sD[i]);
+                i++;
+                if (currentVal >= d || i === sD.length) {
+                    break;
+                }
+            }
+
+            let startIndex = 0;
+            let endIndex = i;
+
+            while (true) {
+                let q = Math.floor(currentVal / d);
+                let prod = q * d;
+                let resto = currentVal - prod;
+
+                let siguienteDigito = "";
+                if (endIndex < sD.length) {
+                    siguienteDigito = sD[endIndex];
+                    endIndex++;
+                    currentVal = resto * 10 + parseInt(siguienteDigito);
+                } else {
+                    currentVal = resto;
+                }
+
+                resultados.push({
+                    offset: startIndex,
+                    producto: prod,
+                    residuoBajado: currentVal,
+                    endIdx: endIndex
+                });
+
+                if (endIndex > sD.length || (endIndex === sD.length && currentVal < d && siguienteDigito === "")) {
+                    break;
+                }
+                startIndex = endIndex - currentVal.toString().length;
+            }
+
+            return resultados;
+        }
+
+        function pasosMargen(paso) {
+            return paso.endIdx - paso.residuoBajado.toString().length;
+        }
+
+        window.onload = () => {
+            generarDivisionAlgoritmo();
+        };
+    </script>
+</body>
+</html>

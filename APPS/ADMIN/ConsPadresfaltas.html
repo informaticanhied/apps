@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta de Convivencia - Padres de Familia</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --nh-blue: #0077c8;
+      --nh-yellow: #fdb813;
+      --nh-green: #39a935;
+      --nh-dark-blue: #004b87;
+    }
+
+    body {
+      background-color: #f4f6f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+    }
+
+    /* Encabezado Institucional */
+    .header-institutional {
+      background: linear-gradient(135deg, var(--nh-dark-blue) 0%, var(--nh-blue) 100%);
+      color: white;
+      padding: 1.2rem 1rem;
+      border-bottom: 5px solid var(--nh-yellow);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .header-title {
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      margin: 0;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .header-subtitle {
+      font-size: 1.05rem;
+      color: #e0f2fe;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* Card Principal */
+    .main-card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+      overflow: hidden;
+      background: white;
+    }
+
+    /* Búsqueda */
+    .search-container {
+      position: relative;
+    }
+
+    .search-input {
+      padding-left: 2.75rem;
+      border-radius: 10px;
+      height: 50px;
+      font-size: 1.05rem;
+      border: 2px solid #dee2e6;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .search-input:focus {
+      border-color: var(--nh-blue);
+      box-shadow: 0 0 0 0.25rem rgba(0, 119, 200, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.25rem;
+      color: #6c757d;
+    }
+
+    /* Sugerencias de Autocompletado */
+    .suggestions-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: white;
+      border: 1px solid #dee2e6;
+      border-radius: 0 0 10px 10px;
+      max-height: 250px;
+      overflow-y: auto;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      display: none;
+    }
+
+    .suggestion-item {
+      padding: 10px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f3f5;
+      transition: background-color 0.15s;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover, .suggestion-item.active {
+      background-color: #eef6ff;
+    }
+
+    .badge-course {
+      background-color: var(--nh-blue);
+      color: white;
+      font-size: 0.8rem;
+      border-radius: 4px;
+      padding: 3px 8px;
+    }
+
+    /* Tarjeta de Información del Estudiante */
+    .student-header-card {
+      background: #f8fafc;
+      border-left: 5px solid var(--nh-blue);
+      border-radius: 8px;
+      padding: 1.2rem;
+    }
+
+    .badge-count {
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 20px;
+    }
+
+    /* Timeline / Tarjetas de Faltas */
+    .falta-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .falta-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+    }
+
+    .falta-badge {
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background-color: #fee2e2;
+      color: #dc2626;
+    }
+
+    .btn-sync {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-sync:hover {
+      background-color: #e2e8f0;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO INSTITUCIONAL -->
+  <header class="header-institutional mb-4">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div>
+          <h1 class="header-title">NUEVO HORIZONTE IED</h1>
+          <div class="header-subtitle"><i class="bi bi-person-bounding-box me-1"></i> Consulta de Convivencia para Padres de Familia</div>
+        </div>
+      </div>
+      <div class="text-end d-none d-sm-block">
+        <span class="badge bg-light text-dark px-3 py-2 rounded-pill shadow-sm fw-normal fs-6">
+          <i class="bi bi-building me-1 text-primary"></i> Jornada Tarde
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mb-5">
+    <div class="main-card p-4">
+
+      <!-- BARRA DE BÚSQUEDA BÚSQUEDA / AUTOCOMPLETADO -->
+      <div class="row justify-content-center mb-4">
+        <div class="col-md-10">
+          <label for="inputBuscar" class="form-label fw-bold text-dark fs-5 mb-2">
+            <i class="bi bi-search me-2 text-primary"></i>Buscar Estudiante
+          </label>
+          <p class="text-muted small mb-2">Escriba el nombre o apellido del estudiante para ver su historial convivencial:</p>
+          
+          <div class="search-container">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" id="inputBuscar" class="form-control search-input" placeholder="Ejemplo: ORDOÑEZ DIAZ JOSE..." autocomplete="off">
+            <div id="suggestionsBox" class="suggestions-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTÓN DE REFRESCAR Y ESTADO DE CARGA -->
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <span class="text-muted small" id="estadoCarga">
+          <i class="bi bi-cloud-check text-success me-1"></i> Conectado con la base de datos
+        </span>
+        <button class="btn btn-sm btn-sync rounded-pill px-3" id="btnActualizar">
+          <i class="bi bi-arrow-clockwise me-1"></i> Actualizar Datos
+        </button>
+      </div>
+
+      <!-- RESULTADO DE BÚSQUEDA -->
+      <div id="resultadoSection" style="display: none;">
+        
+        <!-- Ficha del Estudiante -->
+        <div class="student-header-card mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+          <div>
+            <h3 class="fw-bold text-dark mb-1" id="nombreEstudiante">--</h3>
+            <div class="text-muted">
+              <span class="badge bg-primary me-2" id="cursoEstudiante">Curso --</span>
+              <i class="bi bi-building me-1"></i> Colegio Nuevo Horizonte IED - Jornada Tarde
+            </div>
+          </div>
+          <div>
+            <span id="badgeFaltas" class="badge bg-danger badge-count shadow-sm">
+              0 Faltas registradas
+            </span>
+          </div>
+        </div>
+
+        <!-- Lista de Reportes -->
+        <h5 class="fw-bold text-secondary mb-3"><i class="bi bi-journal-text me-2"></i>Historial de Faltas Registradas</h5>
+        <div id="listaReportes" class="d-flex flex-column gap-3"></div>
+
+      </div>
+
+      <!-- ESTADO INICIAL O SIN RESULTADOS -->
+      <div id="placeholderSection" class="text-center py-5">
+        <i class="bi bi-person-search text-secondary display-3 mb-3"></i>
+        <h5 class="fw-bold text-muted" id="placeholderMessage">Ingresa el nombre del estudiante en la barra de búsqueda</h5>
+        <p class="text-muted small">Selecciona una coincidencia para visualizar la información de convivencia.</p>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // URL de conexión con Google Apps Script (Web App)
+    const URL_WEB_APP = 'https://script.google.com/macros/s/AKfycbzgWhh8wy3qiKtWojvGwWNMIBMYtDxnURvprthNFSQJLsJsabVa82kIDIyXQ9u-wOcDIg/exec';
+
+    // Función para enviar datos a Apps Script vía POST
+    function enviarDatos(payload) {
+      fetch(URL_WEB_APP, {
+        method: 'POST',
+        mode: 'no-cors', // Necesario para evitar bloqueos CORS estándar de Apps Script
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(() => console.log('Petición enviada con éxito'))
+      .catch(err => console.error('Error al enviar:', err));
+    }
+
+    // BASE DE DATOS COMPLETA DE ESTUDIANTES JORNADA TARDE (COLEGIO NUEVO HORIZONTE IED)
+    const estudiantesData = {
+      "601": ["ANIBAL JAMAICA JUNIOR JOSE","BERNAL MARTINEZ ANGIE DANIELA","BLANCO RANGEL ADRIANA ","CADENA BUSTAMANTE RAFAEL ENRIQUE","CADENA ROJAS SHARLOTH ALEJANDRA","CARRERO GUALTEROS JHOAN SEBASTIAN","CORREA DIAZ WISARD DAVID","CRISTALINO CHAVEZ GUSTAVO ALFONSO","GUERRERO CERVANTES FREYDDER YUNIOR","HERRERA BADILLO DAMIAN JOSE","JIMENEZ VIDES BRAYAN YESID","LAZARO VELAIDES JASBLEIDY ","MARTINEZ CRUZ LUIS HERNAN","MEJIA OLIVEROS YILENA YURITH","MENDEZ ADAMES MATIAS ","MORALES ATENCIO SEBASTIAN JOSUE","NEIRA MORERA ANDERSON ","ORDOÑEZ GARZON MARIA JOSE","PINTO PEREZ VICTORIA SARAI","RAMIREZ PULGAR DEYLAN AMTWAN","ROSALES AMADO SARA MARIA","SANDOVAL HERNANDEZ JUAN BAUTISTA","SIERRA GONZALEZ HERNAN DAVID","SILVA CHINCHILLA ARANZA SOFIA","SOLAR USMA DANIEL STIVEN","SUAREZ ROMERO WILLIAM DANIEL","TAPIA MERCADO LORHEIDYS ","VELASQUEZ TEJADA GABRIEL EDUARDO","VELAZCO FLORES ABRAHAM JESUS","VITOLA MOVILLA AYLEN JHOANA"],
+      "602": ["ALVARADO MONTERROZA JORGE SAMHIR","BELEÑO BELEÑO YABIL ANDRES","BERROCAL NIEVES MAYTE LUCIA","CAJAMARCA ROZO YISETH DAYANNA","CARDOZO PINEDA MAIKOL STIVEN","CASTILLO MUJICA LUIS DAVID","CHIQUILLO TEHERAN ARLEDIS YILIE","CHIRINOS VALERA KIMBERLY MARIA","DURAN DURAN DAVID ALEJANDRO","FARFAN ROJAS MIGUEL ANGEL","FRIAS LUNA YONATHAN XAVIER","FUENTES GUZMAN VALERIA SOFIA","GAMBINDO GOMEZ LAURA VALENTINA","GONZALEZ RUIZ JEAMPIERRE ","GUERRA ANGULO ISAAC DAVID","GUERRA BRAVO SANTIAGO ","HERREÑO OLIVARES MARIA FERNANDA","JIMENEZ ARRIETA NATHALY ","LOMELIN REY MARYI ALEJANDRA","LUNA MANJARREZ SARA VALENTINA","MEJIA MEJIA KENIA CAMILA","MIRANDA SANCHEZ MERILYN JULIETH","MONTALVO TORO DALLANA SOFIA","MORENO ORTIZ SHARID NICOLE","PAEZ BELTRAN JOSE JAIRO","PANQUEVA GALLO DAVID ALEJANDRO","PANQUEVA GALLO MIGUEL ANGEL","SANTIESTEBAN BOYACA SOFIA ","SEVERICHE MONTES LEANDRO MANUEL","VELA YAIMA JOSE ALEJANDRO","VELAIDES BRU JORGE LUIS","VELAIDES VIVEROS GABRIEL JOSE"],
+      "603": ["AYALA BAUTISTA SARA VALENTINA","BARRIOS MORILLO JOSE GREGORIO","CAMARGO LOPEZ DIEGO ALEXANDER","CHAPARRO FONSECA DUBAN DANIEL","CRESPO CASTELLANOS JARLIN JHOAN","GONZALEZ CARDENAS JULIAN ESTIF","GONZALEZ CORPUS KATERINE SOFIA","GONZALEZ MORALES PABLO MANUEL","HERNANDEZ HERNANDEZ FATIMA MARIANGEL","HERNANDEZ HERNANDEZ FAVIANA MARBIOLIS","HERNANDEZ MARTINEZ JOHN MARLON","JIMENEZ PEREZ JOSE DAVID","JULIO CAMPO GARRYNEBIL ","LLOVERA FIGUERA RAYNELLYS SOFIA","MARTINEZ HERNANDEZ DAYANA MILAGROS","MEDINA ROJAS JHON SEBASTIAN","MENDOZA BASTIDAS JEREMMY SAID","MONSALVE HINESTROSA GRICELYS NAYARITH","MONTES MERCADO ELIECER DARIO","OÑATE HINESTROSA LIBER DANIEL","PEÑA LOPEZ MARIA ISABEL","QUIJANO MARTINEZ CRISTIAN DAVID","RAMIREZ FRANCO JUAN DANIEL","SEGURA LEGUIZAMON JERONIMO ","SILVA DIAZ BELKYS LILIANA","TELLEZ PULIDO JHON ESTIVEN","VALBUENA MONTANER MIA YOLANDA","VARGAS PEREZ JHONN HENRY"],
+      "604": ["ALBORNOZ SANCHEZ LINA GABRIELA","ARAUJO PALACIOS JUAN PABLO","ARCAYA PEÑA JHORMARI VALENTINA","ARCAYA PEÑA LAURIMAR VALENTINA","BARRETO ACUÑA JEANKEINER ALEJANDRO","BATISTA DIAZ EMILY VALENTINA","CARDENAS VELANDIA JUAN MANUEL","CASTILLO SANDOVAL ANAMARIA ","CHAVES MONTES ALESSANDRO ","FERRER DIAZ SAMY VALENTINA","FRIAS LUNA YOHAN GABRIEL","GARCIA RODRIGUEZ ANDRES CAMILO","GARZON HERNANDEZ SNEIDER ","GUERRERO PICON SARAI SABRINA","INDABURO VEGA JHOSTIN SMITH","LEMUS GUERRA MARIA ANGEL","LEON TIBABIJO MIKEL JOSE","LOPEZ CAMARGO JUAN MIGUEL","LOPEZ NAVARRO DAYROVIS PAOLA","LOZANO MARIN LUCAS MOISES","MARTINEZ MENDEZ JOSE ALEJANDRO","MEDINA UZCATEGUI CRISTOPHER HERNAN","MENDOZA GUERRERO JUAN JOSE","MONTILLA CARRUIDO JOSCAR JESUS","MORENO CASTRO DANA SOFIA","MUÑOZ GUTIERREZ SERGIO ALEJANDRO","NIETO CHAVES SARA ESTEFANIA","PENSO SANCHEZ EDUARDO ENRIQUE","TEJEDOR ORTEGA JUAN DAVID","VIELMA NAVAS DIEGO ALEXANDER","VILLALOBOS MEJIA GERALDINE "],
+      "701": ["ALARCON OCHOA SHARID VALERIA","ARAGON QUINTERO ROBINSON DAMIAN","BARRIOS PÉREZ JOSE ALEJANDRO","BLANCO BARRIOS NIKOL CRISMARY","BUITRAGO MORA JHAN CARLOS","CADENA VILLARREAL EILEEN SOFIA","CARIPA ROMERO JHEYBERTH JOSUE","CASALLAS OSORIO YIMI ALEJANDRO","CHIRINOS YANEZ AINHOA ISABELLA","GARCIA ZABALA ZHARICK ","GIL MARROQUIN BRANDON SMITH","GOMEZ TORO CARMEN CECILIA","GRUESO ALVARADO JUAN MANUEL","GUTIERREZ PARRA SEBASTIAN DAVID","JIMENEZ ARRIETA NILSON ENRIQUE","LEON GOMEZ ANDRES FELIPE","LEYTON LOPEZ MARIANA ","LOPEZ NAVARRO LEINER EDUARDO","LUNA MORA FRANYER DAVID","MARTINEZ AREVALO ANABELLA MICHEL","MOLINA PEREZ ANGEL ANDRES","MORAN FINOL ANGEL ENRIQUE","MORENO TUIRAN ANTONELLA ","NOGUERA PALENCIA CRISTIAN JOSE","OLAYA MUÑOZ JOHAN SANTIAGO","OSORIO LEMUS MIGUEL ANGEL","PADILLA BALTAZAR DANY MARCELA","PAJOY QUILINDO JOSEPH MATIAS","ROMERO MARTINEZ GONZALEZ JOSE","SERPA SOLANO SANTIAGO ","SILVA CHINCHILLA ELIEZER DANIEL","TINOCO MARTINEZ SOL DANIELA","ZUÑIGA FERIA OMAIRA PAOLA"],
+      "702": ["AMAYA GONZALEZ ABRAHAM ALEJANDRO","ANGARITA AMESTY VALERIA SOFIA","ANGULO ROJAS OMAR ANDREY","BERROCAL WILCHES LAURA SOFIA","CASTILLA DORIA VALERIA ","CORREA MARTINEZ DIANA MARIA","CRESPO CASTELLANO ARCANGEL MIGUEL","DUARTE FERNANDEZ MAICOL STIVEN","GOMEZ PEREIRA KEIVER ALEXANDER","GONZALEZ CASTAÑEDA MARIA ALEJANDRA","JEREZ ALVAREZ OMAIRA VALENTINA","JIMENEZ GUERRERO NATALIE ISABEL","LEMUS RODRIGUEZ SARA SOFIA","LIMAS PRIETO MARIAM NICOLLE","LOPEZ PRIETO MIGUEL ANGEL","LOPEZ ROMERO NAHOMI SUSANA","MACIAS CARO HENRY SAMUEL","MARTINEZ CUEVAS DILAN STIVEN","MEDINA ARTUNDUAGA SARA SOFIA","MERCADO PEREZ EMILIANO JOSE","MERCADO TORRES LUIS FERNANDO","MOLINA ROMERO DAIVERT SANTIAGO","MOYANO URREGO NATALY LORENA","NARES OLIVERO YEIDER DAVID","NARVAEZ CARDENAS LINDA DANNA","PEREZ ROMERO MIA CAROLINA","QUINTERO PARRA CHARIDT VALENTINA","REYES CASTRO MARIA FERNANDA","RINCON MORENO ERICA YICED","SIERRA PADILLA DUVAN FELIPE","SILVA CHINCHILLA SAMUEL DAVID","VANEGAS MEJIA KEINER CAMILO","VERGARA ANAYA DANYEL SOFIA"],
+      "703": ["ARTEAGA DIAZ YORWIN LEONEL","BELAIDES AREVALO FRANYELY PAOLA","BENAVIDES NIETO MILEIDIS ","BERNAL QUIÑONEZ TANIA SOFIA","CASTAÑEDA LADINO YOJAN ALEXANDER","CHAPARRO SANJUAN AMY SAMANTHA","CHILITO MARTINEZ IBETH SARAY","CUADROS ALVARADO YEINER ANDRES","ECHEVERRIA ORTEGA KERLIANYS ISLEIDIS","FERRER VALERA YOELY YURIANNY","GARCIA ZABALA MARIA PAULA","HIDALGO HERNANDEZ LIZETH LORENA","HOYOS MORAN JULIA ZARAY","LOZANO MARIN MATEO DAVID","MARTINEZ GARCIA SAMUEL ENRIQUE","MEJIA PARRA JUAN JOSE","MONTIEL MENDOZA BRAYAN STIVEN","MONTILLA CARRUIDO JOSWILL ANDRES","MORALES ZAPATA DARIANA LUCIA","MORENO VARGAS JOHAN ALEXANDER","MUÑOZ HERNANDEZ VALERY ","PEREZ PEDROZO EDILBERTO DE JESUS","RODRIGUEZ CICERO GABRIELA ","SANCHEZ MORILLO KELVIS ENRIQUE","SANDOVAL CHACUE YURI NATALIA","SILVA MONTIEL MARLON JOSE","TABORDA PACHECO CARLOS EDUARDO","UNRIZA OLIVEROS ALEXANDRA ","VIUCHE YATE KEVIN SANTIAGO"],
+      "801": ["AMARILLO CORREDOR JOHAN DAVID","BERROCAL NIEVES VALERIA SOFIA","BRACHO MANRIQUE NICOLE DEL CARMEN","BRAVO GARCIA EILER NEOMAR","ENSUNCHO BERROCAL IVAN ANDRES","FRIAS LUNA YEIDERSON ALEXANDER","GIL MARROQUIN ALISON BRISNEY","GOURIYU ESCORCIA JORGE LUIS","GUALTEROS RODRIGUEZ MIGUEL ANGEL","LARA ALVAREZ ORIANA ","MARQUEZ CASTILLO CHANTAL CAMILA","MARTINEZ FLOREZ MARIA FERNANDA","MERCADO SANCHEZ SEBASTIAN ","MONTES MERCADO YUNEIDI ","MUÑOZ GUTIERREZ MARA CATALINA","NOGUERA SERPA ANDRES FELIPE","OLASCUAGA CASTRO LUCIANA ","OVIEDO MURILLO SAMARA ","PARRA CAMACHO CRISTIAN ANDRES","PATERNINA PAGUANA LUIS FERNANDO","PEREZ GONZALEZ SAMUEL STEBEEN","PINTO SANABRIA LUNA BRIGITH","RAMOS JULIO ERICK SAMIR","RODRIGUEZ DEVIA JULIAN FELIPE","RODRIGUEZ GONZALEZ JASON HEYWAR","ROYERO SERPA TALIANA YULIETH","SERNA CASTELLANOS FRANCY ESNEDA","SEVERICHE MONTES MARIA ANGEL","SOLER ORJUELA KEVIN ERNESTO","VALDES GUERRA LAURA SOFIA","VARGAS PRADA EMILY ALEXANDRA","VELAZCO FLORES ANAIS SOFIA"],
+      "802": ["ALMARALES PEÑA SHAIRA MYCHEL","ALVAREZ ARAGON KIMBERLY SHIRLEY","ATENCIO BLANCO ANA MARIA","BERROCAL WILCHEZ LUIS MIGUEL","CADENA ROJAS MARIA CAMILA","CARRUIDO REBOLLEDO ALYELIN MILAGROS","DIAZ PARRA JUAN ANTONIO","GARZON CAMACHO ESTEFANY CAMILA","GONZALEZ MOJICA DANA SOFIA","HINCAPIE EPIAYU NELVANA ","MACIAS CARO HANNA GABRIELA","MANRIQUE VARGAS CAMILO ANDRES","MARTINEZ JAMAICA YOCELIN FABIANA","MARTINEZ PEÑA JOHAN SNEIDER","MAYORAL ORTIZ YORDAN MICHEL","MEDINA ALVARADO KEIDI MICHEL","MEDINA PEREZ CHELSY MISHEL","MEDINA UZCATEGUI JOSHUA HERNAN","MORENO MONTILLA JHONEXY ISAIRIS","PARRA VELASQUEZ NASHLI VANNESA","PEREIRA VERGARA MAURICIO ORANGEL","RATIVA HERNANDEZ NICOLLE TATIANA","REYES HERNANDEZ NICOL NATALIA","ROMERO NUÑEZ ANNIE VALERIA","VILLALOBOS GUERRERO VALLOLETH MICHELL","VIRGUEZ ROJAS YOSER FERNEY"],
+      "803": ["ARAGON LESMES CRISTIAN DAVID","BENAVIDES MATEUS NICOL GIMENA","BERMUDEZ LOPEZ SARA JULIANA","CARRILLO PATERNINA LINDA CLARENA","CHAVEZ AVILA JAENFRANYELIS ALEJANDRA","CUBILLOS PATARROYO DANNA GABRIELA","ESTRADA BAEZ JUNIOR OSVALDO","GALVIS CONTRERAS TIZIANA ","GARCIA DUEÑAS CHRISTIAN DAVID","GIL MEZA MADELEN DEL CARMEN","GONZALEZ MORENO KEBIN LEONEL","GUTIERREZ MONTIEL GEREMY ANIBAL","LAGUNA VALERA ANYERLIS ALEJANDRA","LAGUNA VALERA AURIMAR ELISBETH","LUCERO ARIAS CRISTIAN ","MARTINEZ ARIAS ALEJANDRO JOSE","MERCADO JIMENEZ NICOLLE ARIANA","MORA BAUTISTA VALENTINA ","PACHECO GOMEZ GISELLE NAIROBI","PARRA HERNANDEZ VICTOR LEON","PATIÑO COVA JESSICA NAILET","PEREZ AVILA VALERIA NATHALY","PEÑA LOPEZ DANIEL FERNANDO","PINTO PAJARO MELANIS ","RAMIREZ DIAZ YEREMI JESUS","SERRANO MORALES ANGEL DANIEL","SOTO MORENO DANIEL ESTEBAN"],
+      "901": ["AMARIS ESCALONA SANTIAGO JOEL","BADILLO ARIAS DISNEDERLY ","BELEÑO MONTENEGRO MARIA ANGELICA","BELTRAN MELO FABIAN ESTEBAN","BENITEZ ESCOBAR YAEL JOSE","BUITRAGO OLIVARES EDGAR ALEXANDER","BURBANO TORO PAULA ANDREA","CARDENAS GARCIAS EILY YISETH","CARDONA DUARTE ANA MARIA","CASTRO RAMIREZ NICOLL SOFIA","CLARO CERPA ESTEBAN ALEJANDRO","CONTRERAS CHACON HASLY MAILETH","GOMEZ GUEVARA CARLOS ANDRES","HUILA ESPEJO SARA SOFIA","JOYA UYABAN SEBASTIAN EDUARDO","MARICHAL CELESTINO MAURA JOSE","MORA BAUTISTA MARIAN SOFIA","MOSQUERA TORRES KAREN ANDREA","NAVARRO VERGARA ISAAC DAVID","OCHOA MOTA JEAN CARLOS","ORDOSGOITIA CONTRERAS SARA VALENTINA","OSPINO BERRIO MARIA JOSE","PALACIO PUERTA MATIAS ","QUIÑONEZ MOLINA LUISA DANIELA","RODRIGUEZ CADENA DAYANA PAOLA","ROJANO PEREIRA WILSON ORLANDO","SANCHEZ TORRES LAURA ALEXANDRA","SANCHEZ TORRES SARA JIMENA","SEVERICHE MEJIA CAMILO ANDRES","VARGAS TIBATA ANDRES CAMILO","VARGAS TIBATA JUAN FELIPE","VILLANO MANCHOA NICOL VALENTINA","ZARATE RUIZ JUAN PABLO"],
+      "902": ["ADALFIO FRAGACHAN YOSMARLIN VALENTINA","BLANCO PEREIRA SEBASTIAN ALEJANDRO","CADENA CHAPARRO MAICOL SANTIAGO","CALVO SANCHEZ FRANCY VALENTINA","CASTELLANO HERNANDEZ YONAIKER EDUARDO","CASTRO CHIQUILLO YADIMAR PAOLA","CESPEDES CASTRO SAIDY MISHELLE","CHARRY HUESO CHAROL NICOL","CRUZ YEPEZ VALENTINA ","DIAZ RIVERA KAREN SOFIA","DUARTE ACUÑA ERIAGNYS ISABEL","ESTRADA VELEZ YEIMI ALEJANDRA","GALVIS ROJAS SAHAIRA ","GIL MEZA MAIDELYS CAROLINA","GOMEZ BRICEÑO ANDRES EDUARDO","GOMEZ GOMEZ SABRINA MARIA","GOMEZ JULIO DAIBELIS DANIELA","GOMEZ JULIO JOHANA ESTHER","GONZALEZ MONTAÑA JUAN SEBASTIAN","MANJARREZ MERCADO STEFANNY SOFIA","MELENDEZ ANAYA NATALY NICOLL","MERCADO MARTINEZ CARLOS MANUEL","MONTOYA CRUZ MISHELL ALEXANDRA","PADILLA COGOLLO SHANNY ","PEREZ CAMARGO LAURA BIBIANA","PEREZ DIAZ SANTIAGO DAVID","PEREZ HUESO LAURA TATIANA","PUCHE QUIROZ SHARICK DAYANNA","SOLANO FONSECA ALVARO ESTIVEN"],
+      "1001": ["BELTRAN TOBAR JHOAN ESTIBEN","CHIQUILLO TEHERAN BLAIDER MANUEL","CHIQUILLO TEHERAN MENIFER DANIELA","COLON LEIVA JOSE DAVID","CORREDOR TELLO HAROL ANDRES","DIAZ RIVERA SHARIK NICKOL","FIGUERA VILLA SEBASTIAN DE JESUS","GARCIA JARAMILLO JULIAN ANDRES","GUERRERO CORREA CARLOS ANDRES","MALAGON ESPITIA MIGUEL ANGEL","MANARES SOTO NAIVELIS NAZARET","MARTINEZ GARCIA JUAN CAMILO","MENDIVELSO CUEVAS ERIKA VIVIANA","PEREZ GONZALEZ MARIA JOSE","PUCHE QUIROZ DIEGO ANDRES","ROMERO MARTINEZ LUISA FERNANDA","SANABRIA CALDERON XIOMARA ESTEFANIA","SANCHEZ RUIZ FLOR ANGELA","SILVA MONTIEL GREIMAR ","TORRES ZUÑIGA KEINER JOSE","VELLOJIN DELTORO ANGY CAROLAY"],
+      "1002": ["ALBORNOZ SANCHEZ LAURA SOFIA","AMUNDARAIN RIOS DERWIN MANUEL","ARUACHAN BENITEZ MARY ANGEL","AVILA RANGEL WILMAR SANTIAGO","CONTRERAS TARAZONA EBY MARIANY","CRISTALINO CHAVEZ NICOLLE SARAHÍ","GUERRA PACHECO LAURA DANIELA","LOBO PEREZ JAHZEEL ARELI","MAMBELL ORTIZ YOERMA JESUS","MEDINA ALVARADO YARID DISNEID","MUÑOZ GUTIERREZ SEBASTIAN ","PEREZ AREVALO SILVIO ALEJANDRO","RAMIREZ PULGAR MARIA FERNANDA","RODRIGUEZ PENAGOS MARIANA ","RONDON DEL TORO LUIS DANIEL","SORA GAITAN FREDY ALEXANDER","THERAN TORRES NORQUYS ","VAQUERO TOVAR VALERIA ","VELASQUEZ TABORDA LUZ ADRIANA","VELLOJIN CASTAÑO YULI PAMELA"],
+      "1101": ["ARBOLEDA ARBOLEDA YENNY DEL CARMEN","ARTEAGA MAVO CHRISTAN AMADO","BELEÑO MONTENEGRO JOSE ANGEL","BERMUDEZ LOPEZ JENNIFER GABRIELA","BERNAL GUERRERO ZARITH GIMENA","DEAN MORENO DAYANIS ","DIEGO SALCEDO MICHELL ","HERNANDEZ VILLALOBOS ROICIBEL ","LEON GOMEZ LUIS DAVID","LESMES GARCIA ESTEBAN RAMCE","MANARES SOTO JONDERWIN DE JESUS","MARTINEZ PEÑA WENDY NATHALIA","MERCADO GARAVITO ALLINSON ","MOLINA DELGADO JUAN DAVID","MORENO MONTILLA ALBERT YONAYKER","NAVARRO CARO ELIZABETH ","NUÑEZ AMADO ANGIE MICHELL","PANQUEVA GALLO EDIN CAMILO","PEDROZO GUEVARA YAHER JADITH","RIVALDO BERTEL SINDY PAOLA","RUIZ LOPEZ DAYANA ","SALAS MONTES LUIS SANTIAGO","SANCHEZ DABOIN ANGEL RAMON","SANCHEZ QUINTANA MELYS DAYANA","SOLAR PIERRO ALISON JISETH","SOLAR PIERRO ANA SOFIA","TIRIA RUIZ JULIAN DAVID","URREGO CHAPARRO SARA SOFIA","VELA YAIMA OSCAR JULIAN","VELASQUEZ TABORDA LUIS ALEJANDRO","VILLALOBOS REYES MARIA DEL MAR","ZAMBRANO BRAVO JULIETH KARINA","ZAMBRANO FARFAN KAREN SOFIA"]
+    };
+
+    // Estructura lineal de estudiantes
+    const listaTodosEstudiantes = [];
+    Object.keys(estudiantesData).forEach(curso => {
+      estudiantesData[curso].forEach(nombre => {
+        listaTodosEstudiantes.push({
+          nombre: nombre.trim(),
+          curso: curso
+        });
+      });
+    });
+
+    // Reportes remotos de Google Sheet + LocalStorage
+    let reportesGlobales = [];
+    let estudianteSeleccionado = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupSearchAutocomplete();
+      cargarReportes();
+
+      document.getElementById('btnActualizar').addEventListener('click', () => {
+        cargarReportes();
+      });
+    });
+
+  // CARGAR Y FUSIONAR REPORTES (GOOGLE SHEETS + LOCALSTORAGE)
+async function cargarReportes() {
+  const estadoEl = document.getElementById('estadoCarga');
+  estadoEl.innerHTML = '<span class="text-primary"><i class="bi bi-hourglass-split me-1"></i> Sincronizando con Google Sheets...</span>';
+
+  let reportesRemotos = [];
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // Timeout de 10 segundos
+
+    const resp = await fetch(URL_WEB_APP, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: controller.signal
+    });
+    clearTimeout(timeoutId);
+
+    if (resp.ok) {
+      const json = await resp.json();
+      console.log("Datos recibidos desde Apps Script:", json);
+      reportesRemotos = Array.isArray(json) ? json : [];
+    } else {
+      console.warn("Estado HTTP no OK:", resp.status);
+    }
+  } catch (e) {
+    console.error("Error al conectar con Google Sheets:", e);
+  }
+
+  // Cargar registros locales
+  const reportesLocales = JSON.parse(localStorage.getItem('nh_reportes_convivencia') || '[]');
+
+  // Fusionar evitando duplicados
+  const mapa = new Map();
+  [...reportesRemotos, ...reportesLocales].forEach(r => {
+    if (r.id) {
+      mapa.set(String(r.id), r);
+    } else {
+      mapa.set(JSON.stringify(r), r);
+    }
+  });
+
+  reportesGlobales = Array.from(mapa.values());
+
+  if (reportesRemotos.length > 0 || reportesLocales.length > 0) {
+    estadoEl.innerHTML = '<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i> Base de datos actualizada</span>';
+  } else {
+    estadoEl.innerHTML = '<span class="text-warning"><i class="bi bi-exclamation-triangle me-1"></i> Sin datos remotos (Ver consola)</span>';
+  }
+
+  if (estudianteSeleccionado) {
+    mostrarHistorialEstudiante(estudianteSeleccionado);
+  }
+}
+
+    // LÓGICA DE AUTOCOMPLETADO
+    function setupSearchAutocomplete() {
+      const input = document.getElementById('inputBuscar');
+      const box = document.getElementById('suggestionsBox');
+
+      input.addEventListener('input', (e) => {
+        const query = e.target.value.trim().toLowerCase();
+        if (query.length < 2) {
+          box.style.display = 'none';
+          return;
+        }
+
+        const coincidencias = listaTodosEstudiantes.filter(item => 
+          item.nombre.toLowerCase().includes(query)
+        ).slice(0, 10); // Máximo 10 resultados
+
+        if (coincidencias.length === 0) {
+          box.innerHTML = '<div class="suggestion-item text-muted">No se encontraron estudiantes</div>';
+          box.style.display = 'block';
+          return;
+        }
+
+        box.innerHTML = coincidencias.map(item => `
+          <div class="suggestion-item d-flex justify-content-between align-items-center" onclick="seleccionarEstudiante('${item.nombre}', '${item.curso}')">
+            <span><strong>${resaltarCoincidencia(item.nombre, query)}</strong></span>
+            <span class="badge-course">Curso ${item.curso}</span>
+          </div>
+        `).join('');
+
+        box.style.display = 'block';
+      });
+
+      // Cerrar al hacer clic fuera
+      document.addEventListener('click', (e) => {
+        if (!input.contains(e.target) && !box.contains(e.target)) {
+          box.style.display = 'none';
+        }
+      });
+    }
+
+    function resaltarCoincidencia(texto, busqueda) {
+      const idx = texto.toLowerCase().indexOf(busqueda);
+      if (idx === -1) return texto;
+      return texto.substring(0, idx) + '<u class="text-primary fw-bold">' + texto.substring(idx, idx + busqueda.length) + '</u>' + texto.substring(idx + busqueda.length);
+    }
+
+    function seleccionarEstudiante(nombre, curso) {
+      document.getElementById('inputBuscar').value = nombre;
+      document.getElementById('suggestionsBox').style.display = 'none';
+      estudianteSeleccionado = { nombre, curso };
+      mostrarHistorialEstudiante(estudianteSeleccionado);
+    }
+
+    // MOSTRAR HISTORIAL EN PANTALLA
+    function mostrarHistorialEstudiante(estudiante) {
+      const resultSec = document.getElementById('resultadoSection');
+      const placeholderSec = document.getElementById('placeholderSection');
+      
+      document.getElementById('nombreEstudiante').innerText = estudiante.nombre;
+      document.getElementById('cursoEstudiante').innerText = `Curso ${estudiante.curso}`;
+
+      // Filtrar reportes para el estudiante
+      const reportesEstudiante = reportesGlobales.filter(r => {
+        return (r.estudiante && r.estudiante.trim().toLowerCase() === estudiante.nombre.toLowerCase());
+      });
+
+      // Ordenar por fecha descendente
+      reportesEstudiante.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+      const badgeCount = document.getElementById('badgeFaltas');
+      badgeCount.innerText = `${reportesEstudiante.length} Falta${reportesEstudiante.length !== 1 ? 's' : ''} registrada${reportesEstudiante.length !== 1 ? 's' : ''}`;
+      
+      if (reportesEstudiante.length === 0) {
+        badgeCount.className = "badge bg-success badge-count shadow-sm";
+      } else if (reportesEstudiante.length <= 2) {
+        badgeCount.className = "badge bg-warning text-dark badge-count shadow-sm";
+      } else {
+        badgeCount.className = "badge bg-danger badge-count shadow-sm";
+      }
+
+      const listaContainer = document.getElementById('listaReportes');
+      
+      if (reportesEstudiante.length === 0) {
+        listaContainer.innerHTML = `
+          <div class="alert alert-success d-flex align-items-center p-3 rounded-3 shadow-sm mb-0">
+            <i class="bi bi-shield-check fs-2 me-3"></i>
+            <div>
+              <h6 class="fw-bold mb-1">¡Excelente comportamiento!</h6>
+              <p class="mb-0 small">El estudiante no cuenta con reportes o faltas de convivencia registradas en el sistema.</p>
+            </div>
+          </div>
+        `;
+      } else {
+        listaContainer.innerHTML = reportesEstudiante.map(r => `
+          <div class="card falta-card p-3">
+            <div class="d-flex justify-content-between align-items-start mb-2 flex-wrap gap-2">
+              <span class="falta-badge"><i class="bi bi-exclamation-triangle-fill me-1"></i>${r.falta || 'Falta convivencial'}</span>
+              <span class="text-muted small fw-medium"><i class="bi bi-calendar3 me-1"></i>${formatearFecha(r.fecha)}</span>
+            </div>
+            <div class="mb-2">
+              <span class="fw-bold text-dark"><i class="bi bi-person-badge me-1 text-primary"></i>Docente Reportante:</span>
+              <span class="text-secondary">${r.docente || 'No especificado'}</span>
+            </div>
+            ${r.observacion ? `
+              <div class="p-2 bg-light rounded text-dark small border-start border-3 border-warning">
+                <strong>Observaciones / Detalles:</strong> ${r.observacion}
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+      }
+
+      placeholderSec.style.display = 'none';
+      resultSec.style.display = 'block';
+    }
+
+    function formatearFecha(fechaStr) {
+      if (!fechaStr) return 'Fecha no registrada';
+      try {
+        const d = new Date(fechaStr);
+        if (isNaN(d.getTime())) return fechaStr;
+        return d.toLocaleString('es-CO', {
+          dateStyle: 'medium',
+          timeStyle: 'short'
+        });
+      } catch (e) {
+        return fechaStr;
+      }
+    }
+  </script>
+</body>
+</html>

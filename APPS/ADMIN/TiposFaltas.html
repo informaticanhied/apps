@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tipificación de Faltas - IED Nuevo Horizonte</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        horizonte: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom smooth scroll and minimalist styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Header Institucional -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-600 p-2.5 rounded-xl text-white shadow-inner">
+                    <i class="fa-solid fa-graduation-cap text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">IED NUEVO HORIZONTE</h1>
+                    <p class="text-xs text-slate-400 italic">"Un NUEVO HORIZONTE, una esperanza de vida"</p>
+                </div>
+            </div>
+            <!-- Interactive Search Filter -->
+            <div class="w-full md:w-80">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-search"></i>
+                    </span>
+                    <input type="text" id="searchInput" onkeyup="filterInfractions()" placeholder="Buscar falta o procedimiento..." class="w-full pl-10 pr-4 py-2 bg-slate-800 text-sm rounded-xl border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-100 placeholder-slate-400 transition-all">
+                </div>
+            </div>
+        </div>
+        <!-- Navigation Tabs -->
+        <nav class="bg-slate-800/80 border-t border-slate-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-2 sm:space-x-6 overflow-x-auto py-2">
+                <button onclick="switchTab('inicio')" id="btn-inicio" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg transition-all bg-emerald-600 text-white shadow-sm whitespace-nowrap">
+                    <i class="fa-solid fa-house mr-2"></i>Inicio y Resumen
+                </button>
+                <button onclick="switchTab('leves')" id="btn-leves" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap">
+                    <i class="fa-solid fa-circle-info mr-2"></i>Faltas Leves (Tipo 1)
+                </button>
+                <button onclick="switchTab('graves')" id="btn-graves" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap">
+                    <i class="fa-solid fa-triangle-exclamation mr-2"></i>Faltas Graves
+                </button>
+                <button onclick="switchTab('gravisimas')" id="btn-gravisimas" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap">
+                    <i class="fa-solid fa-ban mr-2"></i>Faltas Gravísimas
+                </button>
+                <button onclick="switchTab('compromisos')" id="btn-compromisos" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg transition-all text-slate-300 hover:text-white hover:bg-slate-700 whitespace-nowrap">
+                    <i class="fa-solid fa-file-contract mr-2"></i>Incumplimiento y Procedimientos
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- TAB 1: INICIO -->
+        <section id="tab-inicio" class="tab-content space-y-8 animate-fadeIn">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-3xl p-8 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+                <div class="max-w-2xl relative z-10">
+                    <span class="bg-emerald-500/30 text-emerald-100 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Manual de Convivencia</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold mt-3 mb-4">Tipificación de Faltas y Procedimientos de Atención</h2>
+                    <p class="text-emerald-50 text-sm sm:text-base leading-relaxed mb-6">
+                        Conozca la clasificación de las situaciones o comportamientos que alteran la convivencia escolar en la Institución Educativa Distrital Nuevo Horizonte, así como las acciones pedagógicas correctivas y protocolos aplicables.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="switchTab('leves')" class="bg-white text-emerald-800 px-5 py-2.5 rounded-xl text-sm font-semibold shadow hover:bg-emerald-50 transition-all">
+                            Ver Faltas Leves <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                        <button onclick="switchTab('compromisos')" class="bg-emerald-800/60 text-white border border-emerald-500/40 px-5 py-2.5 rounded-xl text-sm font-semibold backdrop-blur hover:bg-emerald-800 transition-all">
+                            Ver Procedimientos <i class="fa-solid fa-list-check ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card Leves -->
+                <div onclick="switchTab('leves')" class="glass-card rounded-2xl p-6 shadow-sm hover:shadow-md transition-all cursor-pointer border-t-4 border-amber-400 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-circle-info"></i>
+                        </div>
+                        <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">Nivel 1</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Faltas Leves</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        Comportamientos que afectan de manera leve la convivencia escolar (llegadas tarde, uso indebido de uniforme, vocabulario inadecuado, etc.).
+                    </p>
+                    <span class="text-xs font-semibold text-amber-600 flex items-center">
+                        Explorar 18 comportamientos <i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i>
+                    </span>
+                </div>
+
+                <!-- Card Graves -->
+                <div onclick="switchTab('graves')" class="glass-card rounded-2xl p-6 shadow-sm hover:shadow-md transition-all cursor-pointer border-t-4 border-orange-500 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <span class="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full">Nivel 2</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Faltas Graves</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        Acciones de mayor impacto como reincidencia en faltas leves, agresión verbal/gestual, daño a bienes, porte de sustancias, entre otras.
+                    </p>
+                    <span class="text-xs font-semibold text-orange-600 flex items-center">
+                        Explorar 48 comportamientos <i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i>
+                    </span>
+                </div>
+
+                <!-- Card Gravísimas -->
+                <div onclick="switchTab('gravisimas')" class="glass-card rounded-2xl p-6 shadow-sm hover:shadow-md transition-all cursor-pointer border-t-4 border-rose-600 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-ban"></i>
+                        </div>
+                        <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">Nivel 3</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Faltas Gravísimas</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        Situaciones críticas que afectan gravemente la seguridad y convivencia (porte de armas, consumo/distribución de sustancias, delitos, etc.).
+                    </p>
+                    <span class="text-xs font-semibold text-rose-600 flex items-center">
+                        Explorar 16 comportamientos <i class="fa-solid fa-chevron-right ml-1 text-[10px]"></i>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: FALTAS LEVES -->
+        <section id="tab-leves" class="tab-content hidden space-y-6">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-xs font-bold text-amber-700 uppercase tracking-wider bg-amber-100 px-3 py-1 rounded-full">Sección 7.5.1</span>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-2">Faltas que afectan de manera LEVE la convivencia escolar</h2>
+                    <p class="text-slate-600 text-sm mt-1">Conductas iniciales que requieren llamado de atención verbal y registro pedagógico progresivo.</p>
+                </div>
+                <button onclick="switchTab('compromisos')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow transition-all whitespace-nowrap">
+                    Ver Procedimiento Leves <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="container-leves">
+                <!-- Dynamically filled or static searchable cards -->
+            </div>
+        </section>
+
+        <!-- TAB 3: FALTAS GRAVES -->
+        <section id="tab-graves" class="tab-content hidden space-y-6">
+            <div class="bg-orange-50 border border-orange-200 rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-xs font-bold text-orange-700 uppercase tracking-wider bg-orange-100 px-3 py-1 rounded-full">Sección 7.5.2</span>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-2">Faltas que afectan de manera GRAVE la convivencia escolar</h2>
+                    <p class="text-slate-600 text-sm mt-1">Infracciones que conllevan reporte a coordinación, citación a acudientes y remisión a orientación y Mesa de Convivencia.</p>
+                </div>
+                <button onclick="switchTab('compromisos')" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow transition-all whitespace-nowrap">
+                    Ver Procedimiento Graves <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="container-graves">
+                <!-- Dynamically filled -->
+            </div>
+        </section>
+
+        <!-- TAB 4: FALTAS GRAVÍSIMAS -->
+        <section id="tab-gravisimas" class="tab-content hidden space-y-6">
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <span class="text-xs font-bold text-rose-700 uppercase tracking-wider bg-rose-100 px-3 py-1 rounded-full">Sección 7.5.3</span>
+                    <h2 class="text-2xl font-bold text-slate-800 mt-2">Faltas que afectan de manera GRAVÍSIMA la convivencia escolar</h2>
+                    <p class="text-slate-600 text-sm mt-1">Situaciones de máxima gravedad con activación de protocolos especiales, Comité de Convivencia y Consejo Directivo.</p>
+                </div>
+                <button onclick="switchTab('compromisos')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow transition-all whitespace-nowrap">
+                    Ver Procedimiento Gravísimas <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="container-gravisimas">
+                <!-- Dynamically filled -->
+            </div>
+        </section>
+
+        <!-- TAB 5: COMPROMISOS Y PROCEDIMIENTOS -->
+        <section id="tab-compromisos" class="tab-content hidden space-y-8">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6">
+                <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider bg-emerald-100 px-3 py-1 rounded-full">Secciones 7.4 & 7.5</span>
+                <h2 class="text-2xl font-bold text-slate-800 mt-2">Procedimientos de Atención y Protocolos</h2>
+                <p class="text-slate-600 text-sm mt-1">Flujo detallado de las acciones correctivas, responsables, registros documentales y tiempos límite según el nivel de la falta.</p>
+            </div>
+
+            <!-- Sub-tabs for Procedures -->
+            <div class="flex space-x-2 border-b border-slate-200 pb-2 overflow-x-auto">
+                <button onclick="switchProcSub('proc-leves')" id="btn-proc-leves" class="proc-sub-btn px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white transition-all whitespace-nowrap">
+                    Procedimiento Faltas Leves
+                </button>
+                <button onclick="switchProcSub('proc-graves')" id="btn-proc-graves" class="proc-sub-btn px-4 py-2 text-xs font-semibold rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all whitespace-nowrap">
+                    Procedimiento Faltas Graves
+                </button>
+                <button onclick="switchProcSub('proc-gravisimas')" id="btn-proc-gravisimas" class="proc-sub-btn px-4 py-2 text-xs font-semibold rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all whitespace-nowrap">
+                    Procedimiento Faltas Gravísimas
+                </button>
+                <button onclick="switchProcSub('proc-incumplimiento')" id="btn-proc-incumplimiento" class="proc-sub-btn px-4 py-2 text-xs font-semibold rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all whitespace-nowrap">
+                    Incumplimiento de Compromisos (7.4)
+                </button>
+            </div>
+
+            <!-- Sub Content 1: Leves -->
+            <div id="proc-leves" class="proc-sub-content space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 bg-slate-50 border-b border-slate-200 font-semibold text-slate-800 flex items-center">
+                        <i class="fa-solid fa-table mr-2 text-amber-500"></i> Protocolo de Atención para Faltas Leves
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100/70 text-slate-700 uppercase text-[11px] font-bold tracking-wider">
+                                    <th class="p-4">Frecuencia / Ocasión</th>
+                                    <th class="p-4">Acción (¿Qué se debe hacer?)</th>
+                                    <th class="p-4">Responsable</th>
+                                    <th class="p-4">Documento / Registro</th>
+                                    <th class="p-4">Tiempo Límite</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">1ª a 3ª Vez (Ocasión inicial)</td>
+                                    <td class="p-4">Versión oral libre del estudiante, diálogo reflexivo y llamado de atención verbal.</td>
+                                    <td class="p-4 font-medium text-slate-700">Docente conocedor de la falta.</td>
+                                    <td class="p-4">Planilla, bitácora o cuaderno de trabajo del docente.</td>
+                                    <td class="p-4">En el momento que se observa la comisión de la falta.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">A partir de la 4ª Ocasión</td>
+                                    <td class="p-4">Registro escrito detallando la falta en el observador. Garantizar que el estudiante esté presente y exponga versión. Derecho a defensa en 2 días hábiles si hay desacuerdo.</td>
+                                    <td class="p-4 font-medium text-slate-700">Director de curso o docente conocedor.</td>
+                                    <td class="p-4">Libro reglamentario "Observador del estudiante".</td>
+                                    <td class="p-4">Durante la jornada en que se presentó la 4ª situación.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">3 Registros en Observador</td>
+                                    <td class="p-4">Citación al padre de familia para firma de Acta de Compromiso de Convivencia.</td>
+                                    <td class="p-4 font-medium text-slate-700">Docente, orientador o directivo.</td>
+                                    <td class="p-4">Formato de citación y Formato de Acta de Compromiso.</td>
+                                    <td class="p-4">Enviar durante la jornada con al menos 3 días de anticipación.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Reiteración post-Acta</td>
+                                    <td class="p-4">Citación al padre al comité de casos especiales para análisis y firma de Amonestación Escrita.</td>
+                                    <td class="p-4 font-medium text-slate-700">Director de grupo y Coordinación.</td>
+                                    <td class="p-4">Formato de citación y Resolución de Amonestación Escrita.</td>
+                                    <td class="p-4">Enviar durante la jornada con al menos 3 días de anticipación.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Content 2: Graves -->
+            <div id="proc-graves" class="proc-sub-content hidden space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 bg-slate-50 border-b border-slate-200 font-semibold text-slate-800 flex items-center">
+                        <i class="fa-solid fa-table mr-2 text-orange-500"></i> Protocolo de Atención para Faltas Graves
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100/70 text-slate-700 uppercase text-[11px] font-bold tracking-wider">
+                                    <th class="p-4">Acción Correctiva / Paso</th>
+                                    <th class="p-4">Responsable</th>
+                                    <th class="p-4">Documento de Registro</th>
+                                    <th class="p-4">Tiempo Límite</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Reporte y Versión Libre</td>
+                                    <td class="p-4">Docente, Coordinación</td>
+                                    <td class="p-4">Formato institucional de atención, citación a padres y versión libre (estudiante y padres).</td>
+                                    <td class="p-4">Durante la jornada escolar / Máximo 3 días hábiles.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Remisión a Orientación / Rectoría</td>
+                                    <td class="p-4">Director de curso, Coordinación</td>
+                                    <td class="p-4">Formato de remisión / Oficio remisorio (si hay presunto delito).</td>
+                                    <td class="p-4">Después de atención al padre / 3 días hábiles.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Atención en Mesa de Convivencia</td>
+                                    <td class="p-4">Coordinador / Mesa de Convivencia</td>
+                                    <td class="p-4">Acta de reunión y resolución (Amonestación escrita o Matrícula en Observación).</td>
+                                    <td class="p-4">En la semana siguiente al conocimiento del caso.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Comité de Convivencia Institucional</td>
+                                    <td class="p-4">Comité de Convivencia</td>
+                                    <td class="p-4">Acta de reunión del Comité.</td>
+                                    <td class="p-4">Reunión ordinaria siguiente o extraordinaria si se requiere.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Consejo Directivo (Decisión Final)</td>
+                                    <td class="p-4">Consejo Directivo y Rectoría</td>
+                                    <td class="p-4">Acta de Consejo y Resolución de pérdida de cupo (si aplica).</td>
+                                    <td class="p-4">Reunión ordinaria posterior al análisis en comité.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Content 3: Gravísimas -->
+            <div id="proc-gravisimas" class="proc-sub-content hidden space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 bg-slate-50 border-b border-slate-200 font-semibold text-slate-800 flex items-center">
+                        <i class="fa-solid fa-table mr-2 text-rose-500"></i> Protocolo de Atención para Faltas Gravísimas
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100/70 text-slate-700 uppercase text-[11px] font-bold tracking-wider">
+                                    <th class="p-4">Acción Correctiva / Paso</th>
+                                    <th class="p-4">Responsable</th>
+                                    <th class="p-4">Documento de Registro</th>
+                                    <th class="p-4">Tiempo Límite</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-600">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Reporte y Citación Inmediata</td>
+                                    <td class="p-4">Docente o miembro de la comunidad / Coordinación</td>
+                                    <td class="p-4">Formato institucional de atención y citación a padres.</td>
+                                    <td class="p-4">Durante la jornada escolar en que se conoce.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Versiones Escritas y Remisión Delito</td>
+                                    <td class="p-4">Coordinador</td>
+                                    <td class="p-4">Formato de versión libre (estudiante y acudiente) / Oficio a Rectoría.</td>
+                                    <td class="p-4">Máximo tres días hábiles.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Remisión a Orientación y Comité</td>
+                                    <td class="p-4">Director de curso / Coordinación</td>
+                                    <td class="p-4">Formato de remisión y formato de casos al Comité de Convivencia.</td>
+                                    <td class="p-4">Tres días a partir de la citación.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Comité de Convivencia y Recomendaciones</td>
+                                    <td class="p-4">Comité de Convivencia Institucional</td>
+                                    <td class="p-4">Acta del comité de convivencia.</td>
+                                    <td class="p-4">Reunión ordinaria siguiente o extraordinaria.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-medium text-slate-800">Decisión del Consejo Directivo</td>
+                                    <td class="p-4">Consejo Directivo</td>
+                                    <td class="p-4">Acta de Consejo Directivo y Resolución.</td>
+                                    <td class="p-4">Reunión ordinaria siguiente a remisión del comité.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Content 4: Incumplimiento -->
+            <div id="proc-incumplimiento" class="proc-sub-content hidden space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-card rounded-2xl p-6 border-l-4 border-slate-700">
+                        <span class="text-xs font-bold text-slate-500 uppercase">Sección 7.4</span>
+                        <h3 class="text-lg font-bold text-slate-800 mt-1 mb-2">Llamados de Atención Verbal</h3>
+                        <p class="text-slate-600 text-sm">Se citará al acudiente y se realizará el registro correspondiente en el observador del estudiante.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border-l-4 border-amber-500">
+                        <span class="text-xs font-bold text-amber-600 uppercase">Sección 7.4</span>
+                        <h3 class="text-lg font-bold text-slate-800 mt-1 mb-2">Observador / Situaciones Leves</h3>
+                        <p class="text-slate-600 text-sm">Se firmará un Acta de Compromiso de Convivencia debido al incumplimiento de compromisos adquiridos.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border-l-4 border-orange-500">
+                        <span class="text-xs font-bold text-orange-600 uppercase">Sección 7.4</span>
+                        <h3 class="text-lg font-bold text-slate-800 mt-1 mb-2">Amonestación Escrita previa</h3>
+                        <p class="text-slate-600 text-sm">Se citará al acudiente para la firma de una Matrícula en Observación por incumplimiento reiterado.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border-l-4 border-rose-600">
+                        <span class="text-xs font-bold text-rose-600 uppercase">Sección 7.4</span>
+                        <h3 class="text-lg font-bold text-slate-800 mt-1 mb-2">Matrícula en Observación / Graves o Gravísimas</h3>
+                        <p class="text-slate-600 text-sm">Remisión a Mesa de Convivencia, Comité o Consejo Directivo para evaluar cancelación de servicio o cupo para el año siguiente.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+            <div>
+                <p class="text-sm font-semibold text-slate-200">Institución Educativa Distrital Nuevo Horizonte</p>
+                <p class="text-xs text-slate-500 mt-1">Lema: Juntos construimos un NUEVO HORIZONTE para la paz y la felicidad</p>
+            </div>
+            <div class="text-xs text-slate-500">
+                <span>Manual de Convivencia escolar — Tipificación y Atención</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script for Tab Navigation, Data Rendering, and Search -->
+    <script>
+        // Data sources extracted from PDF
+        const levesData = [
+            "a. Llegar tarde al colegio, a clases y/o a las actividades previamente programadas en 3 ocasiones.",
+            "b. Salir de clase sin permiso del profesor, evadir clases o actividades institucionales.",
+            "c. Incumplir parcial o totalmente con el uso del uniforme escolar o usar prendas/accesorios no correspondientes.",
+            "d. Usar vocabulario soez con cualquier miembro de la comunidad educativa.",
+            "e. Hacer caso omiso a las recomendaciones de docentes, directivos, orientadores y personal administrativo.",
+            "f. Interferir en la comunicación entre la familia y el colegio ocultando la información enviada.",
+            "g. Interferir en el desarrollo normal de las clases o cualquier actividad académica.",
+            "h. Arrojar desechos sólidos al piso, dentro o fuera del salón o en espacios del colegio.",
+            "i. Negarse a notificarse de las contravenciones o infracciones.",
+            "j. Reincidir hasta dos (2) oportunidades en comportamientos considerados como situaciones tipo 1.",
+            "k. Irrespeto a los símbolos patrios, cívicos o religiosos.",
+            "l. Mostrar negligencia en superar el bajo rendimiento académico.",
+            "m. Presentar problemas de convivencia, desatendiendo las orientaciones dadas por el colegio.",
+            "n. Vender artículos o realizar negocios dentro de la institución.",
+            "o. Faltar a clases sin causa justificable por más de una fecha.",
+            "p. Comprar alimentos o cualquier elemento a personas o vendedores a través de la malla.",
+            "q. Traer elementos ajenos a los útiles no autorizados que distraen la atención y fomentan indisciplina.",
+            "r. Utilizar de manera reiterada e inadecuada el celular en horas de clase y actividades institucionales."
+        ];
+
+        const gravesData = [
+            "a. Reincidir tres veces en conductas que afecten de forma leve la convivencia escolar, después de haber recibido Amonestación Escrita.",
+            "b. Dañar u ocultar intencionalmente bienes o pertenencias de cualquier miembro de la comunidad educativa.",
+            "c. Alterar, dañar u ocultar de manera intencional documentos institucionales (procesos académicos/convivenciales).",
+            "d. Promover y/o participar en actividades externas que alteren la tranquilidad aledaño a la institución portando uniforme.",
+            "e. Tratar de manera irrespetuosa a docentes, directivos, padres o personal mediante gestos, palabras, escrito o medios digitales.",
+            "f. Realizar ventas o negocios dentro del colegio (forma de trabajo infantil prohibida por legislación colombiana).",
+            "g. Omitir comunicación oportuna sobre situaciones que pongan en riesgo la seguridad física o psicológica.",
+            "h. Permanecer en la institución fuera del horario escolar sin autorización generando afectaciones leves.",
+            "i. Participar en actividades o juegos que involucren desafíos o retos de riesgo.",
+            "j. Realizar juegos o negocios que impliquen transacciones monetarias o pago/remuneración.",
+            "k. Participar en juegos o retos que causen daño a miembros de la comunidad o infraestructura.",
+            "l. Generar falsas alarmas presenciales o virtuales provocando pánico o movilización innecesaria.",
+            "m. Ingresar a espacios institucionales restringidos sin autorización.",
+            "n. Presentarse a clase de área técnica sin elementos de protección personal completos después de la tercera vez.",
+            "o. Incitar, promover o provocar riñas u otros actos que generen conflictos.",
+            "p. Uso inadecuado de dispositivos electrónicos en aula o actividades académicas.",
+            "q. Utilizar indebidamente redes sociales, correos u otros medios digitales en perjuicio de la convivencia.",
+            "r. Participar presencial o virtualmente en difusión de chismes, rumores o comentarios malintencionados.",
+            "s. Agredir de manera verbal, gestual o relacional a cualquier integrante de la comunidad.",
+            "t. Realizar agresión electrónica (difusión de fotos/videos íntimos o humillantes, mensajes ofensivos).",
+            "u. Agredir físicamente (golpes, patadas, empujones, cachetadas, mordiscos, rasguños, etc.).",
+            "v. Incitar o promover agresiones creando perfiles falsos o anónimos en redes sociales.",
+            "w. Acceder sin autorización a información personal o privada de miembros de la comunidad.",
+            "x. Provocar participación en riñas como mecanismo para resolver conflictos personales.",
+            "y. Agredir a cualquier miembro de la comunidad en el contexto de una riña dentro o fuera del colegio.",
+            "z. Comportamiento inadecuado en paraderos y rutas, irrespeto a monitoras, desperdicio del PAE.",
+            "aa. Emitir amenazas o intimidaciones presenciales o virtuales.",
+            "bb. Encubrir situaciones que afecten la sana convivencia escolar.",
+            "cc. Presentar altas coincidencias externas (presunción de plagio/copia) o falsificar firmas de acudientes/docentes.",
+            "dd. Incumplir deberes adquiridos en órganos de participación estudiantil o delegaciones especiales.",
+            "ee. Participar en juegos de desafío que representen grave riesgo para la integridad física o psicológica.",
+            "ff. Involucrar a personas ajenas en situaciones de agresión verbal o física.",
+            "gg. Participar o liderar prácticas o cultos que atenten contra la integridad física o psicológica.",
+            "hh. Comercializar cualquier tipo de producto dentro o fuera del colegio (presencial o virtual).",
+            "ii. Captar dinero para actividades escolares o extraescolares sin autorización.",
+            "jj. Reincidir en la evasión de clases u otras actividades (ingreso 15 min después de iniciada).",
+            "kk. Reiterar la no entrega de citaciones, circulares o comunicaciones al padre de familia (dos o más veces).",
+            "ll. Alterar de cualquier forma los símbolos institucionales.",
+            "mm. Actuar de manera deshonesta o con falsedad para obtener beneficios propios o de terceros.",
+            "nn. Recibir o entregar objetos a través de las rejas del colegio poniendo en riesgo la seguridad.",
+            "oo. Simular el ingreso, asistencia y/o permanencia en el colegio.",
+            "pp. Ausentarse del colegio sin autorización.",
+            "qq. Manipular, usar y/o publicar sin autorización información personal o privada.",
+            "rr. Ingresar o permanecer bajo efectos de alcohol, SPA o fármacos sin fórmula médica EPS.",
+            "ss. Portar alcohol, cigarrillo y/o cualquier sustancia psicoactiva.",
+            "tt. Participar en pandillas o agrupaciones que no aporten beneficios a la formación.",
+            "uu. Obstaculizar o distorsionar procesos de comunicación entre el colegio y padres.",
+            "vv. Asistir o ingresar en horarios no autorizados sin permiso."
+        ];
+
+        const gravisimasData = [
+            "a. Cualquier situación que afecte de grave forma la convivencia con denuncia o soporte de medicina legal.",
+            "b. Dañar intencionalmente la infraestructura, mobiliario, bienes del colegio o propiedad pública.",
+            "c. Alterar o adulterar total o parcialmente cualquier documento físico o virtual (circular, planilla de notas, etc.).",
+            "d. Consumo al interior de bebidas alcohólicas, cigarrillos, SPA o fármacos sin fórmula médica.",
+            "e. Uso de cigarrillos eléctricos, vapeadores u otros objetos no autorizados para menores de edad.",
+            "f. Usar muebles o espacios para ocultar alcohol, SPA o fármacos no autorizados.",
+            "g. Vender y/o distribuir de forma presencial o virtual alcohol, cigarrillo o sustancias psicoactivas.",
+            "h. Porte, uso y/o elaboración de armas de cualquier índole o artículos utilizados como arma.",
+            "i. Vender o distribuir armas o artículos utilizados como arma que atenten contra la integridad.",
+            "j. Tomar intencionalmente objeto ajeno con objetivo de apropiarse de este.",
+            "k. Manipular o aprovecharse de estudiantes para degradar su dignidad o estabilidad física/emocional.",
+            "l. Participar o liderar prácticas o cultos que afecten la integridad física o psicológica.",
+            "m. Acciones relacionadas con la afectación de los Derechos Humanos, Sexuales y Reproductivos (DHSR).",
+            "n. Proporcionar información que conduzca a causar daño físico, moral o psicológico.",
+            "o. Divulgar material pornográfico por cualquier medio en actividades institucionales.",
+            "p. Ocupar instalaciones causando interrupción parcial o total del servicio educativo."
+        ];
+
+        // Populate content on load
+        function renderCards() {
+            const levesContainer = document.getElementById('container-leves');
+            const gravesContainer = document.getElementById('container-graves');
+            const gravisimasContainer = document.getElementById('container-gravisimas');
+
+            levesContainer.innerHTML = levesData.map((item, idx) => `
+                <div class="glass-card rounded-2xl p-5 shadow-sm hover:shadow transition-all border-l-4 border-amber-400 flex items-start space-x-3">
+                    <span class="bg-amber-100 text-amber-700 font-bold text-xs px-2.5 py-1 rounded-lg shrink-0">L-${idx+1}</span>
+                    <p class="text-slate-700 text-sm leading-relaxed">${item}</p>
+                </div>
+            `).join('');
+
+            gravesContainer.innerHTML = gravesData.map((item, idx) => `
+                <div class="glass-card rounded-2xl p-5 shadow-sm hover:shadow transition-all border-l-4 border-orange-500 flex items-start space-x-3">
+                    <span class="bg-orange-100 text-orange-700 font-bold text-xs px-2.5 py-1 rounded-lg shrink-0">G-${idx+1}</span>
+                    <p class="text-slate-700 text-sm leading-relaxed">${item}</p>
+                </div>
+            `).join('');
+
+            gravisimasContainer.innerHTML = gravisimasData.map((item, idx) => `
+                <div class="glass-card rounded-2xl p-5 shadow-sm hover:shadow transition-all border-l-4 border-rose-600 flex items-start space-x-3">
+                    <span class="bg-rose-100 text-rose-700 font-bold text-xs px-2.5 py-1 rounded-lg shrink-0">GG-${idx+1}</span>
+                    <p class="text-slate-700 text-sm leading-relaxed">${item}</p>
+                </div>
+            `).join('');
+        }
+
+        // Tab switching logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+                el.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-700');
+            });
+
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-700');
+            activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Procedure Sub-tab switching logic
+        function switchProcSub(subId) {
+            document.querySelectorAll('.proc-sub-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.proc-sub-btn').forEach(el => {
+                el.classList.remove('bg-emerald-600', 'text-white');
+                el.classList.add('bg-slate-200', 'text-slate-700');
+            });
+
+            document.getElementById(subId).classList.remove('hidden');
+            const activeSubBtn = document.getElementById('btn-' + subId);
+            activeSubBtn.classList.remove('bg-slate-200', 'text-slate-700');
+            activeSubBtn.classList.add('bg-emerald-600', 'text-white');
+        }
+
+        // Live Search Filter across all items
+        function filterInfractions() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if (query.length > 2) {
+                // Automatically switch to leves or search view if user types
+                // Highlight or filter cards
+                const allCards = document.querySelectorAll('#container-leves > div, #container-graves > div, #container-gravisimas > div');
+                allCards.forEach(card => {
+                    const text = card.textContent.toLowerCase();
+                    if (text.includes(query)) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            } else {
+                const allCards = document.querySelectorAll('#container-leves > div, #container-graves > div, #container-gravisimas > div');
+                allCards.forEach(card => card.style.display = 'flex');
+            }
+        }
+
+        window.onload = renderCards;
+    </script>
+</body>
+</html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1.3 - Números Irracionales (I)</title>
+    <!-- MathJax Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #4c1d95;
+            --primary-light: #7c3aed;
+            --secondary: #0d9488;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 40px 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        section {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary-light);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .uses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .use-card {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .use-card h4 {
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        /* Method & Formula Boxes */
+        .formula-box {
+            background: #f8fafc;
+            border-left: 4px solid var(--accent);
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 1.1rem;
+            overflow-x: auto;
+        }
+
+        /* Pure HTML/CSS Fraction Styling */
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            padding: 0 4px;
+        }
+        .math-frac .num {
+            border-bottom: 2px solid currentColor;
+            padding: 0 2px;
+        }
+        .math-frac .den {
+            padding: 0 2px;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--primary);
+        }
+
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* Interactive Section for Pi */
+        .interactive-box {
+            background: #faf5ff;
+            border: 2px dashed #a855f7;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="range"] {
+            width: 200px;
+            cursor: pointer;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        canvas {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .pi-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .metric-card span {
+            display: block;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .metric-card strong {
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Números Irracionales ($\mathbb{I}$)</h1>
+        <p>Conceptos, Características y la Experiencia del Número $\pi$</p>
+    </header>
+
+    <!-- Definición -->
+    <section>
+        <h2>Definición</h2>
+        <p>
+            Un <strong>número irracional</strong> se distingue por tener <strong>infinitas cifras decimales no periódicas</strong>. 
+            Esto significa que sus decimales continúan indefinidamente sin repetirse en un patrón fijo. 
+            Debido a esta característica, no pueden expresarse como el cociente de dos números enteros 
+            <span class="math-frac"><span class="num">a</span><span class="den">b</span></span> (con b diferente de cero).
+        </p>
+
+        <div class="uses-grid">
+            <div class="use-card">
+                <h4>Decimales Infinitos</h4>
+                <p>Poseen una cantidad ilimitada de cifras tras la coma decimal.</p>
+            </div>
+            <div class="use-card">
+                <h4>No Periódicos</h4>
+                <p>No existe ningún bloque o patrón numérico que se repita periódicamente.</p>
+            </div>
+            <div class="use-card">
+                <h4>Sin Expresión Fraccionaria</h4>
+                <p>Imposible de representar exactamente mediante una fracción entero/entero.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ejemplos Notables -->
+    <section>
+        <h2>Ejemplos Notables</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Símbolo / Nombre</th>
+                    <th>Valor Aproximado</th>
+                    <th>Origen / Significado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>$\pi$ (Pi)</strong></td>
+                    <td>$3.1415926535...$</td>
+                    <td>Relación entre la longitud de la circunferencia y su diámetro.</td>
+                </tr>
+                <tr>
+                    <td><strong>$\sqrt{2}$ (Raíz de 2)</strong></td>
+                    <td>$1.4142135623...$</td>
+                    <td>Longitud de la diagonal de un cuadrado de lado 1 (Teorema de Pitágoras).</td>
+                </tr>
+                <tr>
+                    <td><strong>$e$ (Número de Euler)</strong></td>
+                    <td>$2.7182818284...$</td>
+                    <td>Base de los logaritmos naturales, fundamental en crecimiento continuo.</td>
+                </tr>
+                <tr>
+                    <td><strong>$\phi$ (Número Áureo)</strong></td>
+                    <td>$1.6180339887...$</td>
+                    <td>Proporción divina presente en el arte, la naturaleza y la arquitectura.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="formula-box">
+            <strong>Importancia:</strong> Son fundamentales en geometría, cálculo, física e ingeniería. Aparecen naturalmente en el estudio de formas, ondas, estructuras y crecimiento de procesos naturales.
+        </div>
+    </section>
+
+    <!-- Interacción: El Concepto de Pi -->
+    <section>
+        <h2>Demostración Interactiva: El Número $\pi$</h2>
+        <p>
+            El número $\pi$ representa cuántas veces cabe el <strong>diámetro</strong> de un círculo alrededor de su propia <strong>circunferencia</strong>:
+            $\pi = \frac{	{Circunferencia}}{	{Diámetro}}$. 
+            Ajusta el radio del círculo o "desenrolla" la circunferencia para comprobar visualmente que la relación siempre da como resultado <strong>$\pi \simeq 3.14159...$</strong>
+        </p>
+
+        <div class="interactive-box">
+            <div class="controls">
+                <div class="control-group">
+                    <label for="radiusRange"><strong>Radio ($r$):</strong> </label>
+                    <input type="range" id="radiusRange" min="30" max="80" value="50" oninput="drawCircle()">
+                    <span id="radiusValue">50 px</span>
+                </div>
+                <div class="control-group">
+                    <label for="rollRange"><strong>Desenrollar Circunferencia:</strong> </label>
+                    <input type="range" id="rollRange" min="0" max="100" value="0" oninput="drawCircle()">
+                    <span id="rollValue">0%</span>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="piCanvas" width="750" height="260"></canvas>
+            </div>
+
+            <div class="pi-metrics">
+                <div class="metric-card">
+                    <span>Diámetro ($d = 2r$)</span>
+                    <strong id="mDiameter">100 px</strong>
+                </div>
+                <div class="metric-card">
+                    <span>Circunferencia ($C = \pi \cdot d$)</span>
+                    <strong id="mCircumference">314.16 px</strong>
+                </div>
+                <div class="metric-card">
+                    <span>Relación $\frac{C}{d}$</span>
+                    <strong id="mRatio">3.14159... ($\pi$)</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    function drawCircle() {
+        const canvas = document.getElementById('piCanvas');
+        const ctx = canvas.getContext('2d');
+        const r = parseInt(document.getElementById('radiusRange').value);
+        const rollPercent = parseInt(document.getElementById('rollRange').value) / 100;
+
+        document.getElementById('radiusValue').innerText = r + ' px';
+        document.getElementById('rollValue').innerText = Math.round(rollPercent * 100) + '%';
+
+        const d = 2 * r;
+        const circumference = Math.PI * d;
+
+        // Actualizar métricas
+        document.getElementById('mDiameter').innerText = d + ' px';
+        document.getElementById('mCircumference').innerText = circumference.toFixed(2) + ' px';
+        document.getElementById('mRatio').innerText = (circumference / d).toFixed(5);
+
+        // Limpiar canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const startX = 120;
+        const groundY = 200;
+        const rolledDistance = rollPercent * circumference;
+        const currentCenterX = startX + rolledDistance;
+        const currentCenterY = groundY - r;
+        const angle = rollPercent * Math.PI * 2;
+
+        // Dibujar línea de suelo
+        ctx.beginPath();
+        ctx.moveTo(20, groundY);
+        ctx.lineTo(730, groundY);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Dibujar marcas de diámetro a lo largo del suelo
+        for (let i = 1; i <= 3; i++) {
+            let markX = startX + i * d;
+            if (markX <= 730) {
+                ctx.beginPath();
+                ctx.moveTo(markX, groundY - 5);
+                ctx.lineTo(markX, groundY + 5);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#b45309';
+                ctx.font = '12px Segoe UI';
+                ctx.fillText(i + 'd', markX - 6, groundY + 20);
+            }
+        }
+
+        // Marca de Pi completa (3.14159 * d)
+        let piMarkX = startX + circumference;
+        if (piMarkX <= 730) {
+            ctx.beginPath();
+            ctx.moveTo(piMarkX, groundY - 10);
+            ctx.lineTo(piMarkX, groundY + 10);
+            ctx.strokeStyle = '#7c3aed';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#4c1d95';
+            ctx.font = 'bold 13px Segoe UI';
+            ctx.fillText('π·d (' + circumference.toFixed(1) + 'px)', piMarkX - 25, groundY + 25);
+        }
+
+        // Dibujar la traza/camino desenrollado sobre el suelo
+        if (rolledDistance > 0) {
+            ctx.beginPath();
+            ctx.moveTo(startX, groundY);
+            ctx.lineTo(currentCenterX, groundY);
+            ctx.strokeStyle = '#7c3aed';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+        }
+
+        // Dibujar el círculo
+        ctx.beginPath();
+        ctx.arc(currentCenterX, currentCenterY, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(124, 58, 237, 0.1)';
+        ctx.fill();
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Dibujar Diámetro dentro del círculo (rotado según avance)
+        const dX1 = currentCenterX - r * Math.cos(angle);
+        const dY1 = currentCenterY + r * Math.sin(angle);
+        const dX2 = currentCenterX + r * Math.cos(angle);
+        const dY2 = currentCenterY - r * Math.sin(angle);
+
+        ctx.beginPath();
+        ctx.moveTo(dX1, dY1);
+        ctx.lineTo(dX2, dY2);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Dibujar Radio dentro del círculo
+        const rX = currentCenterX + r * Math.cos(-angle + Math.PI / 2);
+        const rY = currentCenterY - r * Math.sin(-angle + Math.PI / 2);
+
+        ctx.beginPath();
+        ctx.moveTo(currentCenterX, currentCenterY);
+        ctx.lineTo(rX, rY);
+        ctx.strokeStyle = '#0d9488';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Punto de referencia en el borde
+        ctx.beginPath();
+        ctx.arc(dX1, dY1, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ef4444';
+        ctx.fill();
+
+        // Leyendas en el círculo
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '12px Segoe UI';
+        ctx.fillText('Radio (r)', currentCenterX + 5, currentCenterY - 10);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillText('Diámetro (d)', currentCenterX - r + 10, currentCenterY + 15);
+    }
+
+    window.onload = function() {
+        drawCircle();
+    };
+</script>
+
+</body>
+</html>

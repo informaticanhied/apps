@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Interactivo: Segunda Guerra Mundial</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --bg-color: #1a1d20;
+            --panel-bg: #24282e;
+            --panel-border: #363c44;
+            --text-main: #e1e6eb;
+            --text-muted: #9aa4b0;
+            --accent-blue: #4a90e2;
+            --accent-red: #d9534f;
+            --accent-green: #5cb85c;
+            --accent-amber: #f0ad4e;
+            --aliados-color: #3b82f6;
+            --eje-color: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--panel-border);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header h1 span {
+            color: var(--accent-blue);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 57px);
+            position: relative;
+        }
+
+        #map {
+            flex: 1;
+            height: 100%;
+            background-color: #111315;
+        }
+
+        /* Leaflet Map Styling Override */
+        .leaflet-popup-content-wrapper {
+            background: var(--panel-bg);
+            color: var(--text-main);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .leaflet-popup-tip {
+            background: var(--panel-bg);
+        }
+
+        /* Marker highlighting animations */
+        .marker-pin {
+            border-radius: 50%;
+            border: 2px solid white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .marker-country-aliados {
+            background: var(--aliados-color);
+            box-shadow: 0 0 10px var(--aliados-color);
+        }
+
+        .marker-country-eje {
+            background: var(--eje-color);
+            box-shadow: 0 0 10px var(--eje-color);
+        }
+
+        .marker-event {
+            background: var(--accent-amber);
+            transform: rotate(45deg);
+            border: 1px solid #fff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .marker-active {
+            transform: scale(1.6) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 0 20px 5px #ffffff, 0 0 30px 10px var(--accent-blue) !important;
+            z-index: 1000 !important;
+        }
+
+        .marker-active-event {
+            transform: rotate(45deg) scale(1.8) !important;
+            border-color: #ffffff !important;
+            box-shadow: 0 0 20px 5px #ffffff, 0 0 30px 10px var(--accent-amber) !important;
+            z-index: 1000 !important;
+        }
+
+        .sidebar {
+            width: 420px;
+            background-color: var(--panel-bg);
+            border-left: 1px solid var(--panel-border);
+            display: flex;
+            flex-direction: column;
+            z-index: 900;
+            box-shadow: -4px 0 15px rgba(0,0,0,0.3);
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--panel-border);
+            background-color: rgba(0,0,0,0.2);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background-color: rgba(255,255,255,0.03);
+        }
+
+        .tab-btn.active {
+            color: var(--accent-blue);
+            border-bottom-color: var(--accent-blue);
+            background-color: var(--panel-bg);
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Custom Scrollbar */
+        .tab-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .tab-content::-webkit-scrollbar-track {
+            background: var(--panel-bg);
+        }
+        .tab-content::-webkit-scrollbar-thumb {
+            background: var(--panel-border);
+            border-radius: 3px;
+        }
+
+        /* Info Panel Details */
+        .country-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .country-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .flag-canvas {
+            width: 60px;
+            height: 40px;
+            border-radius: 4px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .country-title h2 {
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .badge.aliados { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+        .badge.eje { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+
+        .timeline-title {
+            font-size: 1rem;
+            margin: 20px 0 12px 0;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 16px;
+            border-left: 2px solid var(--panel-border);
+            border-radius: 0 4px 4px 0;
+            padding: 8px 8px 8px 20px;
+            transition: all 0.2s;
+        }
+
+        .timeline-item.selected {
+            background: rgba(240, 173, 78, 0.1);
+            border-left-color: var(--accent-amber);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 12px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            transition: all 0.2s;
+        }
+
+        .timeline-item.selected::before {
+            background: var(--accent-amber);
+            transform: scale(1.3);
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent-amber);
+            margin-bottom: 2px;
+        }
+
+        .timeline-event {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .timeline-desc {
+            font-size: 0.825rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Quiz Styles */
+        .quiz-intro {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-question {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quiz-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--panel-border);
+            padding: 10px 12px;
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--text-muted);
+        }
+
+        .quiz-option.correct {
+            background: rgba(92, 184, 92, 0.2) !important;
+            border-color: var(--accent-green) !important;
+            color: #8ce38c;
+        }
+
+        .quiz-option.incorrect {
+            background: rgba(217, 83, 79, 0.2) !important;
+            border-color: var(--accent-red) !important;
+            color: #f78885;
+        }
+
+        .quiz-feedback {
+            margin-top: 10px;
+            font-size: 0.825rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .quiz-feedback.correct { color: var(--accent-green); display: block; }
+        .quiz-feedback.incorrect { color: var(--accent-red); display: block; }
+
+        .score-box {
+            background: rgba(74, 144, 226, 0.1);
+            border: 1px solid var(--accent-blue);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .score-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .map-legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            padding: 12px 16px;
+            border-radius: 8px;
+            z-index: 800;
+            font-size: 0.85rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .legend-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><span> WWII </span> Historia Interactiva & Mapa</h1>
+        <div style="font-size: 0.85rem; color: var(--text-muted);">IED Nuevo Horizonte</div>
+    </header>
+
+    <div class="main-container">
+        <div id="map"></div>
+
+        <div class="map-legend">
+            <div style="font-weight:600; margin-bottom:8px; color:var(--text-main);">Facciones Principal</div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--aliados-color);"></div>
+                <span>Aliados</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--eje-color);"></div>
+                <span>Potencias del Eje</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: var(--accent-amber);"></div>
+                <span>Puntos de Batalla / Hitos</span>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('timeline')">Línea de Tiempo</button>
+                <button class="tab-btn" onclick="switchTab('info')">Detalle de País</button>
+                <button class="tab-btn" onclick="switchTab('quiz')">Evaluación</button>
+            </div>
+
+            <!-- Tab 1: Timeline -->
+            <div id="tab-timeline" class="tab-content active">
+                <h3 class="timeline-title">Hitos Cronológicos Cruciales</h3>
+                <div id="timeline-container"></div>
+            </div>
+
+            <!-- Tab 2: Country Info -->
+            <div id="tab-info" class="tab-content">
+                <div id="country-detail-placeholder" style="text-align: center; color: var(--text-muted); margin-top: 40px;">
+                    <p>Haz clic en un marcador del mapa para resaltar el país y ver sus detalles e historia.</p>
+                </div>
+                <div id="country-detail" style="display: none;"></div>
+            </div>
+
+            <!-- Tab 3: Quiz -->
+            <div id="tab-quiz" class="tab-content">
+                <div class="score-box">
+                    <div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Puntuación</div>
+                        <div id="score" class="score-val">0 / 5</div>
+                    </div>
+                    <button onclick="resetQuiz()" style="background: var(--panel-border); border: none; color: var(--text-main); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Reiniciar</button>
+                </div>
+                <div class="quiz-intro">
+                    Responde a las siguientes preguntas para comprobar tu comprensión de los hitos históricos de la Segunda Guerra Mundial.
+                </div>
+                <div id="quiz-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Data Structure
+        const timelineEvents = [
+            { id: "evt-0", date: "1 sep 1939", title: "Invasión de Polonia", desc: "Alemania invade Polonia usando la Blitzkrieg. Gran Bretaña y Francia declaran la guerra.", lat: 52.2297, lng: 21.0122 },
+            { id: "evt-1", date: "10 mayo 1940", title: "Ofensiva en Europa Occidental", desc: "La Wehrmacht invade Países Bajos, Bélgica y Francia. París cae en junio.", lat: 48.8566, lng: 2.3522 },
+            { id: "evt-2", date: "Jul - Oct 1940", title: "Batalla de Inglaterra", desc: "La RAF británica resiste el feroz ataque aéreo de la Luftwaffe, frustrando la invasión alemana.", lat: 51.5074, lng: -0.1278 },
+            { id: "evt-3", date: "22 jun 1941", title: "Operación Barbarroja", desc: "Alemania rompe el pacto e invade la URSS, abriendo el terrible Frente Oriental.", lat: 55.7558, lng: 37.6173 },
+            { id: "evt-4", date: "7 dic 1941", title: "Ataque a Pearl Harbor", desc: "Japón ataca por sorpresa la base naval de EE. UU. en Hawái, provocando la entrada de EE. UU. a la guerra.", lat: 21.3649, lng: -157.9492 },
+            { id: "evt-5", date: "4-7 jun 1942", title: "Batalla de Midway", desc: "La marina de EE. UU. frena la expansión japonesa destruyendo 4 de sus portaviones clave.", lat: 28.2072, lng: -177.3735 },
+            { id: "evt-6", date: "Oct - Nov 1942", title: "Segunda Batalla de El Alamein", desc: "Las fuerzas británicas derrotan al Afrika Korps en Egipto, cambiando el curso en África.", lat: 30.8328, lng: 28.9526 },
+            { id: "evt-7", date: "Ago 1942 - Feb 1943", title: "Batalla de Stalingrado", desc: "El VI Ejército alemán capitula en la URSS tras meses de brutal combate. Punto de inflexión en Europa.", lat: 48.7080, lng: 44.5133 },
+            { id: "evt-8", date: "Julio 1943", title: "Batalla de Kursk y Caída de Italia", desc: "Mayor batalla de tanques en Kursk. Aliados desembarcan en Sicilia y cae el régimen de Mussolini.", lat: 51.7303, lng: 36.1926 },
+            { id: "evt-9", date: "6 junio 1944", title: "El Día D (Desembarco de Normandía)", desc: "Tropas aliadas desembarcan en Francia para liberar Europa Occidental.", lat: 49.3364, lng: -0.5841 },
+            { id: "evt-10", date: "Jun - Ago 1944", title: "Operación Bagration", desc: "Gran ofensiva soviética que destruye el Grupo de Ejércitos Centro alemán en Europa del Este.", lat: 53.9006, lng: 27.5590 },
+            { id: "evt-11", date: "16 abr - 2 mayo 1945", title: "Batalla de Berlín", desc: "El Ejército Rojo toma la capital alemana. Hitler se suicida el 30 de abril.", lat: 52.5200, lng: 13.4050 },
+            { id: "evt-12", date: "7-8 mayo 1945", title: "Rendición de Alemania", desc: "Se firma la capitulación incondicional del Tercer Reich (Día VE).", lat: 52.5200, lng: 13.4050 },
+            { id: "evt-13", date: "6 y 9 ago 1945", title: "Bombardeos de Hiroshima y Nagasaki", desc: "EE. UU. lanza las dos primeras bombas atómicas sobre ciudades japonesas.", lat: 34.3853, lng: 132.4553 },
+            { id: "evt-14", date: "2 sep 1945", title: "Rendición de Japón", desc: "Se firma la rendición a bordo del USS Missouri. Fin formal de la Segunda Guerra Mundial.", lat: 35.3606, lng: 139.6380 }
+        ];
+
+        const countries = [
+            {
+                id: "c-de",
+                name: "Alemania",
+                faction: "eje",
+                lat: 51.1657,
+                lng: 10.4515,
+                role: "Potencia principal del Eje liderada por el régimen nazi.",
+                events: ["Invasión de Polonia (1939)", "Operación Barbarroja (1941)", "Batalla de Stalingrado (1942)", "Rendición Incondicional (1945)"]
+            },
+            {
+                id: "c-su",
+                name: "Unión Soviética (URSS)",
+                faction: "aliados",
+                lat: 61.5240,
+                lng: 105.3188,
+                role: "Miembro clave de los Aliados; sostuvo el brutal frente oriental contra Alemania.",
+                events: ["Invasión sufrida en 1941", "Defensa y victoria en Stalingrado (1943)", "Operación Bagration (1944)", "Toma de Berlín (1945)"]
+            },
+            {
+                id: "c-us",
+                name: "Estados Unidos",
+                faction: "aliados",
+                lat: 37.0902,
+                lng: -95.7129,
+                role: "Entró en la guerra tras el ataque a Pearl Harbor, clave en la industria y frentes del Pacífico y Europa.",
+                events: ["Ataque a Pearl Harbor (1941)", "Batalla de Midway (1942)", "Día D en Normandía (1944)", "Uso de bombas atómicas (1945)"]
+            },
+            {
+                id: "c-gb",
+                name: "Reino Unido",
+                faction: "aliados",
+                lat: 55.3781,
+                lng: -3.4360,
+                role: "Líder de la resistencia inicial en Europa Occidental bajo Winston Churchill.",
+                events: ["Declaración de guerra (1939)", "Batalla de Inglaterra (1940)", "Victoria en El Alamein (1942)", "Desembarco de Normandía (1944)"]
+            },
+            {
+                id: "c-jp",
+                name: "Imperio del Japón",
+                faction: "eje",
+                lat: 36.2048,
+                lng: 138.2529,
+                role: "Potencia del Eje en Asia-Pacífico buscando expansión territorial.",
+                events: ["Ataque a Pearl Harbor (1941)", "Derrota en Midway (1942)", "Sometido a bombardeos atómicos (1945)", "Rendición final (1945)"]
+            },
+            {
+                id: "c-fr",
+                name: "Francia",
+                faction: "aliados",
+                lat: 46.2276,
+                lng: 2.2137,
+                role: "Invadida en 1940, dividida entre zona ocupada y el régimen de Vichy; gran movimiento de Resistencia.",
+                events: ["Declaración de guerra (1939)", "Caída de París (1940)", "Liberación de París (1944)"]
+            },
+            {
+                id: "c-it",
+                name: "Italia",
+                faction: "eje",
+                lat: 41.8719,
+                lng: 12.5674,
+                role: "Potencia del Eje bajo el régimen fascista de Benito Mussolini hasta su caída en 1943.",
+                events: ["Campañas en el Norte de África", "Invasión Aliada de Sicilia (1943)", "Armisticio y Caída del Fascismo (1943)"]
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                q: "¿Qué suceso marcó el inicio oficial de la Segunda Guerra Mundial en septiembre de 1939?",
+                options: ["El ataque a Pearl Harbor", "La invasión de Polonia por parte de Alemania", "La Batalla de Stalingrado", "La caída de París"],
+                answer: 1
+            },
+            {
+                q: "¿Cuál fue la razón principal de la entrada formal de Estados Unidos en el conflicto en diciembre de 1941?",
+                options: ["La invasión de Francia", "La Batalla de Inglaterra", "El ataque a la base naval de Pearl Harbor", "La Operación Barbarroja"],
+                answer: 2
+            },
+            {
+                q: "¿Qué batalla es considerada el punto de inflexión decisivo y la peor derrota alemana en el Frente Oriental?",
+                options: ["Batalla de Stalingrado", "Batalla de Midway", "Batalla de El Alamein", "El Día D"],
+                answer: 0
+            },
+            {
+                q: "¿En qué fecha tuvo lugar el histórico Desembarco de Normandía (Día D)?",
+                options: ["1 de septiembre de 1939", "22 de junio de 1941", "6 de junio de 1944", "8 de mayo de 1945"],
+                answer: 2
+            },
+            {
+                q: "¿Qué acontecimiento condujo directamente a la rendición final de Japón en agosto/septiembre de 1945?",
+                options: ["La caída de Berlín", "Los bombardeos atómicos sobre Hiroshima y Nagasaki", "La Batalla de Kursk", "La rendición de Italia"],
+                answer: 1
+            }
+        ];
+
+        // Canvas Flag Generator Function
+        function drawCanvasFlag(countryId, canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            switch (countryId) {
+                case 'c-de': // Alemania WWII / Tricolor
+                    ctx.fillStyle = "#000000"; ctx.fillRect(0, 0, w, h/3);
+                    ctx.fillStyle = "#DD0000"; ctx.fillRect(0, h/3, w, h/3);
+                    ctx.fillStyle = "#FFCC00"; ctx.fillRect(0, (2*h)/3, w, h/3);
+                    break;
+                case 'c-su': // URSS
+                    ctx.fillStyle = "#CD191E"; ctx.fillRect(0, 0, w, h);
+                    ctx.fillStyle = "#FFD700";
+                    ctx.beginPath();
+                    ctx.arc(15, 12, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                case 'c-us': // EE. UU.
+                    const stripeH = h / 7;
+                    for (let i = 0; i < 7; i++) {
+                        ctx.fillStyle = (i % 2 === 0) ? "#B22234" : "#FFFFFF";
+                        ctx.fillRect(0, i * stripeH, w, stripeH);
+                    }
+                    ctx.fillStyle = "#3C3B6E";
+                    ctx.fillRect(0, 0, w * 0.45, stripeH * 4);
+                    break;
+                case 'c-gb': // Reino Unido
+                    ctx.fillStyle = "#00247D"; ctx.fillRect(0, 0, w, h);
+                    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 6;
+                    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(w,h); ctx.moveTo(w,0); ctx.lineTo(0,h); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(w/2,0); ctx.lineTo(w/2,h); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+                    ctx.strokeStyle = "#CF142B"; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(w/2,0); ctx.lineTo(w/2,h); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+                    break;
+                case 'c-jp': // Japón (Sol Naciente)
+                    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, w, h);
+                    ctx.fillStyle = "#BC002D";
+                    ctx.beginPath();
+                    ctx.arc(w/2, h/2, 11, 0, Math.PI * 2);
+                    ctx.fill();
+                    break;
+                case 'c-fr': // Francia
+                    ctx.fillStyle = "#002395"; ctx.fillRect(0, 0, w/3, h);
+                    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(w/3, 0, w/3, h);
+                    ctx.fillStyle = "#ED2939"; ctx.fillRect((2*w)/3, 0, w/3, h);
+                    break;
+                case 'c-it': // Italia
+                    ctx.fillStyle = "#009246"; ctx.fillRect(0, 0, w/3, h);
+                    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(w/3, 0, w/3, h);
+                    ctx.fillStyle = "#CE2B37"; ctx.fillRect((2*w)/3, 0, w/3, h);
+                    break;
+            }
+        }
+
+        // Map Initialization
+        const map = L.map('map', { center: [30, 10], zoom: 3, minZoom: 2 });
+
+        // Capa de tiles completamente libre de CartoDB (sin requerir API key)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=cb1_2ci5_1_18eeccdd0c3026518ccf7a49', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        const countryMarkers = {};
+        const eventMarkers = {};
+
+        // Render Country Markers
+        countries.forEach(country => {
+            const factionClass = country.faction === 'aliados' ? 'marker-country-aliados' : 'marker-country-eje';
+            
+            const customIcon = L.divIcon({
+                className: 'custom-marker-wrapper',
+                html: `<div id="marker-${country.id}" class="marker-pin ${factionClass}" style="width: 22px; height: 22px;"></div>`,
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+            });
+
+            const marker = L.marker([country.lat, country.lng], { icon: customIcon }).addTo(map);
+            marker.bindTooltip(`<b>${country.name}</b>`, { permanent: false, direction: 'top' });
+
+            marker.on('click', () => {
+                selectCountry(country);
+            });
+
+            countryMarkers[country.id] = marker;
+        });
+
+        // Render Event Markers
+        timelineEvents.forEach(evt => {
+            const eventIcon = L.divIcon({
+                className: 'custom-event-wrapper',
+                html: `<div id="marker-${evt.id}" class="marker-event" style="width: 14px; height: 14px;"></div>`,
+                iconSize: [14, 14],
+                iconAnchor: [7, 7]
+            });
+
+            const marker = L.marker([evt.lat, evt.lng], { icon: eventIcon }).addTo(map);
+            
+            const popupContent = `
+                <div style="font-size: 0.85rem;">
+                    <div style="color: var(--accent-amber); font-weight: bold;">${evt.date}</div>
+                    <div style="font-weight: bold; margin-top:2px; color: var(--text-main);">${evt.title}</div>
+                    <div style="color: var(--text-muted); margin-top:4px;">${evt.desc}</div>
+                </div>
+            `;
+            marker.bindPopup(popupContent);
+
+            marker.on('click', () => {
+                highlightEvent(evt.id, evt.lat, evt.lng);
+            });
+
+            eventMarkers[evt.id] = marker;
+        });
+
+        // Highlight Logic
+        function clearHighlights() {
+            document.querySelectorAll('.marker-pin').forEach(el => el.classList.remove('marker-active'));
+            document.querySelectorAll('.marker-event').forEach(el => el.classList.remove('marker-active-event'));
+            document.querySelectorAll('.timeline-item').forEach(el => el.classList.remove('selected'));
+        }
+
+        function selectCountry(country) {
+            clearHighlights();
+            switchTab('info');
+            
+            const el = document.getElementById(`marker-${country.id}`);
+            if (el) el.classList.add('marker-active');
+
+            map.flyTo([country.lat, country.lng], 4, { duration: 1.2 });
+
+            document.getElementById('country-detail-placeholder').style.display = 'none';
+            const detailDiv = document.getElementById('country-detail');
+            detailDiv.style.display = 'block';
+
+            const factionClass = country.faction;
+            const factionText = country.faction === 'aliados' ? 'Bando Aliado' : 'Potencias del Eje';
+
+            detailDiv.innerHTML = `
+                <div class="country-card">
+                    <div class="country-header">
+                        <canvas id="canvas-flag-${country.id}" width="60" height="40" class="flag-canvas"></canvas>
+                        <div class="country-title">
+                            <h2>${country.name}</h2>
+                            <span class="badge ${factionClass}">${factionText}</span>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">${country.role}</p>
+                </div>
+
+                <h4 style="font-size: 0.9rem; margin-bottom: 10px; color: var(--text-main);">Participación e Hitos Clave</h4>
+                <ul style="list-style: none; padding: 0;">
+                    ${country.events.map(e => `
+                        <li style="
+                            background: rgba(255,255,255,0.03);
+                            border: 1px solid var(--panel-border);
+                            padding: 8px 12px;
+                            border-radius: 6px;
+                            margin-bottom: 8px;
+                            font-size: 0.85rem;
+                            color: var(--text-main);
+                        ">📌 ${e}</li>
+                    `).join('')}
+                </ul>
+            `;
+
+            drawCanvasFlag(country.id, `canvas-flag-${country.id}`);
+        }
+
+        function highlightEvent(evtId, lat, lng) {
+            clearHighlights();
+            switchTab('timeline');
+
+            const el = document.getElementById(`marker-${evtId}`);
+            if (el) el.classList.add('marker-active-event');
+
+            const itemEl = document.getElementById(`item-${evtId}`);
+            if (itemEl) {
+                itemEl.classList.add('selected');
+                itemEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            map.flyTo([lat, lng], 5, { duration: 1.2 });
+            if (eventMarkers[evtId]) {
+                eventMarkers[evtId].openPopup();
+            }
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            if (tabId === 'timeline') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                document.getElementById('tab-timeline').classList.add('active');
+            } else if (tabId === 'info') {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                document.getElementById('tab-info').classList.add('active');
+            } else if (tabId === 'quiz') {
+                document.querySelectorAll('.tab-btn')[2].classList.add('active');
+                document.getElementById('tab-quiz').classList.add('active');
+            }
+        }
+
+        // Render Timeline
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = timelineEvents.map((evt) => `
+                <div id="item-${evt.id}" class="timeline-item" style="cursor: pointer;" onclick="highlightEvent('${evt.id}', ${evt.lat}, ${evt.lng})">
+                    <div class="timeline-date">${evt.date}</div>
+                    <div class="timeline-event">${evt.title}</div>
+                    <div class="timeline-desc">${evt.desc}</div>
+                </div>
+            `).join('');
+        }
+
+        // Render Quiz
+        let userAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizQuestions.map((q, qIdx) => `
+                <div class="quiz-card">
+                    <div class="quiz-question">${qIdx + 1}. ${q.q}</div>
+                    <div class="quiz-options">
+                        ${q.options.map((opt, oIdx) => `
+                            <button class="quiz-option" id="q${qIdx}-opt${oIdx}" onclick="selectAnswer(${qIdx}, ${oIdx})">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="feedback-${qIdx}" class="quiz-feedback"></div>
+                </div>
+            `).join('');
+        }
+
+        function selectAnswer(qIdx, oIdx) {
+            if (userAnswers[qIdx] !== undefined) return;
+
+            userAnswers[qIdx] = oIdx;
+            const correctIdx = quizQuestions[qIdx].answer;
+            const feedbackEl = document.getElementById(`feedback-${qIdx}`);
+
+            if (oIdx === correctIdx) {
+                document.getElementById(`q${qIdx}-opt${oIdx}`).classList.add('correct');
+                feedbackEl.innerText = "¡Correcto!";
+                feedbackEl.className = "quiz-feedback correct";
+            } else {
+                document.getElementById(`q${qIdx}-opt${oIdx}`).classList.add('incorrect');
+                document.getElementById(`q${qIdx}-opt${correctIdx}`).classList.add('correct');
+                feedbackEl.innerText = `Incorrecto. La respuesta correcta era: ${quizQuestions[qIdx].options[correctIdx]}`;
+                feedbackEl.className = "quiz-feedback incorrect";
+            }
+
+            updateScore();
+        }
+
+        function updateScore() {
+            let score = 0;
+            Object.keys(userAnswers).forEach(qIdx => {
+                if (userAnswers[qIdx] === quizQuestions[qIdx].answer) {
+                    score++;
+                }
+            });
+            document.getElementById('score').innerText = `${score} / ${quizQuestions.length}`;
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            document.getElementById('score').innerText = `0 / ${quizQuestions.length}`;
+            renderQuiz();
+        }
+
+        // Init App
+        renderTimeline();
+        renderQuiz();
+    </script>
+</body>
+</html>

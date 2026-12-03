@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horario de Atención Docentes - Colegio Nuevo Horizonte IED</title>
+    <style>
+        :root {
+            --primary: #0d47a1;
+            --secondary: #1976d2;
+            --accent: #e3f2fd;
+            --border: #cfd8dc;
+            --text: #263238;
+            --alt-row: #f8fafc;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background-color: #f4f6f9;
+            color: var(--text);
+            margin: 0;
+            padding: 20px 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 24px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 16px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            margin: 0 0 6px 0;
+            font-size: 1.6rem;
+            letter-spacing: 0.5px;
+        }
+
+        .header h2 {
+            color: var(--secondary);
+            margin: 0 0 4px 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .header h3 {
+            color: #546e7a;
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .controls {
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
+        }
+
+        /* Tabla Estándar */
+        .responsive-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .responsive-table th, 
+        .responsive-table td {
+            padding: 12px 14px;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+
+        .responsive-table th {
+            background-color: var(--primary);
+            color: #ffffff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .responsive-table tbody tr:nth-child(even) {
+            background-color: var(--alt-row);
+        }
+
+        .responsive-table tbody tr:hover {
+            background-color: var(--accent);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            background-color: #e8eaf6;
+            color: #1a237e;
+        }
+
+        /* Vista Responsive para Móviles (<650px) */
+        @media (max-width: 650px) {
+            .container {
+                padding: 16px 12px;
+            }
+
+            .header h1 { font-size: 1.3rem; }
+            .header h2 { font-size: 1rem; }
+            .header h3 { font-size: 0.85rem; }
+
+            .controls {
+                justify-content: center;
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+
+            .responsive-table thead {
+                display: none;
+            }
+
+            .responsive-table, 
+            .responsive-table tbody, 
+            .responsive-table tr, 
+            .responsive-table td {
+                display: block;
+                width: 100%;
+            }
+
+            .responsive-table tr {
+                margin-bottom: 12px;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                background-color: #ffffff !important;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+                overflow: hidden;
+            }
+
+            .responsive-table td {
+                text-align: right;
+                padding: 10px 14px;
+                position: relative;
+                border: none;
+                border-bottom: 1px solid #f0f0f0;
+                font-size: 0.9rem;
+            }
+
+            .responsive-table td:last-child {
+                border-bottom: none;
+                background-color: #fafafa;
+            }
+
+            .responsive-table td::before {
+                content: attr(data-label);
+                float: left;
+                font-weight: 700;
+                color: #546e7a;
+                font-size: 0.82rem;
+                text-transform: uppercase;
+            }
+
+            .responsive-table td[data-label="No"] {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>COLEGIO NUEVO HORIZONTE IED</h1>
+        <h2>HORARIO DE ATENCIÓN DOCENTES</h2>
+        <h3>SEDE A - JORNADA TARDE 2026</h3>
+    </div>
+
+    <div class="controls">
+        <div class="search-box">
+            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Buscar docente, curso, día...">
+        </div>
+    </div>
+
+    <table class="responsive-table" id="horarioTable">
+        <thead>
+            <tr>
+                <th style="width: 6%; text-align: center;">No</th>
+                <th style="width: 28%;">Dirección / Área</th>
+                <th style="width: 38%;">Docentes</th>
+                <th style="width: 28%;">Horario de Atención</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td data-label="No" style="text-align: center;">1</td>
+                <td data-label="Dirección / Área"><span class="tag">601</span></td>
+                <td data-label="Docente">DIANA MONROY</td>
+                <td data-label="Horario">LUNES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">2</td>
+                <td data-label="Dirección / Área"><span class="tag">602</span></td>
+                <td data-label="Docente">FRANCISCO JAVIER FINO AGUDELO</td>
+                <td data-label="Horario">LUNES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">3</td>
+                <td data-label="Dirección / Área"><span class="tag">603</span></td>
+                <td data-label="Docente">RICARDO ARDILA</td>
+                <td data-label="Horario">MARTES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">4</td>
+                <td data-label="Dirección / Área"><span class="tag">604</span></td>
+                <td data-label="Docente">URBINA LUIS</td>
+                <td data-label="Horario">LUNES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">5</td>
+                <td data-label="Dirección / Área"><span class="tag">701</span></td>
+                <td data-label="Docente">LAURA SANTOS</td>
+                <td data-label="Horario">MARTES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">6</td>
+                <td data-label="Dirección / Área"><span class="tag">702</span></td>
+                <td data-label="Docente">NELMA RUBIANO</td>
+                <td data-label="Horario">MARTES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">7</td>
+                <td data-label="Dirección / Área"><span class="tag">703</span></td>
+                <td data-label="Docente">LILIANA ALEXANDRA ROJAS</td>
+                <td data-label="Horario">MIÉRCOLES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">8</td>
+                <td data-label="Dirección / Área"><span class="tag">801</span></td>
+                <td data-label="Docente">GLORIA BLANCO</td>
+                <td data-label="Horario">MIÉRCOLES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">9</td>
+                <td data-label="Dirección / Área"><span class="tag">802</span></td>
+                <td data-label="Docente">ALBERTO PERALTA</td>
+                <td data-label="Horario">MIÉRCOLES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">10</td>
+                <td data-label="Dirección / Área"><span class="tag">803</span></td>
+                <td data-label="Docente">ANA AGUILAR</td>
+                <td data-label="Horario">JUEVES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">11</td>
+                <td data-label="Dirección / Área"><span class="tag">901</span></td>
+                <td data-label="Docente">DANIEL FORERO</td>
+                <td data-label="Horario">JUEVES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">12</td>
+                <td data-label="Dirección / Área"><span class="tag">902</span></td>
+                <td data-label="Docente">GLORIA GARZON</td>
+                <td data-label="Horario">JUEVES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">13</td>
+                <td data-label="Dirección / Área"><span class="tag">1001</span></td>
+                <td data-label="Docente">ROBINSON GALICIA</td>
+                <td data-label="Horario">VIERNES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">14</td>
+                <td data-label="Dirección / Área"><span class="tag">1002</span></td>
+                <td data-label="Docente">ZOBEIDA LATORRE</td>
+                <td data-label="Horario">VIERNES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">15</td>
+                <td data-label="Dirección / Área"><span class="tag">1101</span></td>
+                <td data-label="Docente">ANGELA BEJARANO</td>
+                <td data-label="Horario">VIERNES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">16</td>
+                <td data-label="Dirección / Área">ACELERACIÓN</td>
+                <td data-label="Docente">SANDRA MILENA AMANO</td>
+                <td data-label="Horario">MIÉRCOLES 5:00 A 5:30 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">17</td>
+                <td data-label="Dirección / Área">INTEGRADAS</td>
+                <td data-label="Docente">RUBY BARAHONA</td>
+                <td data-label="Horario">VIERNES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">18</td>
+                <td data-label="Dirección / Área">MATEMÁTICAS</td>
+                <td data-label="Docente">DORA VANEGAS</td>
+                <td data-label="Horario">MARTES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">19</td>
+                <td data-label="Dirección / Área">HUMANIDADES</td>
+                <td data-label="Docente">GERSON MATEUS</td>
+                <td data-label="Horario">LUNES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">20</td>
+                <td data-label="Dirección / Área">CIENCIAS NATURALES</td>
+                <td data-label="Docente">JULIO GARCIA</td>
+                <td data-label="Horario">MARTES 4:30 A 5:25 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">21</td>
+                <td data-label="Dirección / Área">ED RELIGIOSA (CONS ACAD)</td>
+                <td data-label="Docente">HERMIDA JESUS</td>
+                <td data-label="Horario">VIERNES 5:25 A 6:00 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">22</td>
+                <td data-label="Dirección / Área">CONSEJO ACADÉMICO</td>
+                <td data-label="Docente">OSCAR ARDILA</td>
+                <td data-label="Horario">MIÉRCOLES 4:30 A 5:25 PM</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">22</td>
+                <td data-label="Dirección / Área">DOCENTE DE APOYO</td>
+                <td data-label="Docente">ALEJANDRA TRUJILLO</td>
+                <td data-label="Horario">MIÉRCOLES Y VIERNES</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">23</td>
+                <td data-label="Dirección / Área">ORIENTADORA</td>
+                <td data-label="Docente">LUISA FERNANDA CERVEDA</td>
+                <td data-label="Horario">LUNES A VIERNES</td>
+            </tr>
+            <tr>
+                <td data-label="No" style="text-align: center;">24</td>
+                <td data-label="Dirección / Área">COORDINADORA</td>
+                <td data-label="Docente">MARTÍNEZ YENIFER</td>
+                <td data-label="Horario">LUNES A VIERNES 4:30 A 5:30 PM</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+function filterTable() {
+    var input = document.getElementById("searchInput");
+    var filter = input.value.toUpperCase();
+    var table = document.getElementById("horarioTable");
+    var tr = table.getElementsByTagName("tr");
+
+    for (var i = 1; i < tr.length; i++) {
+        var found = false;
+        var td = tr[i].getElementsByTagName("td");
+        for (var j = 0; j < td.length; j++) {
+            if (td[j]) {
+                var txtValue = td[j].textContent || td[j].innerText;
+                if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                    found = true;
+                    break;
+                }
+            }
+        }
+        tr[i].style.display = found ? "" : "none";
+    }
+}
+</script>
+
+</body>
+</html>

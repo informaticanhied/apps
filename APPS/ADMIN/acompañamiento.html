@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario Lunes a Viernes - Octubre 2026 (Rotación Inversa)</title>
+    <style>
+        :root {
+            --g1-color: #a68500;
+            --g2-color: #3b7a36;
+            --g3-color: #6a2c91;
+            --g4-color: #d05a02;
+            --g5-color: #0070c0;
+            --g6-color: #1f252e;
+            --g7-color: #ff00c0;
+            --bg-empty: #fff8dc;
+            --bg-weekend: #ffffff;
+            --bg-festivo: #ffcccc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .calendar-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #8b6508;
+            margin: 0 0 15px 0;
+            font-weight: normal;
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            border-top: 2px solid #8b6508;
+        }
+
+        .day-name {
+            font-weight: bold;
+            padding: 10px 2px;
+            text-align: center;
+            color: #8b6508;
+            border-bottom: 1px solid #ccc;
+            font-size: 13px;
+            text-transform: capitalize;
+        }
+
+        .day-name span::after {
+            content: attr(data-long);
+        }
+
+        .day {
+            min-height: 90px;
+            border-bottom: 1px solid #eee;
+            border-right: 1px solid #eee;
+            padding: 5px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-color: var(--bg-empty);
+        }
+
+        .day:nth-child(7n), .day:nth-child(7n-1) {
+            background-color: var(--bg-weekend);
+        }
+
+        .day-num {
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .group-tag {
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            font-size: 11px;
+            padding: 6px 2px;
+            text-transform: uppercase;
+            border-radius: 3px;
+        }
+
+        .g1 { background-color: var(--g1-color); }
+        .g2 { background-color: var(--g2-color); }
+        .g3 { background-color: var(--g3-color); }
+        .g4 { background-color: var(--g4-color); }
+        .g5 { background-color: var(--g5-color); }
+        .g6 { background-color: var(--g6-color); }
+        .g7 { background-color: var(--g7-color); }
+
+        /* Tabla de Integrantes */
+        .table-container {
+            width: 100%;
+            max-width: 900px;
+            margin-top: 25px;
+            box-sizing: border-box;
+        }
+
+        .table-row {
+            display: flex;
+            flex-direction: row;
+            margin-bottom: 8px;
+            font-size: 13px;
+            border: 1px solid #ddd;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .table-label {
+            width: 110px;
+            min-width: 110px;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            text-transform: uppercase;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .table-members {
+            width: 35%;
+            padding: 10px;
+            background-color: rgba(0,0,0,0.02);
+            font-weight: bold;
+            border-right: 1px solid #ddd;
+        }
+
+        .table-zone {
+            flex-grow: 1;
+            padding: 10px;
+            font-size: 12.5px;
+        }
+
+        .g1-row { background-color: #f7f4e6; }
+        .g2-row { background-color: #ebf3eb; }
+        .g3-row { background-color: #f3ebf7; }
+        .g4-row { background-color: #fdf2eb; }
+        .g5-row { background-color: #e6f0f7; }
+        .g6-row { background-color: #eceeed; }
+        .g7-row { background-color: #fbe6f7; }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+            
+            .calendar-container {
+                padding: 8px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+                margin-bottom: 10px;
+            }
+
+            .day-name span::after {
+                content: attr(data-short);
+            }
+
+            .day {
+                min-height: 65px;
+                padding: 3px;
+            }
+
+            .day-num {
+                font-size: 11px;
+            }
+
+            .group-tag {
+                font-size: 9px;
+                padding: 4px 1px;
+            }
+
+            .table-row {
+                flex-direction: column;
+                align-items: stretch;
+                margin-bottom: 15px;
+            }
+
+            .table-label {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 6px;
+            }
+
+            .table-members {
+                width: 100%;
+                box-sizing: border-box;
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+                padding: 8px;
+            }
+
+            .table-zone {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 8px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .day {
+                min-height: 55px;
+            }
+            .group-tag {
+                font-size: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calendar-container">
+        <div class="header">
+            <h1>Octubre 2026</h1>
+        </div>
+
+        <div class="grid">
+            <div class="day-name"><span data-long="Lunes" data-short="Lun"></span></div>
+            <div class="day-name"><span data-long="Martes" data-short="Mar"></span></div>
+            <div class="day-name"><span data-long="Miércoles" data-short="Mié"></span></div>
+            <div class="day-name"><span data-long="Jueves" data-short="Jue"></span></div>
+            <div class="day-name"><span data-long="Viernes" data-short="Vie"></span></div>
+            <div class="day-name"><span data-long="Sábado" data-short="Sáb"></span></div>
+            <div class="day-name"><span data-long="Domingo" data-short="Dom"></span></div>
+
+            <!-- Semana 1 -->
+            <div class="day"></div>
+            <div class="day"></div>
+            <div class="day"></div>
+            <div class="day"><span class="day-num">1</span></div>
+            <div class="day"><span class="day-num">2</span></div>
+            <div class="day"><span class="day-num">3</span></div>
+            <div class="day"><span class="day-num">4</span></div>
+            
+            <!-- Semana 2 -->
+            <div class="day"><span class="day-num">5</span></div>
+            <div class="day"><span class="day-num">6</span></div>
+            <div class="day"><span class="day-num">7</span></div>
+            <div class="day"><span class="day-num">8</span></div>
+            <div class="day"><span class="day-num">9</span></div>
+            <div class="day"><span class="day-num">10</span></div>
+            <div class="day"><span class="day-num">11</span></div>
+            
+            <!-- Semana 3 -->
+            <div class="day"><span class="day-num">12</span></div>
+            <div class="day">
+                <span class="day-num">13</span>
+                <div class="group-tag g1">G 1</div>
+            </div>
+            <div class="day">
+                <span class="day-num">14</span>
+                <div class="group-tag g2">G 2</div>
+            </div>
+            <div class="day">
+                <span class="day-num">15</span>
+                <div class="group-tag g3">G 3</div>
+            </div>
+            <div class="day">
+                <span class="day-num">16</span>
+                <div class="group-tag g4">G 4</div>
+            </div>
+            <div class="day"><span class="day-num">17</span></div>
+            <div class="day"><span class="day-num">18</span></div>
+            
+            <!-- Semana 4 -->
+            <div class="day">
+                <span class="day-num">19</span>
+                <div class="group-tag g5">G 5</div>
+            </div>
+            <div class="day">
+                <span class="day-num">20</span>
+                <div class="group-tag g6">G 6</div>
+            </div>
+            <div class="day">
+                <span class="day-num">21</span>
+                <div class="group-tag g7">G 7</div>
+            </div>
+            <div class="day">
+                <span class="day-num">22</span>
+                <div class="group-tag g1">G 1</div>
+            </div>
+            <div class="day">
+                <span class="day-num">23</span>
+                <div class="group-tag g2">G 2</div>
+            </div>
+            <div class="day"><span class="day-num">24</span></div>
+            <div class="day"><span class="day-num">25</span></div>
+            
+            <!-- Semana 5 -->
+            <div class="day">
+                <span class="day-num">26</span>
+                <div class="group-tag g3">G 3</div>
+            </div>
+            <div class="day">
+                <span class="day-num">27</span>
+                <div class="group-tag g4">G 4</div>
+            </div>
+            <div class="day">
+                <span class="day-num">28</span>
+                <div class="group-tag g5">G 5</div>
+            </div>
+            <div class="day">
+                <span class="day-num">29</span>
+                <div class="group-tag g6">G 6</div>
+            </div>
+            <div class="day">
+                <span class="day-num">30</span>
+                <div class="group-tag g7">G 7</div>
+            </div>
+            <div class="day"><span class="day-num">31</span></div>
+            <div class="day"></div>
+            
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-row g1-row">
+            <div class="table-label g1">Grupo 1</div>
+            <div class="table-members">GLORIA GARZON - ZOBEIDA LATORRE - LUIS ALBERTO PERALTA</div>
+            <div class="table-zone"><strong> PUNTO 2: </strong> Escalera de acceso segundo piso oficina rectoría y tertuliadero (Durante el descanso pueden estar en este espacio).</div>
+        </div>
+        <div class="table-row g2-row">
+            <div class="table-label g2">Grupo 2</div>
+            <div class="table-members">ANGELA BEJARANO - FRANCISCO FINO - OSCAR ARDILA</div>
+            <div class="table-zone"><strong> PUNTO 3: </strong> Escalera de acceso segundo piso baños niños y niñas. (Durante el descanso pueden estar en este espacio).</div>
+        </div>
+        <div class="table-row g3-row">
+            <div class="table-label g3">Grupo 3</div>
+            <div class="table-members">GERSON MATEUS - LILIANA ROJAS - GLORIA BLANCO</div>
+            <div class="table-zone"><strong> PUNTO 4: </strong> Cubierta primer piso y rincón audiovisuales (Ingreso espacio refrigerios).</div>
+        </div>
+        <div class="table-row g4-row">
+            <div class="table-label g4">Grupo 4</div>
+            <div class="table-members">DORA VANEGAS - JULIO GARCIA - RICARDO ARDILA</div>
+            <div class="table-zone"><strong> PUNTO 5: </strong> Patio General y Pasillo 2° piso bloque B (No se permitirá el acceso estudiante).</div>
+        </div>
+        <div class="table-row g5-row">
+            <div class="table-label g5">Grupo 5</div>
+            <div class="table-members">DIANA MONROY - DANIEL FORERO - NELMA RIAÑO</div>
+            <div class="table-zone"><strong> PUNTO 6: </strong> Patio General y Pasillo 1° piso bloque B (No se permitirá el acceso estudiante).</div>
+        </div>
+        <div class="table-row g6-row">
+            <div class="table-label g6">Grupo 6</div>
+            <div class="table-members">LUIS URBINA - LAURA SANTOS - JESUS DAVID</div>
+            <div class="table-zone"><strong> PUNTO 7: </strong> Patio pequeño (Solo balones de mano) y bebederos (Portería).</div>
+        </div>
+        <div class="table-row g7-row">
+            <div class="table-label g7">Grupo 7</div>
+            <div class="table-members">ROBINSON GALICIA - RUBI BARAHONA - ANA AGUILAR</div>
+            <div class="table-zone"><strong> PUNTO 1: </strong> Pasillos 4° y 3° piso (Solo acceso al Baño de niñas 4 piso y estudiantes del SENA, biblioteca 3er piso). (Pasillo del segundo piso sin estudiantes).</div>
+        </div>
+    </div>
+</body>
+</html>

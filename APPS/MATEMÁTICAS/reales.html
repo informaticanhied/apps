@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Números Reales (ℝ) y sus Propiedades</title>
+    <!-- MathJax Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\\\(', '\\\\)']],
+                displayMath: [['$$', '$$'], ['\\\\[', '\\\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #0d9488;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #0d9488);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        section {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary-light);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .card-item {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .card-item h4 {
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        /* Pure HTML Table Styles */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* Interactive Diagram / Hierarchy CSS */
+        .hierarchy-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #e0f2fe;
+            border: 2px solid #0284c7;
+            border-radius: 12px;
+        }
+
+        .nested-box {
+            border: 2px dashed #0369a1;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.7);
+        }
+
+        .nested-box h4 {
+            color: #0369a1;
+            margin-bottom: 5px;
+        }
+
+        /* Interactive Section: Physics / Geometry Simulator */
+        .interactive-box {
+            background: #fffbebfb;
+            border: 2px dashed #d97706;
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .sim-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        canvas {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            max-width: 100%;
+        }
+
+        .controls-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            width: 100%;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+
+        .control-group input[type="range"] {
+            cursor: pointer;
+        }
+
+        .breakdown-table {
+            width: 100%;
+            margin-top: 15px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .breakdown-table td {
+            padding: 8px 12px;
+        }
+
+        .tag-nat { color: #16a34a; font-weight: bold; }
+        .tag-ent { color: #2563eb; font-weight: bold; }
+        .tag-rac { color: #d97706; font-weight: bold; }
+        .tag-irr { color: #dc2626; font-weight: bold; }
+        .tag-rea { color: #7c3aed; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Conjunto de los Números Reales ($\mathbb{R}$)</h1>
+        <p>Definición, Estructura, Propiedades y Aplicación Interactiva en Ciencias e Ingeniería</p>
+    </header>
+
+    <!-- Sección 1: Definición y Estructura -->
+    <section>
+        <h2>1. ¿Qué son los Números Reales ($\mathbb{R}$)?</h2>
+        <p>
+            El conjunto de los <strong>números reales ($\mathbb{R}$)</strong> abarca tanto a los números <strong>racionales ($\mathbb{Q}$)</strong> como a los <strong>irracionales</strong>, incluyendo todas sus contrapartes negativas y el cero. Este conjunto es fundamental para representar magnitudes en la recta numérica continua sin dejar "huecos" ni interrupciones.
+        </p>
+
+        <div class="hierarchy-box">
+            <h3>Estructura Inclusiva de los Reales ($\mathbb{R}$)</h3>
+            <div class="nested-box">
+                <h4>1. Números Racionales ($\mathbb{Q}$)</h4>
+                <p>Incluyen fracciones $\frac{a}{b}$, enteros y decimales finitos o periódicos.</p>
+                <div style="margin-left: 15px; margin-top: 8px;" class="nested-box">
+                    <h4>1.1 Números Enteros ($\mathbb{Z}$)</h4>
+                    <p>Positivos, negativos y cero: $\{\dots, -2, -1, 0, 1, 2, \dots\}$</p>
+                    <div style="margin-left: 15px; margin-top: 8px;" class="nested-box">
+                        <h4>1.1.1 Números Naturales ($\mathbb{N}$)</h4>
+                        <p>Números de conteo: $\{0, 1, 2, 3, \dots\}$</p>
+                    </div>
+                </div>
+            </div>
+            <div class="nested-box" style="border-color: #dc2626; background: #fef2f2;">
+                <h4 style="color: #dc2626;">2. Números Irracionales ($\mathbb{I}$)</h4>
+                <p>Cifras decimales infinitas no periódicas: $\pi$, $\sqrt{2}$, $e$, $\sqrt{5}$, etc.</p>
+            </div>
+        </div>
+
+        <div class="grid-cards">
+            <div class="card-item">
+                <h4>Unión de Conjuntos</h4>
+                <p>$\mathbb{R} = \mathbb{Q} \cup \mathbb{I}$. Todo número que pueda ubicarse en la recta es real.</p>
+            </div>
+            <div class="card-item">
+                <h4>Recta Numérica Continua</h4>
+                <p>Cada punto de la recta representa un número real único. A la izquierda del cero los negativos y a la derecha los positivos.</p>
+            </div>
+            <div class="card-item">
+                <h4>Aplicaciones Clave</h4>
+                <p>Medición de longitudes, áreas, volúmenes, modelado de fenómenos físicos y cálculos en ingeniería.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección 2: Propiedades de los Números Reales -->
+    <section>
+        <h2>2. Propiedades de los Números Reales</h2>
+        <p>
+            Las operaciones algebraicas de suma y multiplicación en $\mathbb{R}$ cumplen las siguientes propiedades esenciales:
+        </p>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Propiedad</th>
+                        <th>Operación</th>
+                        <th>Expresión Simbólica</th>
+                        <th>Definición</th>
+                        <th>Ejemplo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td rowspan="2"><strong>Asociativa</strong></td>
+                        <td>Suma</td>
+                        <td>$a + (b + c) = (a + b) + c$</td>
+                        <td rowspan="2">Es posible agrupar los términos de distintas formas sin alterar el resultado.</td>
+                        <td>$7 + (6 + 1) = (7 + 6) + 1 = 14$</td>
+                    </tr>
+                    <tr>
+                        <td>Multiplicación</td>
+                        <td>$a(bc) = (ab)c$</td>
+                        <td>$2 \cdot (3 \cdot 4) = (2 \cdot 3) \cdot 4 = 24$</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2"><strong>Identidad (Neutro)</strong></td>
+                        <td>Suma</td>
+                        <td>$a + 0 = a$</td>
+                        <td>El $0$ es el elemento neutro aditivo.</td>
+                        <td>$-4 + 0 = -4$</td>
+                    </tr>
+                    <tr>
+                        <td>Multiplicación</td>
+                        <td>$a \cdot 1 = a$</td>
+                        <td>El $1$ es el elemento neutro multiplicativo.</td>
+                        <td>$12 \cdot 1 = 12$</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2"><strong>Inverso (Opuestos/Recíprocos)</strong></td>
+                        <td>Suma</td>
+                        <td>$a + (-a) = 0$</td>
+                        <td>La suma de un número con su opuesto resulta en cero.</td>
+                        <td>$14 + (-14) = 0$</td>
+                    </tr>
+                    <tr>
+                        <td>Multiplicación</td>
+                        <td>$a \cdot \frac{1}{a} = 1 \quad (a \neq 0)$</td>
+                        <td>El producto de un número real con su recíproco es igual a uno.</td>
+                        <td>$4 \cdot \frac{1}{4} = 1$</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Distributiva</strong></td>
+                        <td>Multiplicación respecto a Suma</td>
+                        <td>$a(b + c) = ab + ac$</td>
+                        <td>El factor externo se distribuye multiplicando a cada sumando interno.</td>
+                        <td>$2(x + 6) = 2x + 12$</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2"><strong>Conmutativa</strong></td>
+                        <td>Suma</td>
+                        <td>$a + b = b + a$</td>
+                        <td rowspan="2">El orden de los operandos no altera la suma ni el producto.</td>
+                        <td>$2 + 4 = 4 + 2 = 6$</td>
+                    </tr>
+                    <tr>
+                        <td>Multiplicación</td>
+                        <td>$a \cdot b = b \cdot a$</td>
+                        <td>$(-2) \cdot 3 = 3 \cdot (-2) = -6$</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Sección 3: Simulador Interactivo de Aplicación -->
+    <section>
+        <h2>3. Aplicación Interactiva: Calculadora de Diagonal y Rampa (Física y Geometría)</h2>
+        <p>
+            En el mundo real (arquitectura e ingeniería), las dimensiones suelen combinar distintos subconjuntos numéricos de $\mathbb{R}$. Por ejemplo, al calcular la rampa o diagonal de una estructura usando el Teorema de Pitágoras:
+            $$\text{Hipotenusa } (c) = \sqrt{a^2 + b^2}$$
+            Varía la base ($a$) y la altura ($b$) para observar la interacción entre <strong>enteros, racionales e irracionales</strong> dentro del conjunto real.
+        </p>
+
+        <div class="interactive-box">
+            <div class="sim-container">
+                <canvas id="triangleCanvas" width="450" height="260"></canvas>
+
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label for="baseRange">Base ($a$): <span id="baseVal" class="tag-ent">4 m</span></label>
+                        <input type="range" id="baseRange" min="1" max="10" step="1" value="4" oninput="drawSimulator()">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="heightRange">Altura ($b$): <span id="heightVal" class="tag-ent">3 m</span></label>
+                        <input type="range" id="heightRange" min="1" max="10" step="1" value="3" oninput="drawSimulator()">
+                    </div>
+                </div>
+
+                <div class="breakdown-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Elemento</th>
+                                <th>Valor Exacto en $\mathbb{R}$</th>
+                                <th>Tipo de Número</th>
+                                <th>Propiedad / Explicación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Base ($a$)</td>
+                                <td id="cellA">4 m</td>
+                                <td><span class="tag-nat">Natural ($\mathbb{N}$) / Entero ($\mathbb{Z}$)</span></td>
+                                <td>Medida exacta entera de la estructura.</td>
+                            </tr>
+                            <tr>
+                                <td>Altura ($b$)</td>
+                                <td id="cellB">3 m</td>
+                                <td><span class="tag-nat">Natural ($\mathbb{N}$) / Entero ($\mathbb{Z}$)</span></td>
+                                <td>Medida exacta entera de la pared/soporte.</td>
+                            </tr>
+                            <tr>
+                                <td>Diagonal ($c$)</td>
+                                <td id="cellC">$\sqrt{25} = 5\text{ m}$</td>
+                                <td id="cellType"><span class="tag-rac">Racional ($\mathbb{Q}$)</span></td>
+                                <td id="cellDesc">Resultado racional entero exacto.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    function drawSimulator() {
+        const a = parseFloat(document.getElementById('baseRange').value);
+        const b = parseFloat(document.getElementById('heightRange').value);
+
+        document.getElementById('baseVal').innerText = a + ' m';
+        document.getElementById('heightVal').innerText = b + ' m';
+
+        const canvas = document.getElementById('triangleCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Geometría y dibujo del triángulo
+        const padding = 40;
+        const maxDrawWidth = canvas.width - 2 * padding;
+        const maxDrawHeight = canvas.height - 2 * padding;
+
+        const scale = Math.min(maxDrawWidth / 10, maxDrawHeight / 10);
+
+        const x0 = padding + 20;
+        const y0 = canvas.height - padding;
+        const x1 = x0 + a * scale;
+        const y1 = y0;
+        const x2 = x0;
+        const y2 = y0 - b * scale;
+
+        // Dibujar superficie (tierra)
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(10, y0);
+        ctx.lineTo(canvas.width - 10, y0);
+        ctx.stroke();
+
+        // Relleno del triángulo
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.15)';
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dibujar Lado Base (a)
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+
+        // Dibujar Lado Altura (b)
+        ctx.strokeStyle = '#0d9488';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        // Dibujar Hipotenusa / Diagonal (c)
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        // Marcar ángulo recto
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x0, y0 - 15, 15, 15);
+
+        // Etiquetas numéricas en el gráfico
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillStyle = '#2563eb';
+        ctx.fillText(`a = ${a} m`, x0 + (x1 - x0) / 2 - 20, y0 + 25);
+
+        ctx.fillStyle = '#0d9488';
+        ctx.fillText(`b = ${b} m`, x0 - 35, y0 - (y0 - y2) / 2);
+
+        // Cálculo de Hipotenusa c = sqrt(a^2 + b^2)
+        const c2 = a * a + b * b;
+        const c = Math.sqrt(c2);
+
+        ctx.fillStyle = '#dc2626';
+        ctx.fillText(`c ≈ ${c.toFixed(3)} m`, x0 + (x1 - x0) / 2 + 10, y0 - (y0 - y2) / 2 - 10);
+
+        // Actualizar Tabla de Desglose
+        document.getElementById('cellA').innerText = a + ' m';
+        document.getElementById('cellB').innerText = b + ' m';
+
+        const isPerfSquare = Number.isInteger(c);
+        if (isPerfSquare) {
+            document.getElementById('cellC').innerHTML = `$\\sqrt{${c2}} = ${c}\\text{ m}$`;
+            document.getElementById('cellType').innerHTML = `<span class="tag-rac">Racional (\Q)</span>`;
+            document.getElementById('cellDesc').innerText = 'El resultado es una raíz exacta (número entero / racional).';
+        } else {
+            document.getElementById('cellC').innerHTML = `$\\sqrt{${c2}} \\approx ${c.toFixed(5)}\\dots\\text{ m}$`;
+            document.getElementById('cellType').innerHTML = `<span class="tag-irr">Irracional (\I)</span>`;
+            document.getElementById('cellDesc').innerText = 'La raíz no es exacta; posee infinitos decimales no periódicos.';
+        }
+
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    window.onload = function() {
+        drawSimulator();
+    };
+</script>
+
+</body>
+</html>

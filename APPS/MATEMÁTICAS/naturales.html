@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Números Naturales y Enteros</title>
+    <!-- MathJax Configuration -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #0d9488;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 40px 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.3rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        section {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary-light);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .card-item {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .card-item h4 {
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        .callout-box {
+            background: #f8fafc;
+            border-left: 4px solid var(--accent);
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 1.05rem;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Pure HTML/CSS Fraction Styling */
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            padding: 0 4px;
+        }
+        .math-frac .num {
+            border-bottom: 2px solid currentColor;
+            padding: 0 2px;
+        }
+        .math-frac .den {
+            padding: 0 2px;
+        }
+
+        /* Interactive Simulator Styling */
+        .interactive-box {
+            background: #f0f9ff;
+            border: 2px dashed #0284c7;
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: center;
+            transition: background 0.5s ease;
+        }
+
+        .sim-layout {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .thermometer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .thermometer-glass {
+            width: 40px;
+            height: 240px;
+            background: #e2e8f0;
+            border: 3px solid #64748b;
+            border-radius: 20px 20px 0 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.1);
+        }
+
+        .thermometer-fluid {
+            width: 100%;
+            position: absolute;
+            bottom: 0;
+            height: 50%;
+            background: #3b82f6;
+            transition: height 0.3s ease, background-color 0.5s ease;
+        }
+
+        .thermometer-bulb {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #3b82f6;
+            border: 3px solid #64748b;
+            margin-top: -10px;
+            transition: background-color 0.5s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            max-width: 350px;
+        }
+
+        .temp-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1e293b;
+            padding: 10px 20px;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: color 0.3s ease;
+        }
+
+        .temp-status {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .control-inputs {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            width: 90px;
+            padding: 8px 12px;
+            font-size: 1.1rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        input[type="range"] {
+            width: 220px;
+            cursor: pointer;
+        }
+
+        .btn-quick {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            background: #cbd5e1;
+            color: #1e293b;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-quick:hover {
+            background: #94a3b8;
+            color: white;
+        }
+
+        .quick-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Conjuntos Numéricos: $\mathbb{N}$ y $\mathbb{Z}$</h1>
+        <p>Números Naturales, Enteros y la Representación Térmica de Positivos y Negativos</p>
+    </header>
+
+    <!-- Números Naturales -->
+    <section>
+        <h2>1. Números Naturales ($\mathbb{N}$)</h2>
+        <p>
+            Los <strong>números naturales</strong> fueron el primer conjunto utilizado por las civilizaciones para contar objetos. 
+            Su conjunto se expresa como $\mathbb{N} = \{1, 2, 3, 4, 5, ...\}$. Actualmente existe consenso matemático en incluir también al $0$.
+        </p>
+
+        <div class="grid-cards">
+            <div class="card-item">
+                <h4>Conteo y Orden</h4>
+                <p>Permiten cuantificar elementos discontinuos. Siguen un orden estricto donde $1 < 2 < 3...$</p>
+            </div>
+            <div class="card-item">
+                <h4>Carácter Discreto</h4>
+                <p>No existen números naturales intermedios entre dos consecutivos (p. ej., entre el $2$ y el $3$).</p>
+            </div>
+            <div class="card-item">
+                <h4>No Negativos</h4>
+                <p>Solo representan cantidades nulas o positivas (edades, número de personas, pisos de un edificio).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Números Enteros -->
+    <section>
+        <h2>2. Números Enteros ($\mathbb{Z}$)</h2>
+        <p>
+            Surgen de la necesidad de representar situaciones inversas o faltantes que los naturales no pueden expresar.
+            Se compone de los naturales positivos, sus opuestos negativos y el cero: 
+            $$\mathbb{Z} = \{..., -3, -2, -1, 0, 1, 2, 3, ...\}$$
+        </p>
+
+        <div class="callout-box">
+            <strong>Aplicaciones Cotidianas:</strong>
+            <ul>
+                <li><strong>Temperaturas:</strong> Valores bajo cero ($-5^\circ	{C}$).</li>
+                <li><strong>Finanzas:</strong> Deudas o pérdidas ($-100	{ USD}$).</li>
+                <li><strong>Altitud:</strong> Profundidades bajo el nivel del mar ($-10	{ m}$).</li>
+            </ul>
+        </div>
+
+        <div class="grid-cards">
+            <div class="card-item">
+                <h4>Infinito y Ordenado</h4>
+                <p>Se extiende infinitamente en ambas direcciones. Todo número a la izquierda en la recta es menor ($-3 < -1$).</p>
+            </div>
+            <div class="card-item">
+                <h4>El Cero ($\mathbf{0}$)</h4>
+                <p>Punto neutro central de la recta numérica. No es ni positivo ni negativo.</p>
+            </div>
+            <div class="card-item">
+                <h4>Elementos Opuestos</h4>
+                <p>Cada número $a$ posee un opuesto $-a$ situado a la misma distancia del cero.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simulador Interactivo de Temperatura -->
+    <section>
+        <h2>3. Simulador Interactivo de Temperatura ($\mathbb{Z}$)</h2>
+        <p>
+            Experimenta cómo los <strong>números positivos ($\mathbb{N}$)</strong> representan calor y los <strong>números negativos ($-\mathbb{N}$)</strong> representan frío respecto al punto neutro ($0^\circ{C}$).
+        </p>
+
+        <div class="interactive-box" id="simBox">
+            <div class="sim-layout">
+                <!-- Termómetro Visual -->
+                <div class="thermometer-container">
+                    <div class="thermometer-glass">
+                        <div class="thermometer-fluid" id="thermoFluid"></div>
+                    </div>
+                    <div class="thermometer-bulb" id="thermoBulb"></div>
+                </div>
+
+                <!-- Panel de Controles -->
+                <div class="controls-panel">
+                    <div class="temp-display" id="tempDisplay">0 °C</div>
+                    <div class="temp-status" id="tempStatus">Punto Neutro (Cero)</div>
+
+                    <div class="control-inputs">
+                        <label for="tempInput"><strong>Ingresar Valor:</strong></label>
+                        <input type="number" id="tempInput" value="0" min="-50" max="50" oninput="syncFromInput(this.value)">
+                    </div>
+
+                    <input type="range" id="tempRange" min="-50" max="50" value="0" oninput="updateTemperature(this.value)">
+
+                    <div class="quick-buttons">
+                        <button class="btn-quick" onclick="updateTemperature(-30)">-30 °C (Congelante)</button>
+                        <button class="btn-quick" onclick="updateTemperature(-10)">-10 °C (Frío)</button>
+                        <button class="btn-quick" onclick="updateTemperature(0)">0 °C (Neutro)</button>
+                        <button class="btn-quick" onclick="updateTemperature(20)">20 °C (Templado)</button>
+                        <button class="btn-quick" onclick="updateTemperature(45)">45 °C (Calor)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    function updateTemperature(val) {
+        val = parseInt(val);
+        if (isNaN(val)) val = 0;
+        if (val > 50) val = 50;
+        if (val < -50) val = -50;
+
+        document.getElementById('tempInput').value = val;
+        document.getElementById('tempRange').value = val;
+
+        const display = document.getElementById('tempDisplay');
+        const status = document.getElementById('tempStatus');
+        const fluid = document.getElementById('thermoFluid');
+        const bulb = document.getElementById('thermoBulb');
+        const simBox = document.getElementById('simBox');
+
+        display.innerText = (val > 0 ? '+' + val : val) + ' °C';
+
+        // Porcentaje de llenado del líquido en el termómetro (rango -50 a 50)
+        const fillPercent = ((val + 50) / 100) * 100;
+        fluid.style.height = fillPercent + '%';
+
+        let color = '';
+        let bgColor = '';
+        let statusText = '';
+
+        if (val < 0) {
+            // Gradiente de azul para fríos (negativos)
+            const coldIntensity = Math.abs(val) / 50; // 0 a 1
+            const r = Math.round(59 - coldIntensity * 40);
+            const g = Math.round(130 + coldIntensity * 60);
+            const b = 246;
+            color = `rgb(${r}, ${g}, ${b})`;
+            bgColor = `rgba(59, 130, 246, ${0.1 + coldIntensity * 0.25})`;
+
+            if (val <= -30) statusText = '❄️ Frío Extremo / Congelante (Entero Negativo)';
+            else if (val <= -15) statusText = '🧊 Frío Intenso (Entero Negativo)';
+            else statusText = '🌤️ Frío Leve (Entero Negativo)';
+        } else if (val > 0) {
+            // Gradiente de rojo/naranja para calores (positivos)
+            const heatIntensity = val / 50; // 0 a 1
+            const r = 239;
+            const g = Math.round(100 - heatIntensity * 80);
+            const b = Math.round(50 - heatIntensity * 40);
+            color = `rgb(${r}, ${g}, ${b})`;
+            bgColor = `rgba(239, 68, 68, ${0.1 + heatIntensity * 0.25})`;
+
+            if (val >= 35) statusText = '🔥 Calor Extremo / Muy Caliente (Natural / Entero Positivo)';
+            else if (val >= 20) statusText = '☀️ Clima Cálido (Natural / Entero Positivo)';
+            else statusText = '🌱 Templado / Agradable (Natural / Entero Positivo)';
+        } else {
+            // Cero (Neutro)
+            color = '#64748b';
+            bgColor = '#f0f9ff';
+            statusText = '⚖️ Punto Neutro / Cero (0°C)';
+        }
+
+        fluid.style.backgroundColor = color;
+        bulb.style.backgroundColor = color;
+        display.style.color = color;
+        status.innerText = statusText;
+        simBox.style.backgroundColor = bgColor;
+    }
+
+    function syncFromInput(val) {
+        updateTemperature(val);
+    }
+
+    // Inicializar
+    window.onload = function() {
+        updateTemperature(0);
+    };
+</script>
+
+</body>
+</html>

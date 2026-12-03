@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorador Interactivo de la Capa de Valencia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f0f4f8; }
+        .electron-orbit {
+            border: 2px dashed rgba(59, 130, 246, 0.4);
+            border-radius: 50%;
+            position: absolute;
+            animation: spin linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg py-6 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold flex items-center gap-3">
+                    <i class="fa-solid fa-atom text-cyan-300 animate-spin" style="animation-duration: 12s;"></i>
+                    Universo Atómico: La Capa de Valencia
+                </h1>
+                <p class="text-indigo-200 mt-1">Laboratorio interactivo para estudiantes de bachillerato</p>
+            </div>
+            <div class="mt-4 md:mt-0 flex gap-2">
+                <button onclick="switchTab('simulator')" id="btn-simulator" class="bg-white text-indigo-700 px-4 py-2 rounded-lg font-semibold shadow transition hover:bg-indigo-50">Átomo Interactivo</button>
+                <button onclick="switchTab('quiz')" id="btn-quiz" class="bg-indigo-700 text-white border border-indigo-400 px-4 py-2 rounded-lg font-semibold shadow transition hover:bg-indigo-600">Trivia y Desafíos</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6">
+
+        <!-- SIMULATOR TAB -->
+        <section id="tab-simulator" class="space-y-6">
+            <!-- Intro Card -->
+            <div class="bg-white rounded-2xl p-6 shadow-md border-l-4 border-indigo-500">
+                <h2 class="text-xl font-bold text-indigo-900 mb-2">¿Qué es la Capa de Valencia?</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Es la órbita o nivel de energía más externo del átomo. Los electrones que viven aquí son los responsables de todas las uniones químicas y reacciones del universo. ¡Selecciona un elemento y descubre cómo interactúa!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Controls & Element Selector -->
+                <div class="bg-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-slate-700 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-indigo-500"></i> Selecciona un Elemento
+                        </h3>
+                        <div class="grid grid-cols-3 gap-2 mb-6" id="element-buttons">
+                            <!-- Populated via JS -->
+                        </div>
+
+                        <div id="element-details" class="bg-indigo-50 rounded-xl p-4 border border-indigo-100">
+                            <!-- Dynamic Info -->
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500 text-center">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i> Consejo: Los átomos buscan tener 8 electrones en su capa externa (Regla del Octeto).
+                    </div>
+                </div>
+
+                <!-- Interactive Atom Visualizer -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-md flex flex-col items-center justify-center relative overflow-hidden min-h-[420px]">
+                    <div class="absolute top-4 left-4 bg-slate-100 px-3 py-1 rounded-full text-xs font-semibold text-slate-600">
+                        Vista Interactiva del Átomo
+                    </div>
+
+                    <!-- Atom Stage -->
+                    <div id="atom-stage" class="relative w-80 h-80 flex items-center justify-center my-6">
+                        <!-- Nucleus -->
+                        <div id="nucleus" class="w-16 h-16 rounded-full bg-gradient-to-br from-rose-500 to-red-600 text-white flex flex-col items-center justify-center shadow-xl z-20 cursor-pointer transition transform hover:scale-105" title="¡Haz clic para ver información del núcleo!">
+                            <span id="nucl-symbol" class="font-bold text-lg">H</span>
+                            <span id="nucl-mass" class="text-[10px] opacity-85">p⁺/n⁰</span>
+                        </div>
+                        <!-- Orbits and electrons will be injected here via JS -->
+                    </div>
+
+                    <div id="stability-badge" class="px-4 py-2 rounded-xl text-sm font-bold shadow-sm transition-all duration-300">
+                        <!-- Dynamic stability status -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ TAB -->
+        <section id="tab-quiz" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-md border-l-4 border-violet-500">
+                <h2 class="text-xl font-bold text-violet-900 mb-2">Desafío de Conceptos: Capa de Valencia</h2>
+                <p class="text-slate-600">Pon a prueba tu comprensión sobre electrones de valencia, octeto y estabilidad química.</p>
+            </div>
+
+            <div id="quiz-container" class="space-y-6">
+                <!-- Questions injected via JS -->
+            </div>
+
+            <div id="quiz-result" class="hidden bg-gradient-to-r from-emerald-500 to-teal-600 text-white p-6 rounded-2xl shadow-lg text-center">
+                <!-- Result summary -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 py-4 text-center text-sm mt-auto">
+        <p>Recursos Educativos Interactivos • Química de Bachillerato</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const elementsData = {
+            H: { name: "Hidrógeno", number: 1, group: 1, valency: 1, shells: [1], stability: "Busca ganar 1 electrón para completar su nivel (parecerse al Helio).", color: "from-amber-400 to-orange-500", type: "no-metal" },
+            C: { name: "Carbono", number: 6, group: 14, valency: 4, shells: [2, 4], stability: "Tiene 4 electrones de valencia; le faltan 4 para el octeto (forma enlaces covalentes múltiples).", color: "from-slate-700 to-slate-900", type: "no-metal" },
+            O: { name: "Oxígeno", number: 8, group: 16, valency: 6, shells: [2, 6], stability: "Tiene 6 electrones de valencia; necesita ganar o compartir 2 para completar su octeto.", color: "from-blue-500 to-indigo-600", type: "no-metal" },
+            Na: { name: "Sodio", number: 11, group: 1, valency: 1, shells: [2, 8, 1], stability: "Tiene 1 electrón en su capa externa. Prefiere perderlo para quedar con octeto completo en la capa anterior (ión Na⁺).", color: "from-purple-500 to-pink-600", type: "metal" },
+            Cl: { name: "Cloro", number: 17, group: 17, valency: 7, shells: [2, 8, 7], stability: "Tiene 7 electrones de valencia. Ansía ganar 1 electrón para completar su octeto (ión Cl⁻).", color: "from-emerald-500 to-teal-600", type: "no-metal" },
+            Ne: { name: "Neón", number: 10, group: 18, valency: 8, shells: [2, 8], stability: "¡Gas noble! Tiene su capa de valencia llena con 8 electrones. Es extremadamente estable y no reacciona.", color: "from-amber-300 to-yellow-500", type: "gas-noble" }
+        };
+
+        const quizData = [
+            {
+                question: "¿Qué son los electrones de valencia?",
+                options: [
+                    "Los electrones ubicados en el núcleo del átomo.",
+                    "Los electrones que se encuentran en el nivel de energía más externo (capa de valencia).",
+                    "La suma total de protones y neutrones.",
+                    "Los electrones que nunca participan en reacciones químicas."
+                ],
+                correct: 1,
+                explanation: "Correcto. Los electrones de valencia son los que habitan en la capa más externa y determinan el comportamiento químico del átomo."
+            },
+            {
+                question: "¿Qué postula la Regla del Octeto?",
+                options: [
+                    "Que los átomos prefieren tener siempre 8 neutrones.",
+                    "Que los átomos buscan adquirir una configuración estable con 8 electrones en su capa de valencia.",
+                    "Que las moléculas deben tener exactamente 8 átomos.",
+                    "Que los electrones giran en 8 órbitas fijas."
+                ],
+                correct: 1,
+                explanation: "¡Exacto! La regla del octeto indica que los átomos ganan, pierden o comparten electrones para lograr 8 electrones en su capa externa, imitando a los gases nobles."
+            },
+            {
+                question: "El Cloro (Cl) tiene 7 electrones en su capa de valencia. ¿Qué es más probable que haga para ser estable?",
+                options: [
+                    "Perder sus 7 electrones.",
+                    "Ganar o compartir 1 electrón.",
+                    "Convertirse en un núcleo radiactivo.",
+                    "No hacer nada, ya que es inestable por naturaleza eterna."
+                ],
+                correct: 1,
+                explanation: "Muy bien. Al tener 7 electrones, ganar 1 le permite completar los 8 de su octeto de forma rápida y sencilla."
+            },
+            {
+                question: "¿Por qué los gases nobles (como el Neón) son tan poco reactivos?",
+                options: [
+                    "Porque no tienen electrones.",
+                    "Porque su capa de valencia ya está completa (generalmente con 8 electrones), alcanzando la máxima estabilidad.",
+                    "Porque son muy pesados.",
+                    "Porque repelen a todos los demás átomos con imanes."
+                ],
+                correct: 1,
+                explanation: "¡Correcto! Al tener su capa externa llena, no tienen 'necesidad' de ganar, perder o compartir electrones."
+            }
+        ];
+
+        let currentElement = 'C';
+        let userAnswers = {};
+
+        function initApp() {
+            renderElementButtons();
+            loadElement(currentElement);
+            renderQuiz();
+        }
+
+        function switchTab(tab) {
+            const simTab = document.getElementById('tab-simulator');
+            const quizTab = document.getElementById('tab-quiz');
+            const btnSim = document.getElementById('btn-simulator');
+            const btnQuiz = document.getElementById('btn-quiz');
+
+            if (tab === 'simulator') {
+                simTab.classList.remove('hidden');
+                quizTab.classList.add('hidden');
+                btnSim.className = "bg-white text-indigo-700 px-4 py-2 rounded-lg font-semibold shadow transition hover:bg-indigo-50";
+                btnQuiz.className = "bg-indigo-700 text-white border border-indigo-400 px-4 py-2 rounded-lg font-semibold shadow transition hover:bg-indigo-600";
+            } else {
+                simTab.classList.add('hidden');
+                quizTab.classList.remove('hidden');
+                btnQuiz.className = "bg-white text-indigo-700 px-4 py-2 rounded-lg font-semibold shadow transition hover:bg-indigo-50";
+                btnSim.className = "bg-indigo-700 text-white border border-indigo-400 px-4 py-2 rounded-lg font-semibold shadow transition hover:bg-indigo-600";
+            }
+        }
+
+        function renderElementButtons() {
+            const container = document.getElementById('element-buttons');
+            container.innerHTML = '';
+            for (let key in elementsData) {
+                const el = elementsData[key];
+                const isActive = key === currentElement;
+                const btn = document.createElement('button');
+                btn.className = `p-3 rounded-xl font-bold flex flex-col items-center justify-center transition transform active:scale-95 shadow-sm ${isActive ? 'bg-indigo-600 text-white ring-2 ring-indigo-400' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+                btn.innerHTML = `<span class="text-lg">${key}</span><span class="text-[10px] font-normal opacity-80">${el.name}</span>`;
+                btn.onclick = () => loadElement(key);
+                container.appendChild(btn);
+            }
+        }
+
+        function loadElement(key) {
+            currentElement = key;
+            renderElementButtons();
+            const data = elementsData[key];
+
+            // Update details card
+            const detailsDiv = document.getElementById('element-details');
+            detailsDiv.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-bold text-indigo-900 text-lg">${data.name} (${key})</span>
+                    <span class="bg-indigo-200 text-indigo-800 text-xs px-2 py-0.5 rounded-full font-semibold">Z = ${data.number}</span>
+                </div>
+                <div class="space-y-1 text-sm text-slate-600">
+                    <p><strong class="text-slate-700">Electrones de valencia:</strong> <span class="text-indigo-600 font-bold">${data.valency}</span></p>
+                    <p><strong class="text-slate-700">Distribución de capas:</strong> [${data.shells.join(', ')}]</p>
+                    <p class="mt-2 text-xs italic bg-white p-2 rounded border border-indigo-100 text-indigo-900">${data.stability}</p>
+                </div>
+            `;
+
+            // Update stability badge
+            const badge = document.getElementById('stability-badge');
+            if (data.valency === 8) {
+                badge.className = "px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-emerald-100 text-emerald-800 border border-emerald-300";
+                badge.innerHTML = '<i class="fa-solid fa-shield-check mr-1"></i> Átomo Extremadamente Estable (Octeto Completo)';
+            } else if (data.valency >= 4) {
+                badge.className = "px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-amber-100 text-amber-800 border border-amber-300";
+                badge.innerHTML = `<i class="fa-solid fa-bolt mr-1"></i> Tiende a GANAR o COMPARTIR electrones (${8 - data.valency} faltantes)`;
+            } else {
+                badge.className = "px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-blue-100 text-blue-800 border border-blue-300";
+                badge.innerHTML = `<i class="fa-solid fa-bolt mr-1"></i> Tiende a PERDER ${data.valency} electrón(es) fácilmente`;
+            }
+
+            // Render Atom Visual
+            renderAtomVisual(data);
+        }
+
+        function renderAtomVisual(data) {
+            const stage = document.getElementById('atom-stage');
+            // Keep nucleus
+            const nucleusHTML = `
+                <div id="nucleus" class="w-16 h-16 rounded-full bg-gradient-to-br ${data.color} text-white flex flex-col items-center justify-center shadow-xl z-20 cursor-pointer transition transform hover:scale-105" title="${data.name} (Z=${data.number})">
+                    <span id="nucl-symbol" class="font-bold text-lg">${currentElement}</span>
+                    <span id="nucl-mass" class="text-[10px] opacity-85">${data.number} e⁻</span>
+                </div>
+            `;
+            stage.innerHTML = nucleusHTML;
+
+            // Render shells
+            const numShells = data.shells.length;
+            data.shells.forEach((elecCount, index) => {
+                const isValence = (index === numShells - 1);
+                const diameter = 90 + (index * 75);
+                const orbit = document.createElement('div');
+                orbit.className = `electron-orbit ${isValence ? 'border-indigo-600 border-2 shadow-sm' : 'border-slate-300 border'}`;
+                orbit.style.width = `${diameter}px`;
+                orbit.style.height = `${diameter}px`;
+                orbit.style.animationDuration = `${12 + (index * 6)}s`;
+                if (index % 2 !== 0) orbit.style.animationDirection = 'reverse';
+
+                // Add electrons along the orbit
+                for (let e = 0; e < elecCount; e++) {
+                    const angle = (e / elecCount) * 2 * Math.PI;
+                    const radius = diameter / 2;
+                    const x = radius + radius * Math.cos(angle) - 6;
+                    const y = radius + radius * Math.sin(angle) - 6;
+
+                    const electron = document.createElement('div');
+                    electron.className = `absolute w-3.5 h-3.5 rounded-full shadow-md transition-all ${isValence ? 'bg-cyan-500 ring-4 ring-cyan-200 animate-pulse' : 'bg-slate-500'}`;
+                    electron.style.left = `${x}px`;
+                    electron.style.top = `${y}px`;
+                    electron.title = isValence ? `Electrón de Valencia (${e+1}/${elecCount})` : `Electrón interno`;
+                    orbit.appendChild(electron);
+                }
+
+                stage.appendChild(orbit);
+            });
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizData.forEach((q, qIndex) => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-6 shadow-md space-y-4";
+                
+                let optionsHTML = '';
+                q.options.forEach((opt, oIndex) => {
+                    optionsHTML += `
+                        <button onclick="answerQuestion(${qIndex}, ${oIndex})" id="q${qIndex}-opt${oIndex}" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 transition text-sm font-medium text-slate-700 flex items-center justify-between">
+                            <span>${opt}</span>
+                            <span class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center text-xs text-transparent" id="q${qIndex}-icon${oIndex}">✓</span>
+                        </button>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-2 text-xs font-semibold text-violet-600 uppercase tracking-wider">
+                        <span>Pregunta ${qIndex + 1} de ${quizData.length}</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">${q.question}</h3>
+                    <div class="space-y-2" id="q${qIndex}-options">
+                        ${optionsHTML}
+                    </div>
+                    <div id="q${qIndex}-feedback" class="hidden p-3 rounded-xl text-sm font-medium"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function answerQuestion(qIndex, oIndex) {
+            if (userAnswers[qIndex] !== undefined) return; // already answered
+            userAnswers[qIndex] = oIndex;
+
+            const q = quizData[qIndex];
+            const isCorrect = (oIndex === q.correct);
+
+            // Highlight buttons
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`q${qIndex}-opt${i}`);
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.className = "w-full text-left p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-sm font-semibold flex items-center justify-between";
+                    document.getElementById(`q${qIndex}-icon${i}`).className = "w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs";
+                } else if (i === oIndex && !isCorrect) {
+                    btn.className = "w-full text-left p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-sm font-semibold flex items-center justify-between";
+                    document.getElementById(`q${qIndex}-icon${i}`).className = "w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs";
+                } else {
+                    btn.className = "w-full text-left p-3 rounded-xl border border-slate-100 bg-slate-50 text-slate-400 text-sm opacity-60 flex items-center justify-between";
+                }
+            }
+
+            // Show feedback
+            const feedback = document.getElementById(`q${qIndex}-feedback`);
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                feedback.className = "p-3 rounded-xl text-sm font-medium bg-emerald-100 text-emerald-800 border border-emerald-200";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-2"></i> ${q.explanation}`;
+            } else {
+                feedback.className = "p-3 rounded-xl text-sm font-medium bg-rose-100 text-rose-800 border border-rose-200";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i> Incorrecto. ${q.explanation}`;
+            }
+
+            // Check if all answered
+            if (Object.keys(userAnswers).length === quizData.length) {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            let score = 0;
+            quizData.forEach((q, i) => {
+                if (userAnswers[i] === q.correct) score++;
+            });
+
+            const resultDiv = document.getElementById('quiz-result');
+            resultDiv.classList.remove('hidden');
+            let message = "";
+            if (score === quizData.length) {
+                message = "¡Impresionante! Tienes un dominio absoluto de la capa de valencia y los enlaces químicos. 🌟";
+            } else if (score >= 2) {
+                message = "¡Muy buen trabajo! Tienes claros los conceptos principales, repasa un poco más el átomo interactivo para dominarlo al 100%. 👍";
+            } else {
+                message = "Buen intento. Te invitamos a explorar nuevamente el átomo interactivo para afianzar los conceptos. 💪";
+            }
+
+            resultDiv.innerHTML = `
+                <h3 class="text-2xl font-bold mb-1">¡Trivia Completada! Puntuación: ${score} / ${quizData.length}</h3>
+                <p class="text-emerald-100">${message}</p>
+                <button onclick="location.reload()" class="mt-4 bg-white text-emerald-800 px-6 py-2 rounded-xl font-bold shadow hover:bg-emerald-50 transition">Reiniciar Actividad</button>
+            `;
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>

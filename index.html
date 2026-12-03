@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Recursos por Áreas</title>
+  <style>
+    :root {
+      --bg: #eef2ff;
+      --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f0fdf4 50%, #fdf4ff 100%);
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+
+      /* Paleta por área */
+      --c-mat: #2563eb;
+      --c-mat-soft: #eff6ff;
+      --c-mat-border: #bfdbfe;
+
+      --c-fis: #7c3aed;
+      --c-fis-soft: #f5f3ff;
+      --c-fis-border: #ddd6fe;
+
+      --c-qui: #059669;
+      --c-qui-soft: #ecfdf5;
+      --c-qui-border: #a7f3d0;
+
+      --c-soc: #d97706;
+      --c-soc-soft: #fffbeb;
+      --c-soc-border: #fde68a;
+
+      --c-eti: #db2777;
+      --c-eti-soft: #fdf2f8;
+      --c-eti-border: #fbcfe8;
+
+      --c-extra: #0891b2;
+      --c-extra-soft: #ecfeff;
+      --c-extra-border: #a5f3fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
+      min-height: 100vh;
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(120deg, #1e3a8a 0%, #4338ca 55%, #be185d 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: 0 12px 28px rgba(30, 58, 138, 0.2);
+      margin-bottom: 1.75rem;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+
+    header p {
+      color: #e0e7ff;
+      font-size: 1rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+      padding: 0.7rem 1rem;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.25);
+    }
+
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .quick-nav a {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .quick-nav a:hover {
+      background: #ffffff;
+      color: #1e3a8a;
+      transform: translateY(-1px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(305px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .area-card {
+      --area-color: var(--c-extra);
+      --area-soft: var(--c-extra-soft);
+      --area-border: var(--c-extra-border);
+
+      background: var(--card);
+      border: 1px solid var(--area-border);
+      border-top: 6px solid var(--area-color);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .area-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.11);
+    }
+
+    .area-card.tema-matematicas {
+      --area-color: var(--c-mat);
+      --area-soft: var(--c-mat-soft);
+      --area-border: var(--c-mat-border);
+    }
+
+    .area-card.tema-fisica {
+      --area-color: var(--c-fis);
+      --area-soft: var(--c-fis-soft);
+      --area-border: var(--c-fis-border);
+    }
+
+    .area-card.tema-quimica {
+      --area-color: var(--c-qui);
+      --area-soft: var(--c-qui-soft);
+      --area-border: var(--c-qui-border);
+    }
+
+    .area-card.tema-sociales {
+      --area-color: var(--c-soc);
+      --area-soft: var(--c-soc-soft);
+      --area-border: var(--c-soc-border);
+    }
+
+    .area-card.tema-etica {
+      --area-color: var(--c-eti);
+      --area-soft: var(--c-eti-soft);
+      --area-border: var(--c-eti-border);
+    }
+
+    .area-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--area-border);
+      padding-bottom: 0.7rem;
+    }
+
+    .area-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--area-color);
+    }
+
+    .area-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--area-color);
+      background: var(--area-soft);
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--area-border);
+      white-space: nowrap;
+    }
+
+    .link-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .link-item a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--area-soft);
+      border: 1px solid var(--area-border);
+      border-radius: 11px;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.94rem;
+      font-weight: 500;
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .link-item a:hover {
+      transform: translateX(3px);
+      background: var(--area-color);
+      border-color: var(--area-color);
+      color: #ffffff;
+    }
+
+    .link-meta {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--area-color);
+      margin-left: 0.5rem;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .link-item a:hover .link-meta {
+      color: #ffffff;
+    }
+
+    .empty-msg {
+      display: none;
+      text-align: center;
+      color: var(--muted);
+      padding: 2rem 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-top: 1rem;
+    }
+
+    footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Directorio de Recursos por Áreas</h1>
+      <p>Selecciona un tema o materia para abrir la página correspondiente.</p>
+      <div class="toolbar">
+        <input
+          type="search"
+          id="buscador"
+          class="search-input"
+          placeholder="Buscar tema o área (ej. porcentajes, física, reales)..."
+          aria-label="Buscar tema o área"
+        />
+        <nav class="quick-nav" aria-label="Atajos por área">
+          <a href="#matematicas">Matemáticas</a>
+          <a href="#fisica">Física</a>
+          <a href="#quimica">Química</a>
+          <a href="#sociales">Sociales</a>
+          <a href="#etica">Ética</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenedor-areas" class="grid">
+      <!-- BLOQUE 1: MATEMÁTICAS Y APLICACIONES -->
+      <section class="area-card tema-matematicas" id="matematicas" data-area="matematicas y aplicaciones">
+        <div class="area-header">
+          <h2 class="area-title">Matemáticas y Aplicaciones</h2>
+          <span class="area-badge">Matemáticas</span>
+        </div>
+        <ul class="link-list">
+          <li class="link-item">
+            <a href="matematicas/porcentajes.html">
+              <span>Porcentajes</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+          <li class="link-item">
+            <a href="matematicas/jerarquia-operaciones.html">
+              <span>Jerarquía de las operaciones</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+          <li class="link-item">
+            <a href="matematicas/numeros-reales.html">
+              <span>Números reales</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- BLOQUE 2: FÍSICA -->
+      <section class="area-card tema-fisica" id="fisica" data-area="fisica">
+        <div class="area-header">
+          <h2 class="area-title">Física</h2>
+          <span class="area-badge">Física</span>
+        </div>
+        <ul class="link-list">
+          <li class="link-item">
+            <a href="fisica/cinematica.html">
+              <span>Cinemática y movimiento</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+          <li class="link-item">
+            <a href="fisica/fuerzas-leyes-newton.html">
+              <span>Fuerzas y leyes de Newton</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- BLOQUE 3: QUÍMICA -->
+      <section class="area-card tema-quimica" id="quimica" data-area="quimica">
+        <div class="area-header">
+          <h2 class="area-title">Química</h2>
+          <span class="area-badge">Química</span>
+        </div>
+        <ul class="link-list">
+          <li class="link-item">
+            <a href="quimica/tabla-periodica.html">
+              <span>Tabla periódica y elementos</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+          <li class="link-item">
+            <a href="quimica/enlaces-quimicos.html">
+              <span>Enlaces químicos</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- BLOQUE 4: SOCIALES -->
+      <section class="area-card tema-sociales" id="sociales" data-area="sociales">
+        <div class="area-header">
+          <h2 class="area-title">Sociales</h2>
+          <span class="area-badge">Sociales</span>
+        </div>
+        <ul class="link-list">
+          <li class="link-item">
+            <a href="sociales/geografia.html">
+              <span>Geografía y territorio</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+          <li class="link-item">
+            <a href="sociales/historia-contemporanea.html">
+              <span>Historia contemporánea</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- BLOQUE 5: ÉTICA -->
+      <section class="area-card tema-etica" id="etica" data-area="etica">
+        <div class="area-header">
+          <h2 class="area-title">Ética</h2>
+          <span class="area-badge">Ética</span>
+        </div>
+        <ul class="link-list">
+          <li class="link-item">
+            <a href="etica/convivencia-ciudadania.html">
+              <span>Convivencia y ciudadanía</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+          <li class="link-item">
+            <a href="etica/toma-de-decisiones.html">
+              <span>Toma de decisiones éticas</span>
+              <span class="link-meta">Abrir →</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <div id="sin-resultados" class="empty-msg">
+      No se encontraron temas o áreas que coincidan con tu búsqueda.
+    </div>
+
+    <footer>
+      Archivo único index.html · Cada bloque cuenta con su propia paleta de color.
+    </footer>
+  </div>
+
+  <script>
+    const buscador = document.getElementById("buscador");
+    const tarjetas = document.querySelectorAll(".area-card");
+    const sinResultados = document.getElementById("sin-resultados");
+
+    buscador.addEventListener("input", () => {
+      const termino = buscador.value.trim().toLowerCase();
+      let areasVisibles = 0;
+
+      tarjetas.forEach((tarjeta) => {
+        const nombreArea = (tarjeta.dataset.area || "").toLowerCase();
+        const items = tarjeta.querySelectorAll(".link-item");
+        let coincidenciasEnArea = 0;
+
+        const areaCoincide = termino === "" || nombreArea.includes(termino);
+
+        items.forEach((item) => {
+          const textoEnlace = item.textContent.toLowerCase();
+          const coincide = areaCoincide || textoEnlace.includes(termino);
+          item.style.display = coincide ? "" : "none";
+          if (coincide) coincidenciasEnArea++;
+        });
+
+        const mostrarTarjeta = coincidenciasEnArea > 0;
+        tarjeta.style.display = mostrarTarjeta ? "" : "none";
+        if (mostrarTarjeta) areasVisibles++;
+      });
+
+      sinResultados.style.display = areasVisibles === 0 ? "block" : "none";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorador Interactivo de Compuertas Lógicas</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --panel-bg: #1e293b;
+            --panel-border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-amber: #f59e0b;
+            --signal-on: #22c55e;
+            --signal-off: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--panel-bg);
+            border-bottom: 1px solid var(--panel-border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            flex: 1;
+            height: calc(100vh - 65px);
+            overflow: hidden;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+                overflow: auto;
+            }
+        }
+
+        .sidebar {
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--panel-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--panel-border);
+            background: rgba(0,0,0,0.2);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.9rem 0.5rem;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .tab-btn.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+            background: var(--panel-bg);
+        }
+
+        .tab-content {
+            padding: 1.25rem;
+            overflow-y: auto;
+            flex: 1;
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Typography & Theory Cards */
+        .card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            color: var(--accent-cyan);
+            margin-bottom: 0.5rem;
+        }
+
+        .card p, .card ul {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .card ul {
+            padding-left: 1.2rem;
+            margin-top: 0.5rem;
+        }
+
+        .card li {
+            margin-bottom: 0.3rem;
+        }
+
+        /* Simulator Styles */
+        .workspace {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .sim-selector {
+            display: flex;
+            gap: 10px;
+        }
+
+        .gate-btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            border: 1px solid var(--panel-border);
+            background: var(--panel-bg);
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .gate-btn:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        .gate-btn.active {
+            background: var(--accent-cyan);
+            color: #000;
+            border-color: var(--accent-cyan);
+        }
+
+        .circuit-container {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 320px;
+            position: relative;
+        }
+
+        .interactive-circuit {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            width: 100%;
+            max-width: 650px;
+            justify-content: space-between;
+        }
+
+        .inputs-column {
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .input-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .switch-btn {
+            width: 60px;
+            height: 32px;
+            border-radius: 16px;
+            background: var(--signal-off);
+            position: relative;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.3s;
+        }
+
+        .switch-btn::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.3s;
+        }
+
+        .switch-btn.active {
+            background: var(--signal-on);
+        }
+
+        .switch-btn.active::after {
+            transform: translateX(28px);
+        }
+
+        .switch-label {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .gate-display {
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid var(--accent-cyan);
+            border-radius: 12px;
+            padding: 1.5rem 2.5rem;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+        }
+
+        .gate-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+        }
+
+        .gate-symbol {
+            font-family: monospace;
+            font-size: 1rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .output-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .light-bulb {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #334155;
+            border: 3px solid #64748b;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 0px transparent;
+        }
+
+        .light-bulb.on {
+            background: #facc15;
+            border-color: #fef08a;
+            box-shadow: 0 0 30px #facc15, 0 0 50px #facc15;
+        }
+
+        .output-label {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Truth Table Styling */
+        .table-container {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .table-container h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+            color: var(--accent-cyan);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        th, td {
+            padding: 8px 12px;
+            border: 1px solid var(--panel-border);
+        }
+
+        th {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-main);
+        }
+
+        tr.active-row {
+            background: rgba(56, 189, 248, 0.15);
+            font-weight: bold;
+            color: var(--accent-cyan);
+        }
+
+        /* Quiz Styling */
+        .quiz-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .quiz-question {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .quiz-opt {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--panel-border);
+            padding: 8px 10px;
+            border-radius: 4px;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .quiz-opt:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .quiz-opt.correct {
+            background: rgba(34, 197, 94, 0.2) !important;
+            border-color: var(--accent-green) !important;
+            color: #86efac;
+        }
+
+        .quiz-opt.incorrect {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: var(--accent-red) !important;
+            color: #fca5a5;
+        }
+
+        .score-box {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .score-val {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>⚡ Simulador & Aprende: Compuertas Lógicas</h1>
+            <div class="subtitle">Herramienta interactiva para fundamentos de lógica digital (AND, OR, NOT)</div>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <!-- Sidebar Navigation & Info -->
+        <div class="sidebar">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('conceptos')">Conceptos</button>
+                <button class="tab-btn" onclick="switchTab('evaluacion')">Evaluación</button>
+            </div>
+
+            <!-- Tab 1: Theory Concepts -->
+            <div id="tab-conceptos" class="tab-content active">
+                <div class="card">
+                    <h3>¿Qué son las Compuertas Lógicas?</h3>
+                    <p>Son los componentes electrónicos fundamentales de los circuitos digitales. Operan bajo el <strong>Álgebra de Boole</strong> procesando entradas binarias (0 y 1) para generar una única salida.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Compuerta AND (Y)</h3>
+                    <p>La salida es <strong>1 (Alto)</strong> únicamente si <strong>todas</strong> sus entradas son 1.</p>
+                    <ul>
+                        <li>Fórmula: <code>Q = A · B</code></li>
+                        <li>Ejemplo: Alarma de auto (Puerta abierta Y motor encendido).</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Compuerta OR (O)</h3>
+                    <p>La salida es <strong>1 (Alto)</strong> si <strong>al menos una</strong> de sus entradas es 1.</p>
+                    <ul>
+                        <li>Fórmula: <code>Q = A + B</code></li>
+                        <li>Ejemplo: Timbre de casa (Botón de entrada principal O botón trasero).</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3>Compuerta NOT (NO)</h3>
+                    <p>Conocida como inversor. Tiene una sola entrada y <strong>invierte el estado de la señal</strong>.</p>
+                    <ul>
+                        <li>Fórmula: <code>Q = A'</code></li>
+                        <li>Ejemplo: Luces automáticas (Luz exterior NO detectada = Lámpara encendida).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tab 2: Assessment Quiz -->
+            <div id="tab-evaluacion" class="tab-content">
+                <div class="score-box">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Puntuación Obtenida</div>
+                    <div id="score" class="score-val">0 / 4</div>
+                </div>
+                <div id="quiz-container"></div>
+            </div>
+        </div>
+
+        <!-- Main Interactive Workspace -->
+        <div class="workspace">
+            <div class="sim-selector">
+                <button class="gate-btn active" onclick="selectGate('AND')">Compuerta AND</button>
+                <button class="gate-btn" onclick="selectGate('OR')">Compuerta OR</button>
+                <button class="gate-btn" onclick="selectGate('NOT')">Compuerta NOT</button>
+            </div>
+
+            <!-- Interactive Visual Circuit -->
+            <div class="circuit-container">
+                <div class="interactive-circuit">
+                    <!-- Inputs -->
+                    <div class="inputs-column">
+                        <div class="input-control">
+                            <span class="switch-label">A</span>
+                            <button id="btn-a" class="switch-btn" onclick="toggleInput('A')"></button>
+                            <span id="val-a" style="font-family: monospace; font-size: 1.2rem;">0</span>
+                        </div>
+                        <div id="input-b-wrapper" class="input-control">
+                            <span class="switch-label">B</span>
+                            <button id="btn-b" class="switch-btn" onclick="toggleInput('B')"></button>
+                            <span id="val-b" style="font-family: monospace; font-size: 1.2rem;">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Center Gate Box -->
+                    <div class="gate-display">
+                        <div id="gate-title" class="gate-title">AND</div>
+                        <div id="gate-symbol" class="gate-symbol">Q = A · B</div>
+                    </div>
+
+                    <!-- Output Light Bulb -->
+                    <div class="output-display">
+                        <div id="bulb" class="light-bulb"></div>
+                        <div class="output-label">Q = <span id="val-q" style="color: var(--accent-cyan);">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Truth Table -->
+            <div class="table-container">
+                <h4 id="table-title">Tabla de Verdad Dinámica - Compuerta AND</h4>
+                <table>
+                    <thead>
+                        <tr id="table-head">
+                            <th>Entrada A</th>
+                            <th>Entrada B</th>
+                            <th>Salida Q</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Dynamic rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentGate = 'AND';
+        let inputA = 0;
+        let inputB = 0;
+        let userAnswers = {};
+
+        const quizQuestions = [
+            {
+                q: "1. Si una compuerta AND tiene entradas A = 1 y B = 0, ¿cuál será su salida Q?",
+                options: ["Q = 1", "Q = 0", "Q = Indeterminado"],
+                answer: 1
+            },
+            {
+                q: "2. ¿Qué compuerta produce una salida de 1 si AL MENOS UNA de sus entradas es 1?",
+                options: ["AND", "NOT", "OR"],
+                answer: 2
+            },
+            {
+                q: "3. Si la entrada de una compuerta NOT es 0, la salida Q será:",
+                options: ["0", "1", "-1"],
+                answer: 1
+            },
+            {
+                q: "4. ¿Cuál es la única combinación para la cual la compuerta AND produce una salida 1?",
+                options: ["A = 0, B = 0", "A = 1, B = 0", "A = 1, B = 1"],
+                answer: 2
+            }
+        ];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            if (tabId === 'conceptos') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                document.getElementById('tab-conceptos').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                document.getElementById('tab-evaluacion').classList.add('active');
+            }
+        }
+
+        function selectGate(gate) {
+            currentGate = gate;
+            document.querySelectorAll('.gate-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.includes(gate));
+            });
+
+            const bWrapper = document.getElementById('input-b-wrapper');
+            if (gate === 'NOT') {
+                bWrapper.style.display = 'none';
+            } else {
+                bWrapper.style.display = 'flex';
+            }
+
+            updateSimulation();
+        }
+
+        function toggleInput(input) {
+            if (input === 'A') {
+                inputA = inputA === 0 ? 1 : 0;
+            } else {
+                inputB = inputB === 0 ? 1 : 0;
+            }
+            updateSimulation();
+        }
+
+        function updateSimulation() {
+            // Update Toggle UI
+            const btnA = document.getElementById('btn-a');
+            const btnB = document.getElementById('btn-b');
+            const valA = document.getElementById('val-a');
+            const valB = document.getElementById('val-b');
+
+            btnA.classList.toggle('active', inputA === 1);
+            btnB.classList.toggle('active', inputB === 1);
+            valA.innerText = inputA;
+            valB.innerText = inputB;
+
+            // Compute Output Q
+            let outputQ = 0;
+            const gateTitle = document.getElementById('gate-title');
+            const gateSymbol = document.getElementById('gate-symbol');
+
+            if (currentGate === 'AND') {
+                outputQ = (inputA === 1 && inputB === 1) ? 1 : 0;
+                gateTitle.innerText = 'AND';
+                gateSymbol.innerText = 'Q = A · B';
+            } else if (currentGate === 'OR') {
+                outputQ = (inputA === 1 || inputB === 1) ? 1 : 0;
+                gateTitle.innerText = 'OR';
+                gateSymbol.innerText = 'Q = A + B';
+            } else if (currentGate === 'NOT') {
+                outputQ = inputA === 0 ? 1 : 0;
+                gateTitle.innerText = 'NOT';
+                gateSymbol.innerText = "Q = A'";
+            }
+
+            // Update Bulb & Output UI
+            const bulb = document.getElementById('bulb');
+            const valQ = document.getElementById('val-q');
+            
+            bulb.classList.toggle('on', outputQ === 1);
+            valQ.innerText = outputQ;
+
+            renderTruthTable();
+        }
+
+        function renderTruthTable() {
+            const head = document.getElementById('table-head');
+            const body = document.getElementById('table-body');
+            const title = document.getElementById('table-title');
+
+            title.innerText = `Tabla de Verdad Dinámica - Compuerta ${currentGate}`;
+
+            if (currentGate === 'NOT') {
+                head.innerHTML = `<th>Entrada A</th><th>Salida Q</th>`;
+                const states = [0, 1];
+                body.innerHTML = states.map(a => {
+                    const q = a === 0 ? 1 : 0;
+                    const isActive = (a === inputA);
+                    return `<tr class="${isActive ? 'active-row' : ''}">
+                        <td>${a}</td>
+                        <td>${q}</td>
+                    </tr>`;
+                }).join('');
+            } else {
+                head.innerHTML = `<th>Entrada A</th><th>Entrada B</th><th>Salida Q</th>`;
+                const states = [
+                    {a: 0, b: 0},
+                    {a: 0, b: 1},
+                    {a: 1, b: 0},
+                    {a: 1, b: 1}
+                ];
+                body.innerHTML = states.map(st => {
+                    let q = 0;
+                    if (currentGate === 'AND') q = (st.a && st.b) ? 1 : 0;
+                    if (currentGate === 'OR') q = (st.a || st.b) ? 1 : 0;
+                    
+                    const isActive = (st.a === inputA && st.b === inputB);
+                    return `<tr class="${isActive ? 'active-row' : ''}">
+                        <td>${st.a}</td>
+                        <td>${st.b}</td>
+                        <td>${q}</td>
+                    </tr>`;
+                }).join('');
+            }
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizQuestions.map((q, qIdx) => `
+                <div class="quiz-card">
+                    <div class="quiz-question">${q.q}</div>
+                    <div class="quiz-options">
+                        ${q.options.map((opt, oIdx) => `
+                            <button class="quiz-opt" id="q${qIdx}-opt${oIdx}" onclick="selectQuizAnswer(${qIdx}, ${oIdx})">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectQuizAnswer(qIdx, oIdx) {
+            if (userAnswers[qIdx] !== undefined) return;
+            userAnswers[qIdx] = oIdx;
+
+            const correct = quizQuestions[qIdx].answer;
+            const selectedBtn = document.getElementById(`q${qIdx}-opt${oIdx}`);
+            const correctBtn = document.getElementById(`q${qIdx}-opt${correct}`);
+
+            if (oIdx === correct) {
+                selectedBtn.classList.add('correct');
+            } else {
+                selectedBtn.classList.add('incorrect');
+                correctBtn.classList.add('correct');
+            }
+
+            let score = 0;
+            Object.keys(userAnswers).forEach(idx => {
+                if (userAnswers[idx] === quizQuestions[idx].answer) score++;
+            });
+            document.getElementById('score').innerText = `${score} / ${quizQuestions.length}`;
+        }
+
+        // Init App
+        updateSimulation();
+        renderQuiz();
+    </script>
+</body>
+</html>

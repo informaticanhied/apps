@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dominando la Jerarquía de Operaciones</title>
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --accent: #3498db;
+      --success: #2ecc71;
+      --danger: #e74c3c;
+      --highlight: #e67e22;
+      --bg: #f4f7f6;
+      --card-bg: #ffffff;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: #333;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Encabezado Llamativo */
+    .hero-header {
+      background: linear-gradient(135deg, #2c3e50, #3498db);
+      color: white;
+      padding: 30px 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      margin-bottom: 25px;
+    }
+
+    .hero-header h1 {
+      margin: 0;
+      font-size: 2.2em;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+
+    .hero-header p {
+      margin: 10px 0 0 0;
+      font-size: 1.1em;
+      opacity: 0.9;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 25px;
+    }
+
+    h2, h3 {
+      color: var(--primary);
+      margin-top: 0;
+    }
+
+    ul, ol {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    /* Jerarquía Visual */
+    .hierarchy-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .hierarchy-step {
+      padding: 14px 20px;
+      color: white;
+      font-weight: bold;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .step-1 { background-color: #e74c3c; }
+    .step-2 { background-color: #2ecc71; }
+    .step-3 { background-color: #9b59b6; }
+    .step-4 { background-color: #1abc9c; }
+
+    /* Estilos del Ejercicio Interactivo */
+    .interactive-box {
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 25px;
+      background: #f8fbfe;
+    }
+
+    .expression-display {
+      font-size: 1.4em;
+      font-weight: bold;
+      text-align: center;
+      background: #fff;
+      padding: 18px;
+      border-radius: 8px;
+      border: 2px dashed var(--accent);
+      margin: 20px 0;
+      font-family: 'Consolas', 'Courier New', Courier, monospace;
+      color: var(--primary);
+    }
+
+    .resaltado {
+      color: var(--highlight);
+      background-color: #fef9e7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px dashed var(--highlight);
+      display: inline-block;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .btn-option {
+      background-color: #fff;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.95em;
+      transition: all 0.2s ease;
+    }
+
+    .btn-option:hover:not(:disabled) {
+      background-color: var(--accent);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .btn-option:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      display: none;
+    }
+
+    .feedback.correct {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .feedback.incorrect {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .history-log {
+      margin-top: 20px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-family: 'Consolas', 'Courier New', Courier, monospace;
+      font-size: 0.95em;
+    }
+
+    .history-log div {
+      margin-bottom: 5px;
+    }
+
+    .btn-next {
+      margin-top: 12px;
+      background-color: #2ecc71;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.9em;
+      display: inline-block;
+    }
+
+    .btn-next:hover {
+      background-color: #27ae60;
+    }
+
+    .btn-reset {
+      margin-top: 20px;
+      background-color: #7f8c8d;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .btn-reset:hover {
+      background-color: #6c7a89;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado Llamativo -->
+  <header class="hero-header">
+    
+    <h1>Jerarquía de las Operaciones</h1>
+    <p>Aprende el orden correcto y resuelve ejercicios paso a paso</p>
+  </header>
+
+  <section class="card">
+    <p>En matemáticas, es fundamental seguir un orden específico al realizar operaciones en una expresión numérica. Este orden, conocido como <strong>jerarquía de operaciones</strong>, asegura que obtengamos el resultado correcto y evita ambigüedades en los cálculos.</p>
+
+    <h3>La jerarquía de operaciones nos permite obtener:</h3>
+    <ul>
+      <li><strong>Consistencia:</strong> Permite que todos, desde estudiantes hasta científicos y calculadoras, obtengan el mismo resultado al resolver una expresión matemática.</li>
+      <li><strong>Claridad:</strong> Evita confusiones y ambigüedades al realizar cálculos complejos.</li>
+      <li><strong>Exactitud:</strong> Asegura que los cálculos se realicen correctamente, lo cual es crucial en diversas áreas como la ciencia, la ingeniería y las finanzas.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Orden de las Operaciones</h2>
+    <p>Las calculadoras y el software matemático operan bajo una jerarquía de operaciones definida. Para procesar expresiones matemáticas de forma correcta, es esencial conocer este referente. A continuación, se presenta el orden de ejecución de las operaciones:</p>
+
+    <div class="hierarchy-container">
+      <div class="hierarchy-step step-1">
+        <span>1. Paréntesis y Corchetes</span>
+      </div>
+      <div class="hierarchy-step step-2">
+        <span>2. Potencias y Raíces</span>
+      </div>
+      <div class="hierarchy-step step-3">
+        <span>3. Multiplicación y División</span>
+      </div>
+      <div class="hierarchy-step step-4">
+        <span>4. Suma y Resta</span>
+      </div>
+    </div>
+
+    <ol>
+      <li><strong>Paréntesis y Corchetes:</strong> Se resuelven primero las operaciones que se encuentran dentro de paréntesis ( ) o corchetes [ ]. Si hay paréntesis dentro de corchetes, se resuelven primero los paréntesis más internos.</li>
+      <li><strong>Potencias y Raíces:</strong> A continuación, se calculan las potencias y raíces.</li>
+      <li><strong>Multiplicación y División:</strong> Luego, se realizan las multiplicaciones y divisiones de izquierda a derecha.</li>
+      <li><strong>Suma y Resta:</strong> Finalmente, se efectúan las sumas y restas de izquierda a derecha.</li>
+    </ol>
+  </section>
+
+  <!-- Ejercicio Interactivo -->
+  <section class="card interactive-box">
+    <h2>🎯 EJEMPLO INTERACTIVO: Paso a Paso</h2>
+    <p>Analiza la expresión y selecciona la decisión correcta en cada etapa según la jerarquía:</p>
+
+    <div id="expressionDisplay" class="expression-display">(15 - 4) + 3² + 3 · (12 - 2²) + (6 + 12/4) - 5 * (10 - 2³)</div>
+
+    <div id="instructions"><strong>¿Qué operación debes resolver primero?</strong></div>
+
+    <div id="optionsContainer" class="options-grid"></div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="history-log">
+      <strong>Proceso de Resolución:</strong>
+      <div id="history"></div>
+    </div>
+
+    <button id="resetBtn" class="btn-reset" onclick="resetExercise()">Reiniciar Ejercicio</button>
+  </section>
+
+  <script>
+    const stepsData = [
+      {
+        step: 0,
+        currentExprHTML: "(15 - 4) + 3² + 3 · (12 - 2²) + (6 + 12/4) - 5 * (10 - 2³)",
+        instruction: "Paso 1: Identifica qué elementos tienen la máxima prioridad.",
+        options: [
+          { text: "Resolver sumas y restas fuera de los paréntesis", correct: false, reason: "Incorrecto. Recuerda que los paréntesis y corchetes tienen la mayor prioridad." },
+          { text: "Resolver las operaciones dentro de los paréntesis", correct: true, reason: "¡Correcto! Primero debemos resolver el contenido de los paréntesis." },
+          { text: "Multiplicar 3 por el paréntesis (12 - 2²)", correct: false, reason: "Incorrecto. Debes simplificar el contenido del paréntesis antes de realizar la multiplicación." }
+        ],
+        nextExprHTML: "<span class='resaltado'>11</span> + 3² + 3 · (<span class='resaltado'>12 - 2²</span>) + <span class='resaltado'>9</span> - 5 * (<span class='resaltado'>10 - 2³</span>)",
+        log: "Simplificamos paréntesis: (15-4)=<span class='resaltado'>11</span>, se conservan las potencias dentro de (<span class='resaltado'>12 - 2²</span>), (6+12/4)=<span class='resaltado'>9</span> y (<span class='resaltado'>10 - 2³</span>)."
+      },
+      {
+        step: 1,
+        currentExprHTML: "11 + 3² + 3 · (12 - 2²) + 9 - 5 * (10 - 2³)",
+        instruction: "Paso 2: ¿Cuál es la prioridad con las potencias presentes dentro y fuera de los paréntesis?",
+        options: [
+          { text: "Calcular las potencias 3², 2² y 2³", correct: true, reason: "¡Correcto! Las potencias se deben resolver antes de proceder con las multiplicaciones o restas internas." },
+          { text: "Sumar 11 + 9", correct: false, reason: "Incorrecto. Las potencias tienen prioridad sobre las sumas." },
+          { text: "Multiplicar 3 * 12", correct: false, reason: "Incorrecto. Debes resolver la potencia dentro del paréntesis antes de multiplicar." }
+        ],
+        nextExprHTML: "11 + <span class='resaltado'>9</span> + 3 · (12 - <span class='resaltado'>4</span>) + 9 - 5 * (10 - <span class='resaltado'>8</span>)",
+        log: "Calculamos las potencias: 3² = <span class='resaltado'>9</span>, 2² = <span class='resaltado'>4</span> y 2³ = <span class='resaltado'>8</span>."
+      },
+      {
+        step: 2,
+        currentExprHTML: "11 + 9 + 3 · (12 - 4) + 9 - 5 * (10 - 8)",
+        instruction: "Paso 3: Finalizamos la resta dentro de los paréntesis restantes.",
+        options: [
+          { text: "Sumar 11 + 9 de inmediato", correct: false, reason: "Incorrecto. Primero debemos terminar de simplificar los paréntesis (12 - 4) y (10 - 8)." },
+          { text: "Resolver las restas de los paréntesis: (12 - 4) y (10 - 8)", correct: true, reason: "¡Correcto! Simplificamos los paréntesis para obtener sus valores numéricos finales." }
+        ],
+        nextExprHTML: "11 + 9 + 3 · <span class='resaltado'>8</span> + 9 - 5 * <span class='resaltado'>2</span>",
+        log: "Terminamos paréntesis: (12 - 4) = <span class='resaltado'>8</span> y (10 - 8) = <span class='resaltado'>2</span>."
+      },
+      {
+        step: 3,
+        currentExprHTML: "11 + 9 + 3 · 8 + 9 - 5 * 2",
+        instruction: "Paso 4: Ya no quedan paréntesis ni potencias. ¿Qué sigue?",
+        options: [
+          { text: "Sumar 11 + 9", correct: false, reason: "Incorrecto. Las multiplicaciones deben realizarse antes que las sumas." },
+          { text: "Resolver las multiplicaciones de izquierda a derecha", correct: true, reason: "¡Correcto! Resolvemos 3 · 8 y 5 * 2." },
+          { text: "Restar 9 - 5", correct: false, reason: "Incorrecto. Las multiplicaciones tienen prioridad sobre la resta." }
+        ],
+        nextExprHTML: "11 + 9 + <span class='resaltado'>24</span> + 9 - <span class='resaltado'>10</span>",
+        log: "Ejecutamos multiplicaciones: 3 · 8 = <span class='resaltado'>24</span> y 5 * 2 = <span class='resaltado'>10</span>."
+      },
+      {
+        step: 4,
+        currentExprHTML: "11 + 9 + 24 + 9 - 10",
+        instruction: "Paso 5: Solo quedan sumas y restas. ¿Cómo procedemos?",
+        options: [
+          { text: "Resolver sumas y restas de izquierda a derecha", correct: true, reason: "¡Correcto! Realizamos la secuencia de sumas y restas para llegar al resultado final." },
+          { text: "Restar 10 de 9 primero", correct: false, reason: "Incorrecto. Cuando solo quedan sumas y restas, se resuelven en orden de izquierda a derecha." }
+        ],
+        nextExprHTML: "<span class='resaltado'>43</span>",
+        log: "Efectuamos sumas y restas de izquierda a derecha para llegar al resultado final: <span class='resaltado'>43</span>."
+      }
+    ];
+
+    let currentStep = 0;
+
+    function renderStep() {
+      const stepData = stepsData[currentStep];
+      const expressionDisplay = document.getElementById('expressionDisplay');
+      const instructions = document.getElementById('instructions');
+      const optionsContainer = document.getElementById('optionsContainer');
+      const feedback = document.getElementById('feedback');
+
+      feedback.style.display = 'none';
+      expressionDisplay.innerHTML = stepData.currentExprHTML;
+      instructions.innerHTML = `<strong>${stepData.instruction}</strong>`;
+      optionsContainer.innerHTML = '';
+
+      stepData.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-option';
+        btn.innerText = opt.text;
+        btn.onclick = () => checkOption(opt, stepData);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkOption(option, stepData) {
+      const feedback = document.getElementById('feedback');
+      const history = document.getElementById('history');
+      const expressionDisplay = document.getElementById('expressionDisplay');
+
+      feedback.style.display = 'block';
+      feedback.innerText = option.reason;
+
+      if (option.correct) {
+        feedback.className = 'feedback correct';
+        
+        const buttons = document.querySelectorAll('.btn-option');
+        buttons.forEach(btn => btn.disabled = true);
+
+        expressionDisplay.innerHTML = stepData.nextExprHTML;
+
+        const logEntry = document.createElement('div');
+        logEntry.innerHTML = `✓ <strong>Paso ${currentStep + 1}:</strong> ${stepData.log}`;
+        history.appendChild(logEntry);
+
+        currentStep++;
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn-next';
+        nextBtn.innerText = 'Siguiente paso ➔';
+        nextBtn.onclick = () => {
+          if (currentStep < stepsData.length) {
+            renderStep();
+          } else {
+            expressionDisplay.innerHTML = "¡Resultado Final = <span class='resaltado'>43</span>!";
+            document.getElementById('instructions').innerHTML = "<strong>¡Felicidades! Has completado el ejercicio correctamente.</strong>";
+            document.getElementById('optionsContainer').innerHTML = '';
+            feedback.style.display = 'none';
+          }
+        };
+        
+        feedback.appendChild(document.createElement('br'));
+        feedback.appendChild(nextBtn);
+
+      } else {
+        feedback.className = 'feedback incorrect';
+      }
+    }
+
+    function resetExercise() {
+      currentStep = 0;
+      document.getElementById('history').innerHTML = '';
+      renderStep();
+    }
+
+    window.onload = renderStep;
+  </script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SALA PRIMER PISO IED NUEVO HORIZONTE - Estado de Equipos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        /* Colores llamativos y modernos con degradados */
+        .status-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3);
+        }
+
+        .status-red {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Estilo para cada rejilla de PC (Grid 2x3 exacto) */
+        .pc-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 2px;
+            background-color: #020617;
+            border: 2px solid #1e293b;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Banner de TV INTERACTIVO */
+        .tv-banner {
+            background: linear-gradient(90deg, #ea580c 0%, #c2410c 100%);
+            color: #ffffff;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 20px rgba(234, 88, 12, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .icon-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            user-select: none;
+        }
+
+        /* Efecto Neón Glow para los contadores */
+        .glow-box {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-3 sm:p-6 flex flex-col items-center justify-start">
+
+    <!-- Header Principal -->
+    <header class="w-full max-w-7xl mb-6 text-center glow-box p-5 sm:p-6 rounded-2xl border border-slate-800">
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+            SALA PRIMER PISO IED NUEVO HORIZONTE
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Panel Visualizador del Estado Técnico de Equipos</p>
+        
+        <!-- Dashboard Resumen -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-slate-800">
+            <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-700/50">
+                <span class="text-xs text-slate-400 font-semibold uppercase block">Total Equipos</span>
+                <span id="total-pcs" class="text-xl sm:text-2xl font-black text-white">30</span>
+            </div>
+            <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-800/50">
+                <span class="text-xs text-emerald-400 font-semibold uppercase block">Operativos 100%</span>
+                <span id="fully-operational" class="text-xl sm:text-2xl font-black text-emerald-400">0</span>
+            </div>
+            <div class="bg-rose-950/40 p-3 rounded-xl border border-rose-800/50">
+                <span class="text-xs text-rose-400 font-semibold uppercase block">Con Fallas</span>
+                <span id="with-faults" class="text-xl sm:text-2xl font-black text-rose-400">0</span>
+            </div>
+            <div class="bg-amber-950/40 p-3 rounded-xl border border-amber-800/50">
+                <span class="text-xs text-amber-400 font-semibold uppercase block">Partes Afectadas</span>
+                <span id="total-faulty-components" class="text-xl sm:text-2xl font-black text-amber-400">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- TV INTERACTIVO Banner Superior -->
+    <div class="w-full max-w-xs mb-8 flex justify-center">
+        <div class="tv-banner text-center py-2.5 px-8 rounded-xl text-lg sm:text-xl w-full uppercase">
+            TV INTERACTIVO
+        </div>
+    </div>
+
+    <!-- Contenedor Mapa de la Sala -->
+    <main class="w-full max-w-6xl glow-box p-4 sm:p-8 rounded-2xl mb-8 overflow-x-auto">
+        <div class="min-w-[700px] flex flex-col items-center">
+            
+            <!-- Grid de 4 Columnas de Equipos -->
+            <div class="grid grid-cols-4 gap-x-8 sm:gap-x-12 md:gap-x-16 gap-y-4 w-full max-w-5xl">
+                <!-- Columna 1 (21 - 29) -->
+                <div id="col-1" class="flex flex-col gap-3"></div>
+
+                <!-- Columna 2 (20 - 12) -->
+                <div id="col-2" class="flex flex-col gap-3"></div>
+
+                <!-- Columna 3 (7-11, 30) -->
+                <div id="col-3" class="flex flex-col gap-3"></div>
+
+                <!-- Columna 4 (6 - 1) -->
+                <div id="col-4" class="flex flex-col gap-3"></div>
+            </div>
+
+            <!-- Leyenda y Simbología -->
+            <div class="w-full max-w-5xl mt-10 pt-6 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center md:items-end gap-6">
+                
+                <div class="text-xs text-slate-400 bg-slate-900/90 p-4 rounded-xl border border-slate-800 max-w-sm">
+                    <p class="font-bold text-slate-200 mb-1">📌 Convención de Colores:</p>
+                    <div class="flex items-center gap-3 mt-2">
+                        <span class="inline-block w-4 h-4 rounded status-green"></span>
+                        <span class="text-slate-300 font-semibold">Verde: Buen Funcionamiento</span>
+                    </div>
+                    <div class="flex items-center gap-3 mt-1.5">
+                        <span class="inline-block w-4 h-4 rounded status-red"></span>
+                        <span class="text-slate-300 font-semibold">Rojo: Mal Funcionamiento</span>
+                    </div>
+                </div>
+
+                <!-- Tabla Leyenda -->
+                <div class="bg-slate-900/90 p-4 rounded-xl border border-slate-800 min-w-[340px]">
+                    <h3 class="text-sm font-bold text-amber-500 uppercase tracking-wider mb-3 border-b border-slate-800 pb-2 flex items-center justify-between">
+                        <span>Símbolos de Componentes</span>
+                    </h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-semibold text-slate-200">
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 bg-slate-950 border border-slate-700 text-slate-300 flex items-center justify-center rounded">
+                                <svg class="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="5"/><line x1="12" y1="7" x2="12" y2="10"/></svg>
+                            </div>
+                            <span>Mouse</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 bg-slate-950 border border-slate-700 text-slate-300 flex items-center justify-center rounded">
+                                <svg class="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+                            </div>
+                            <span>PC</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 bg-slate-950 border border-slate-700 text-slate-300 flex items-center justify-center rounded">
+                                <svg class="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><path d="M7 2v10M17 2v10M12 12v6M4 12h16"/><circle cx="12" cy="20" r="1.5" fill="currentColor"/></svg>
+                            </div>
+                            <span>Cargador</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 bg-slate-950 border border-slate-700 text-slate-300 flex items-center justify-center rounded">
+                                <svg class="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><rect x="10" y="3" width="4" height="4" rx="1"/><rect x="3" y="17" width="4" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/><path d="M12 7v5M5 17v-3h14v3"/></svg>
+                            </div>
+                            <span>Cable</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 bg-slate-950 border border-slate-700 text-slate-300 flex items-center justify-center rounded">
+                                <svg class="w-4 h-4 fill-none stroke-current stroke-2 stroke-linecap-round" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14 0M8.5 16.05a7 7 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>
+                            </div>
+                            <span>Wi-Fi</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center text-xs text-slate-500 py-3">
+        IED Nuevo Horizonte &copy; Panel de Estado de Infraestructura Tecnológica
+    </footer>
+
+    <script>
+        // Iconografía minimalista idéntica a la imagen de referencia (Line-art claro)
+        const SVG_ICONS = {
+            // Mouse vertical minimalista con rueda/scroll superior
+            mouse: `<svg class="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><rect x="7" y="4" width="10" height="16" rx="5"/><line x1="12" y1="7" x2="12" y2="10"/></svg>`,
+            // PC procesador / microchip con pines a los lados
+            pc: `<svg class="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`,
+            // Cargador / Enchufe de corriente
+            charger: `<svg class="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><path d="M7 2v10M17 2v10M12 12v6M4 12h16"/><circle cx="12" cy="20" r="1.5" fill="currentColor"/></svg>`,
+            // Wi-Fi con arcos concéntricos y punto base
+            wifi: `<svg class="w-4 h-4 fill-none stroke-current stroke-2 stroke-linecap-round" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14 0M8.5 16.05a7 7 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>`,
+            // Cable / Red local en esquema de árbol de nodos
+            ethernet: `<svg class="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24"><rect x="10" y="3" width="4" height="4" rx="1"/><rect x="3" y="17" width="4" height="4" rx="1"/><rect x="17" y="17" width="4" height="4" rx="1"/><path d="M12 7v5M5 17v-3h14v3"/></svg>`
+        };
+
+        // Disposición física por columnas
+        const COLUMNS_CONFIG = [
+            { id: 'col-1', pcs: [21, 22, 23, 24, 25, 26, 27, 28, 29] },
+            { id: 'col-2', pcs: [20, 19, 18, 17, 16, 15, 14, 13, 12] },
+            { id: 'col-3', pcs: [7, 8, 9, 10, 11, 30] },
+            { id: 'col-4', pcs: [6, 5, 4, 3, 2, 1] }
+        ];
+
+        // Definición individual explícita de TODOS los equipos del 1 al 30 por código
+        const initialState = {};
+
+        // Equipo 1: Mouse, Cargador, PC en verde / Wifi, Ethernet en rojo
+        initialState[1] = { mouse: true, charger: true, pc: true, wifi: false, ethernet: false };
+
+        // Equipo 2: Todos los atributos en verde
+        initialState[2] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 3: Todos los atributos en verde
+        initialState[3] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 4: Todos los atributos en verde
+        initialState[4] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 5: Todos los atributos en verde
+        initialState[5] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 6: Mal funcionamiento general (Todo en rojo)
+        initialState[6] = { mouse: false, charger: false, pc: false, wifi: false, ethernet: false };
+
+        // Equipo 7: Todos los atributos en verde
+        initialState[7] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 8: Todos los atributos en verde
+        initialState[8] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 9: Mal funcionamiento general (Todo en rojo)
+        initialState[9] = { mouse: false, charger: false, pc: false, wifi: false, ethernet: false };
+
+        // Equipo 10: Todos los atributos en verde
+        initialState[10] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 11: Todos los atributos en verde
+        initialState[11] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 12: Todos los atributos en verde
+        initialState[12] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 13: Todos los atributos en verde
+        initialState[13] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 14: Todos los atributos en verde
+        initialState[14] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 15: Todos los atributos en verde
+        initialState[15] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 16: Todos los atributos en verde
+        initialState[16] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 17: Todos los atributos en verde
+        initialState[17] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 18: Todos los atributos en verde
+        initialState[18] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 19: Todos los atributos en verde
+        initialState[19] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 20: Todos los atributos en verde
+        initialState[20] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 21: Todos los atributos en verde
+        initialState[21] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 22: Todos los atributos en verde
+        initialState[22] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 23: Todos los atributos en verde
+        initialState[23] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 24: Todos los atributos en verde
+        initialState[24] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 25: Todos los atributos en verde
+        initialState[25] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 26: Todos los atributos en verde
+        initialState[26] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 27: Todos los atributos en verde
+        initialState[27] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 28: Todos los atributos en verde
+        initialState[28] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 29: Todos los atributos en verde
+        initialState[29] = { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+        // Equipo 30: Mal funcionamiento general (Todo en rojo)
+        initialState[30] = { mouse: false, charger: false, pc: false, wifi: false, ethernet: false };
+
+        // Renderizado estático de la sala sin eventos clic
+        function renderRoom() {
+            COLUMNS_CONFIG.forEach(col => {
+                const colEl = document.getElementById(col.id);
+                colEl.innerHTML = '';
+
+                col.pcs.forEach(pcNum => {
+                    const pcCard = createPCCard(pcNum);
+                    colEl.appendChild(pcCard);
+                });
+            });
+
+            updateMetrics();
+        }
+
+        // Crear tarjeta HTML para cada PC
+        function createPCCard(num) {
+            const container = document.createElement('div');
+            container.className = 'pc-grid w-36 h-20 sm:w-40 sm:h-22';
+
+            const state = initialState[num] || { mouse: true, charger: true, pc: true, wifi: true, ethernet: true };
+
+            // 1. Número de Equipo
+            const numCell = document.createElement('div');
+            numCell.className = 'bg-slate-950 text-white font-extrabold text-base sm:text-lg flex items-center justify-center border-r border-b border-slate-800';
+            numCell.textContent = num;
+            container.appendChild(numCell);
+
+            // 2. Mouse
+            container.appendChild(createIconCell('mouse', state.mouse, SVG_ICONS.mouse));
+
+            // 3. Cargador
+            container.appendChild(createIconCell('charger', state.charger, SVG_ICONS.charger));
+
+            // 4. PC
+            container.appendChild(createIconCell('pc', state.pc, SVG_ICONS.pc));
+
+            // 5. Wifi
+            container.appendChild(createIconCell('wifi', state.wifi, SVG_ICONS.wifi));
+
+            // 6. Ethernet
+            container.appendChild(createIconCell('ethernet', state.ethernet, SVG_ICONS.ethernet));
+
+            return container;
+        }
+
+        // Crear celda estática del ícono (sin event listeners de interacción)
+        function createIconCell(componentKey, isOk, svgContent) {
+            const cell = document.createElement('div');
+            cell.className = `icon-cell ${isOk ? 'status-green' : 'status-red'}`;
+            cell.innerHTML = svgContent;
+            return cell;
+        }
+
+        // Cálculo dinámico del tablero según initialState
+        function updateMetrics() {
+            let fullyOperational = 0;
+            let withFaults = 0;
+            let totalFaultyComponents = 0;
+
+            Object.keys(initialState).forEach(num => {
+                const st = initialState[num];
+                const components = [st.mouse, st.charger, st.pc, st.wifi, st.ethernet];
+                const faultyCount = components.filter(isOk => !isOk).length;
+
+                if (faultyCount === 0) {
+                    fullyOperational++;
+                } else {
+                    withFaults++;
+                    totalFaultyComponents += faultyCount;
+                }
+            });
+
+            document.getElementById('total-pcs').textContent = Object.keys(initialState).length;
+            document.getElementById('fully-operational').textContent = fullyOperational;
+            document.getElementById('with-faults').textContent = withFaults;
+            document.getElementById('total-faulty-components').textContent = totalFaultyComponents;
+        }
+
+        window.onload = renderRoom;
+    </script>
+</body>
+</html>

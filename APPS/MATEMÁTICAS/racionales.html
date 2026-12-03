@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Números Racionales (ℚ) - Guía Interactiva</title>
+    <!-- MathJax for rendering equations -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #0d9488;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 40px 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        section {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary-light);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .uses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .use-card {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .use-card h4 {
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        /* Fraction Visualization */
+        .fraction-demo {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-around;
+            gap: 20px;
+            background: #e0f2fe;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .pie-chart {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(var(--primary-light) 0% 270deg, #93c5fd 270deg 360deg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .fraction-parts {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+
+        .fraction-display {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .fraction-display .num {
+            border-bottom: 2px solid var(--text);
+            padding: 0 8px;
+        }
+
+        .fraction-display .den {
+            padding: 0 8px;
+        }
+
+        /* Interactive Fraction Visualizer */
+        .interactive-box {
+            background: #faf5ff;
+            border: 2px dashed #a855f7;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            font-size: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--primary);
+        }
+
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* Method Cards */
+        .method-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .method-card h3 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .formula-box {
+            background: #f8fafc;
+            border-left: 4px solid var(--accent);
+            padding: 10px 15px;
+            margin: 10px 0;
+            font-size: 1.1rem;
+        }
+
+        /* Calculator Interactive */
+        .calc-box {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .calc-inputs {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        select {
+            padding: 8px;
+            font-size: 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        button {
+            background: var(--primary-light);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary);
+        }
+
+        .calc-result {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            color: var(--primary);
+            min-height: 30px;
+        }
+
+        .interactive-pie {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 10px auto;
+            transition: background 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Números Racionales (\(\mathbb{Q}\))</h1>
+        <p>Conceptos, Clasificación y Operaciones Fundamentales</p>
+    </header>
+
+    <!-- Introducción -->
+    <section>
+        <h2> Definición</h2>
+        <p>
+            El conjunto de los <strong>números racionales (\(\mathbb{Q}\))</strong> incluye tanto a los números enteros como a los fraccionarios.
+            Se define como el conjunto de todos los números que pueden expresarse como el cociente de dos números enteros \(\frac{a}{b}\),
+            donde <strong>\(a\)</strong> es el <em>numerador</em> y <strong>\(b\)</strong> es el <em>denominador</em> (que debe ser diferente de cero).
+        </p>
+        <p style="margin-top: 10px;">
+            La palabra "racional" proviene de "ración", que significa parte de un todo. Representan partes de una unidad o de un conjunto.
+        </p>
+
+        <div class="fraction-demo">
+            <div class="pie-chart"></div>
+            <div class="fraction-parts">
+                <div>\(\frac{3}{4}\to \) &nbsp;  &nbsp; <strong>3</strong> Numerador (Partes tomadas)</div>
+                <div style="margin-top: 10px;">\(\frac{3}{4}\to \)  &nbsp; <strong>4</strong> Denominador (Partes totales)</div>
+                <div style="font-size: 0.9rem; color: #555; margin-top: 8px;">*(El sector restante representa \(\frac{1}{4}\))*</div>
+            </div>
+        </div>
+
+        <h3>Usos Comunes</h3>
+        <div class="uses-grid">
+            <div class="use-card">
+                <h4>Mediciones</h4>
+                <p>Longitudes o volumen de líquidos no exactos.</p>
+            </div>
+            <div class="use-card">
+                <h4>Porcentajes</h4>
+                <p>Proporciones y cantidades relativas.</p>
+            </div>
+            <div class="use-card">
+                <h4>Probabilidad</h4>
+                <p>Cálculo de ocurrencia de eventos.</p>
+            </div>
+            <div class="use-card">
+                <h4>Finanzas</h4>
+                <p>Intereses, descuentos y comisiones.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visualizador Interactivo de Fracciones -->
+    <section>
+        <h2> Interactive: Visualizador de Fracciones Propias</h2>
+        <div class="interactive-box">
+            <p>Modifica el numerador y denominador para ver la representación visual:</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label>Numerador (a): </label>
+                    <input type="number" id="numInput" value="3" min="0" max="12" onchange="updatePie()">
+                </div>
+                <div class="control-group">
+                    <label>Denominador (b): </label>
+                    <input type="number" id="denInput" value="4" min="1" max="12" onchange="updatePie()">
+                </div>
+            </div>
+            <div class="interactive-pie" id="dynamicPie"></div>
+            <p id="pieText" style="margin-top: 10px; font-weight: bold;"></p>
+        </div>
+    </section>
+
+    <!-- Clasificación -->
+    <section>
+        <h2> Tipos de Fracciones</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Clase</th>
+                    <th>Condición</th>
+                    <th>Ejemplo</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Propios</strong></td>
+                    <td>Cuando el numerador es menor al denominador (\(a < b\)).</td>
+                    <td>\(\frac{3}{4}\)</td>
+                </tr>
+                <tr>
+                    <td><strong>Unitarios</strong></td>
+                    <td>Cuando la fracción es equivalente a la unidad (\(a = b\)).</td>
+                    <td>\(\frac{1}{1}\) o \(\frac{4}{4}\)</td>
+                </tr>
+                <tr>
+                    <td><strong>Equivalentes</strong></td>
+                    <td>Representan la misma cantidad.</td>
+                    <td>\(\frac{3}{4} = \frac{6}{8}\)</td>
+                </tr>
+                <tr>
+                    <td><strong>Irreducibles</strong></td>
+                    <td>Se encuentra en su máxima simplificación.</td>
+                    <td>\(\frac{1}{2}\)</td>
+                </tr>
+                <tr>
+                    <td><strong>Impropios</strong></td>
+                    <td>Cuando el numerador es mayor al denominador (\(a > b\)).</td>
+                    <td>\(\frac{4}{3}\)</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Operaciones -->
+    <section>
+        <h2> Suma y Resta de Fracciones</h2>
+        
+        <div class="method-card">
+            <h3>Caso 1: Mismo Denominador</h3>
+            <p>Se suman o restan los numeradores y se mantiene el común denominador.</p>
+            <div class="formula-box">
+                \[\frac{4}{5} - \frac{6}{5} = \frac{4 - 6}{5} = -\frac{2}{5}\]
+            </div>
+        </div>
+
+        <div class="method-card">
+            <h3>Caso 2: Diferente Denominador</h3>
+            <p><strong>Método 1 (Fracciones equivalentes):</strong> Se busca un denominador común transformando las fracciones.</p>
+            <div class="formula-box">
+                \[\frac{1}{2} + \frac{2}{3} = \frac{3}{6} + \frac{4}{6} = \frac{3 + 4}{6} = \frac{7}{6}\]
+                \[\frac{5}{3} - \frac{1}{4} = \frac{20}{12} - \frac{3}{12} = \frac{20 - 3}{12} = \frac{17}{12}\]
+            </div>
+
+            <p style="margin-top: 15px;"><strong>Método 2 (Fórmula directa):</strong></p>
+            <div class="formula-box">
+                \[\frac{a}{b} + \frac{c}{d} = \frac{ad + bc}{bd}\]
+                <br>
+                <em>Ejemplo:</em> \[\frac{\color{Magenta}1}{\color{DarkGreen}2} + \frac{\color{DarkGreen}2}{\color{Magenta}3} = \frac{\color{Magenta}1 \cdot 3 + \color{DarkGreen}2 \cdot 2}{2 \cdot 3} = \frac{3 + 4}{6} = \frac{7}{6}\]
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2> Multiplicación y División</h2>
+        
+        <div class="method-card">
+            <h3>Multiplicación</h3>
+            <p>Se multiplican numeradores con numeradores y denominadores con denominadores. <em>(No requiere igual denominador)</em>.</p>
+            <div class="formula-box">
+                \[\frac{a}{b} \cdot \frac{c}{d} = \frac{ac}{bd}\]
+                <br>
+                <em>Ejemplo:</em> \[\frac{1}{2} \cdot \frac{2}{3} = \frac{1 \cdot 2}{2 \cdot 3} = \frac{2}{6}\]
+            </div>
+        </div>
+
+        <div class="method-card">
+            <h3>División</h3>
+            <p>Se multiplica en cruz (numerador de la primera por denominador de la segunda). <em>(No está permitido dividir entre CERO)</em>.</p>
+            <div class="formula-box">
+                \[\frac{a}{b} \div \frac{c}{d} = \frac{ad}{bc}\]
+                <br>
+                <em>Ejemplo:</em> \[\frac{1}{2} \div \frac{2}{3} = \frac{1 \cdot 3}{2 \cdot 2} = \frac{3}{4}\]
+            </div>
+        </div>
+    </section>
+
+    <!-- Calculadora Interactiva -->
+    <section>
+        <h2> Interactive: Calculadora de Fracciones</h2>
+        <div class="calc-box">
+            <div class="calc-inputs">
+                <div class="fraction-display">
+                    <input type="number" id="c_n1" value="1">
+                    <input type="number" id="c_d1" value="2" style="margin-top: 5px;">
+                </div>
+                
+                <select id="calc_op">
+                    <option value="+">+</option>
+                    <option value="-">-</option>
+                    <option value="*">&times;</option>
+                    <option value="/">&divide;</option>
+                </select>
+
+                <div class="fraction-display">
+                    <input type="number" id="c_n2" value="2">
+                    <input type="number" id="c_d2" value="3" style="margin-top: 5px;">
+                </div>
+
+                <button onclick="calculateFraction()">Calcular</button>
+            </div>
+
+            <div class="calc-result" id="calc_output">
+                Resultado: \(\frac{7}{6}\)
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    // GCD function to simplify fractions
+    function gcd(a, b) {
+        return b == 0 ? Math.abs(a) : gcd(b, a % b);
+    }
+
+    // Dynamic Pie Chart
+    function updatePie() {
+        let num = parseInt(document.getElementById('numInput').value) || 0;
+        let den = parseInt(document.getElementById('denInput').value) || 1;
+
+        if (den <= 0) den = 1;
+        if (num < 0) num = 0;
+
+        let percentage = Math.min((num / den) * 100, 100);
+        let angle = (percentage / 100) * 360;
+
+        let pie = document.getElementById('dynamicPie');
+        pie.style.background = `conic-gradient(#3b82f6 0deg ${angle}deg, #e2e8f0 ${angle}deg 360deg)`;
+        
+        document.getElementById('pieText').innerText = `Representación: ${num}/${den} (${percentage.toFixed(1)}%)`;
+    }
+
+    // Fraction Calculator
+    function calculateFraction() {
+        let n1 = parseInt(document.getElementById('c_n1').value) || 0;
+        let d1 = parseInt(document.getElementById('c_d1').value) || 1;
+        let n2 = parseInt(document.getElementById('c_n2').value) || 0;
+        let d2 = parseInt(document.getElementById('c_d2').value) || 1;
+        let op = document.getElementById('calc_op').value;
+
+        if (d1 === 0 || d2 === 0) {
+            document.getElementById('calc_output').innerText = "Error: El denominador no puede ser cero.";
+            return;
+        }
+
+        let resNum = 0;
+        let resDen = 1;
+
+        if (op === '+') {
+            resNum = n1 * d2 + n2 * d1;
+            resDen = d1 * d2;
+        } else if (op === '-') {
+            resNum = n1 * d2 - n2 * d1;
+            resDen = d1 * d2;
+        } else if (op === '*') {
+            resNum = n1 * n2;
+            resDen = d1 * d2;
+        } else if (op === '/') {
+            if (n2 === 0) {
+                document.getElementById('calc_output').innerText = "Error: División por cero.";
+                return;
+            }
+            resNum = n1 * d2;
+            resDen = d1 * n2;
+        }
+
+        let common = gcd(resNum, resDen);
+        let simpNum = resNum / common;
+        let simpDen = resDen / common;
+
+        if (simpDen < 0) {
+            simpNum = -simpNum;
+            simpDen = -simpDen;
+        }
+
+        let outputDiv = document.getElementById('calc_output');
+        outputDiv.innerHTML = `Resultado: (${resNum}/${resDen})` + 
+            (common > 1 ? ` = (${simpNum}/${simpDen})` : '');
+
+        if (window.MathJax) {
+            MathJax.typesetPromise([outputDiv]);
+        }
+    }
+
+    // Initialize
+    window.onload = function() {
+        updatePie();
+    };
+</script>
+
+</body>
+</html>

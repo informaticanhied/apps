@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Interactivo: Lanzamiento Parabólico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f1f5f9; }
+        canvas { background: linear-gradient(to bottom, #e0f2fe, #bae6fd); }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-lg py-5 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold flex items-center gap-3">
+                    <i class="fa-solid fa-person-skiing-nordic text-amber-300"></i>
+                    Simulador de Lanzamiento Parabólico
+                </h1>
+                <p class="text-blue-100 text-sm mt-0.5">Laboratorio Virtual de Física para Bachillerato</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="switchTab('sim')" id="btn-tab-sim" class="bg-white text-blue-700 px-4 py-2 rounded-xl font-semibold shadow transition hover:bg-blue-50 text-sm">
+                    <i class="fa-solid fa-flask mr-1"></i> Simulador
+                </button>
+                <button onclick="switchTab('quiz')" id="btn-tab-quiz" class="bg-blue-700 text-white border border-blue-400 px-4 py-2 rounded-xl font-semibold shadow transition hover:bg-blue-600 text-sm">
+                    <i class="fa-solid fa-clipboard-question mr-1"></i> Evaluación
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto p-4 md:p-6">
+
+        <!-- SIMULATOR TAB -->
+        <section id="tab-sim" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Controls Column -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2 border-b pb-2">
+                            <i class="fa-solid fa-sliders text-blue-600"></i> Parámetros de Disparo
+                        </h2>
+
+                        <!-- Angle Slider -->
+                        <div class="space-y-1 mb-4">
+                            <div class="flex justify-between text-sm font-semibold">
+                                <label class="text-slate-600">Ángulo (𝛼):</label>
+                                <span id="val-angle" class="text-blue-600 font-bold">45°</span>
+                            </div>
+                            <input type="range" id="input-angle" min="0" max="90" value="45" class="w-full accent-blue-600 cursor-pointer">
+                        </div>
+
+                        <!-- Velocity Slider -->
+                        <div class="space-y-1 mb-4">
+                            <div class="flex justify-between text-sm font-semibold">
+                                <label class="text-slate-600">Velocidad Inicial (Vo):</label>
+                                <span id="val-velocity" class="text-blue-600 font-bold">25 m/s</span>
+                            </div>
+                            <input type="range" id="input-velocity" min="5" max="50" value="25" class="w-full accent-blue-600 cursor-pointer">
+                        </div>
+
+                        <!-- Initial Height Slider -->
+                        <div class="space-y-1 mb-6">
+                            <div class="flex justify-between text-sm font-semibold">
+                                <label class="text-slate-600">Altura Inicial (Yo):</label>
+                                <span id="val-height" class="text-blue-600 font-bold">0 m</span>
+                            </div>
+                            <input type="range" id="input-height" min="0" max="30" value="0" class="w-full accent-blue-600 cursor-pointer">
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="fireProjectile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-play"></i> Lanzar
+                            </button>
+                            <button onclick="clearCanvas()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-trash-can"></i> Limpiar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Card -->
+                    <div class="bg-blue-50 rounded-xl p-4 border border-blue-100 text-xs space-y-2">
+                        <div class="font-bold text-blue-900 border-b border-blue-200 pb-1">Resultados del Último Tiro:</div>
+                        <div class="flex justify-between"><span>Alcance Máximo (Xmax):</span> <strong id="res-range" class="text-blue-700">0.0 m</strong></div>
+                        <div class="flex justify-between"><span>Altura Máxima (Ymax):</span> <strong id="res-height" class="text-blue-700">0.0 m</strong></div>
+                        <div class="flex justify-between"><span>Tiempo de Vuelo (tvuelo):</span> <strong id="res-time" class="text-blue-700">0.0 s</strong></div>
+                    </div>
+                </div>
+
+                <!-- Simulation Canvas -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col items-center justify-center relative overflow-hidden">
+                    <div class="absolute top-6 left-6 bg-white/80 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold text-slate-600 border border-slate-200 shadow-sm z-10">
+                        <i class="fa-solid fa-layer-group text-blue-500 mr-1"></i> Compara trayectorias con diferentes colores
+                    </div>
+                    <canvas id="simCanvas" width="700" height="420" class="w-full h-auto rounded-xl border border-slate-200"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ TAB -->
+        <section id="tab-quiz" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border-l-4 border-blue-600">
+                <h2 class="text-xl font-bold text-blue-950 mb-1">Cuestionario de Validación de Saberes</h2>
+                <p class="text-slate-600 text-sm">Responde estas preguntas para verificar tu comprensión sobre el movimiento parabólico.</p>
+            </div>
+
+            <div id="quiz-container" class="space-y-4"></div>
+
+            <div id="quiz-result" class="hidden bg-gradient-to-r from-emerald-500 to-teal-600 text-white p-6 rounded-2xl shadow-md text-center"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 py-4 text-center text-xs mt-auto">
+        <p>Laboratorio Didáctico de Física • Movimiento Parabólico</p>
+    </footer>
+
+    <!-- Script -->
+    <script>
+        // Canvas & Physics State
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const g = 9.81; // m/s^2
+
+        // Visual parameters
+        const scale = 5.5; // pixels per meter
+        const originX = 50;
+        const originY = 380; // ground level in canvas Y coords
+
+        let trajectories = []; // Stores past trails
+        let currentAnimation = null;
+
+        const colors = ['#2563eb', '#dc2626', '#16a34a', '#9333ea', '#ea580c', '#0891b2'];
+
+        // UI Controls
+        const angleInput = document.getElementById('input-angle');
+        const velInput = document.getElementById('input-velocity');
+        const heightInput = document.getElementById('input-height');
+
+        const angleVal = document.getElementById('val-angle');
+        const velVal = document.getElementById('val-velocity');
+        const heightVal = document.getElementById('val-height');
+
+        angleInput.addEventListener('input', (e) => { angleVal.innerText = `${e.target.value}°`; drawStaticScene(); });
+        velInput.addEventListener('input', (e) => { velVal.innerText = `${e.target.value} m/s`; });
+        heightInput.addEventListener('input', (e) => { heightVal.innerText = `${e.target.value} m`; drawStaticScene(); });
+
+        function drawStaticScene() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Ground line
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(canvas.width, originY);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Ground fill
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(0, originY, canvas.width, canvas.height - originY);
+
+            // Draw Grid Lines (Meters)
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+            ctx.lineWidth = 1;
+            for (let m = 0; m <= 120; m += 10) {
+                let x = originX + m * scale;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, originY);
+                ctx.stroke();
+                ctx.fillStyle = '#64748b';
+                ctx.font = '10px Poppins';
+                ctx.fillText(`${m}m`, x - 8, originY + 15);
+            }
+
+            // Cannon platform / height
+            let hMeters = parseFloat(heightInput.value);
+            let platformY = originY - (hMeters * scale);
+
+            if (hMeters > 0) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(originX - 15, platformY, 25, originY - platformY);
+                ctx.strokeStyle = '#475569';
+                ctx.strokeRect(originX - 15, platformY, 25, originY - platformY);
+            }
+
+            // Cannon circle
+            ctx.beginPath();
+            ctx.arc(originX, platformY, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#334155';
+            ctx.fill();
+
+            // Cannon barrel
+            let angleRad = parseFloat(angleInput.value) * (Math.PI / 180);
+            let barrelLen = 20;
+            ctx.beginPath();
+            ctx.moveTo(originX, platformY);
+            ctx.lineTo(originX + barrelLen * Math.cos(angleRad), platformY - barrelLen * Math.sin(angleRad));
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            // Redraw old trajectories
+            trajectories.forEach((traj) => {
+                ctx.beginPath();
+                ctx.strokeStyle = traj.color;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                traj.points.forEach((p, idx) => {
+                    if (idx === 0) ctx.moveTo(p.x, p.y);
+                    else ctx.lineTo(p.x, p.y);
+                });
+                ctx.stroke();
+                ctx.setLineDash([]); // reset line dash
+
+                // Endpoint mark
+                let lastP = traj.points[traj.points.length - 1];
+                ctx.beginPath();
+                ctx.arc(lastP.x, lastP.y, 4, 0, Math.PI * 2);
+                ctx.fillStyle = traj.color;
+                ctx.fill();
+            });
+        }
+
+        function fireProjectile() {
+            if (currentAnimation) cancelAnimationFrame(currentAnimation);
+
+            let v0 = parseFloat(velInput.value);
+            let angleDeg = parseFloat(angleInput.value);
+            let h0 = parseFloat(heightInput.value);
+
+            let angleRad = angleDeg * (Math.PI / 180);
+            let v0x = v0 * Math.cos(angleRad);
+            let v0y = v0 * Math.sin(angleRad);
+
+            // Calculations
+            let tFlight = (v0y + Math.sqrt(v0y * v0y + 2 * g * h0)) / g;
+            let maxH = h0 + (v0y * v0y) / (2 * g);
+            let range = v0x * tFlight;
+
+            // Update UI metrics
+            document.getElementById('res-range').innerText = `${range.toFixed(2)} m`;
+            document.getElementById('res-height').innerText = `${maxH.toFixed(2)} m`;
+            document.getElementById('res-time').innerText = `${tFlight.toFixed(2)} s`;
+
+            let color = colors[trajectories.length % colors.length];
+            let currentTraj = { color: color, points: [] };
+            trajectories.push(currentTraj);
+
+            let t = 0;
+            let dt = 0.03;
+
+            function animate() {
+                t += dt;
+                if (t > tFlight) t = tFlight;
+
+                let xMeters = v0x * t;
+                let yMeters = h0 + v0y * t - 0.5 * g * t * t;
+
+                let canvasX = originX + xMeters * scale;
+                let canvasY = originY - yMeters * scale;
+
+                currentTraj.points.push({ x: canvasX, y: canvasY });
+
+                drawStaticScene();
+
+                // Draw current flying ball
+                ctx.beginPath();
+                ctx.arc(canvasX, canvasY, 6, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                if (t < tFlight) {
+                    currentAnimation = requestAnimationFrame(animate);
+                }
+            }
+
+            animate();
+        }
+
+        function clearCanvas() {
+            if (currentAnimation) cancelAnimationFrame(currentAnimation);
+            trajectories = [];
+            document.getElementById('res-range').innerText = `0.0 m`;
+            document.getElementById('res-height').innerText = `0.0 m`;
+            document.getElementById('res-time').innerText = `0.0 s`;
+            drawStaticScene();
+        }
+
+        // Quiz Logic
+        const quizQuestions = [
+            {
+                q: "En un lanzamiento parabólico, ¿qué tipo de movimiento experimenta el objeto en el eje horizontal (x)?",
+                opts: ["Movimiento Rectilíneo Uniforme (MRU) con velocidad constante.", "Movimiento con aceleración constante debido a la gravedad.", "Movimiento circular uniforme.", "Movimiento desacelerado progresivo."],
+                correct: 0,
+                exp: "¡Correcto! En el eje horizontal no actúa ninguna aceleración (si despreciamos la resistencia del aire), por lo que la velocidad horizontal permanece constante durante todo el vuelo."
+            },
+            {
+                q: "Para un proyectil lanzado desde el suelo (Yo = 0), ¿qué ángulo de tiro produce el alcance horizontal máximo?",
+                opts: ["30°", "45°", "60°", "90°"],
+                correct: 1,
+                exp: "¡Excelente! El alcance máximo en terreno plano se logra a 45° debido a la combinación óptima entre velocidad vertical (tiempo en el aire) y velocidad horizontal."
+            },
+            {
+                q: "En el punto más alto de la trayectoria de un proyectil, ¿cuál es el valor de la velocidad vertical ($v_y$)?",
+                opts: ["Es igual a la velocidad inicial (Vo).", "Es igual a la gravedad (9.81 m/s²).", "Es cero (0 m/s).", "Es el valor máximo del trayecto."],
+                correct: 2,
+                exp: "¡Exacto! En la cima del recorrido la velocidad en el eje 'y' se anula por un instante justo antes de comenzar a descender. Sin embargo, la velocidad horizontal ($v_x$) sigue existiendo."
+            },
+            {
+                q: "Si aumentas la altura inicial (Yo) manteniendo constante el ángulo y la velocidad, ¿qué le ocurre al tiempo de vuelo?",
+                opts: ["Disminuye, porque el proyectil cae más rápido.", "Permanecerá exactamente igual.", "Aumenta, porque el proyectil tiene más distancia vertical por recorrer.", "Se vuelve indefinido."],
+                correct: 2,
+                exp: "¡Muy bien! A mayor altura inicial, el proyectil dispondrá de más tiempo en el aire antes de tocar el suelo, lo que también incrementa su alcance horizontal."
+            }
+        ];
+
+        let userAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3";
+                
+                let optionsHTML = '';
+                item.opts.forEach((opt, oIdx) => {
+                    optionsHTML += `
+                        <button onclick="selectAnswer(${index}, ${oIdx})" id="q${index}-opt${oIdx}" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:bg-blue-50 transition text-sm font-medium text-slate-700 flex justify-between items-center">
+                            <span>${opt}</span>
+                            <span id="q${index}-icon${oIdx}" class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center text-xs text-transparent">✓</span>
+                        </button>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="text-xs font-bold text-blue-600 uppercase">Pregunta ${index + 1} de ${quizQuestions.length}</div>
+                    <h3 class="font-semibold text-slate-800 text-base">${item.q}</h3>
+                    <div class="space-y-2">${optionsHTML}</div>
+                    <div id="q${index}-feedback" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectAnswer(qIdx, oIdx) {
+            if (userAnswers[qIdx] !== undefined) return;
+            userAnswers[qIdx] = oIdx;
+
+            const q = quizQuestions[qIdx];
+            const isCorrect = (oIdx === q.correct);
+
+            for (let i = 0; i < q.opts.length; i++) {
+                const btn = document.getElementById(`q${qIdx}-opt${i}`);
+                btn.disabled = true;
+                if (i === q.correct) {
+                    btn.className = "w-full text-left p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-sm font-semibold flex justify-between items-center";
+                    document.getElementById(`q${qIdx}-icon${i}`).className = "w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs";
+                } else if (i === oIdx && !isCorrect) {
+                    btn.className = "w-full text-left p-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-sm font-semibold flex justify-between items-center";
+                    document.getElementById(`q${qIdx}-icon${i}`).className = "w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs";
+                } else {
+                    btn.className = "w-full text-left p-3 rounded-xl border border-slate-100 bg-slate-50 text-slate-400 text-sm opacity-60 flex justify-between items-center";
+                }
+            }
+
+            const feedback = document.getElementById(`q${qIdx}-feedback`);
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                feedback.className = "p-3 rounded-xl text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ${q.exp}`;
+            } else {
+                feedback.className = "p-3 rounded-xl text-xs font-medium bg-rose-100 text-rose-800 border border-rose-200";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Incorrecto. ${q.exp}`;
+            }
+
+            if (Object.keys(userAnswers).length === quizQuestions.length) {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            let score = 0;
+            quizQuestions.forEach((q, i) => { if (userAnswers[i] === q.correct) score++; });
+
+            const resDiv = document.getElementById('quiz-result');
+            resDiv.classList.remove('hidden');
+            resDiv.innerHTML = `
+                <h3 class="text-xl font-bold mb-1">¡Cuestionario Finalizado!</h3>
+                <p class="text-sm text-emerald-100 mb-3">Obtuviste ${score} de ${quizQuestions.length} respuestas correctas.</p>
+                <button onclick="location.reload()" class="bg-white text-emerald-800 px-5 py-2 rounded-xl text-xs font-bold shadow hover:bg-emerald-50 transition">Intentar de Nuevo</button>
+            `;
+        }
+
+        function switchTab(tab) {
+            const simSec = document.getElementById('tab-sim');
+            const quizSec = document.getElementById('tab-quiz');
+            const btnSim = document.getElementById('btn-tab-sim');
+            const btnQuiz = document.getElementById('btn-tab-quiz');
+
+            if (tab === 'sim') {
+                simSec.classList.remove('hidden');
+                quizSec.classList.add('hidden');
+                btnSim.className = "bg-white text-blue-700 px-4 py-2 rounded-xl font-semibold shadow transition hover:bg-blue-50 text-sm";
+                btnQuiz.className = "bg-blue-700 text-white border border-blue-400 px-4 py-2 rounded-xl font-semibold shadow transition hover:bg-blue-600 text-sm";
+            } else {
+                simSec.classList.add('hidden');
+                quizSec.classList.remove('hidden');
+                btnQuiz.className = "bg-white text-blue-700 px-4 py-2 rounded-xl font-semibold shadow transition hover:bg-blue-50 text-sm";
+                btnSim.className = "bg-blue-700 text-white border border-blue-400 px-4 py-2 rounded-xl font-semibold shadow transition hover:bg-blue-600 text-sm";
+            }
+        }
+
+        window.onload = () => {
+            drawStaticScene();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>

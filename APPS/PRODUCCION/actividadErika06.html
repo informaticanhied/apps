@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Gran Plan Financiero de Ana y Luis</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Comic Sans MS', 'Segoe UI', Tahoma, sans-serif;
+      background: #f0fdf4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    #app-container {
+      width: 95%;
+      max-width: 820px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #screen-area {
+      padding: 20px;
+      text-align: center;
+      background: #f8fafc;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .svg-illustration {
+      width: 100%;
+      max-height: 240px;
+    }
+    #text-area {
+      padding: 20px;
+      font-size: 1.15rem;
+      line-height: 1.6;
+      color: #1e293b;
+      min-height: 100px;
+      text-align: center;
+    }
+    #controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: #f1f5f9;
+      border-top: 2px solid #e2e8f0;
+    }
+    .btn {
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      background: #16a34a;
+      color: white;
+      transition: all 0.2s;
+    }
+    .btn:hover { background: #15803d; transform: scale(1.02); }
+    .btn-audio { background: #0284c7; }
+    .btn-audio:hover { background: #0369a1; }
+    .btn-activity { background: #ea580c; }
+    .btn-activity:hover { background: #c2410c; }
+
+    /* Estilos de las actividades interactivas */
+    .game-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 620px;
+    }
+    .item-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: bold;
+      transition: all 0.2s;
+      user-select: none;
+      text-align: center;
+    }
+    .item-card:hover { border-color: #16a34a; background: #f0fdf4; }
+    .item-card.selected-correct { background: #dcfce7; border-color: #22c55e; color: #15803d; }
+    .item-card.selected-wrong { background: #fee2e2; border-color: #ef4444; color: #b91c1c; }
+
+    /* Drag & Drop */
+    .drag-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      align-items: center;
+      width: 100%;
+      gap: 15px;
+    }
+    .bank-target {
+      width: 240px;
+      height: 140px;
+      border: 3px dashed #16a34a;
+      border-radius: 15px;
+      background: #dcfce7;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: #14532d;
+      padding: 10px;
+      transition: background 0.2s;
+    }
+    .bank-target.drag-over { background: #bbf7d0; border-color: #15803d; }
+    .draggable-item {
+      background: #ffffff;
+      border: 2px solid #0284c7;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: bold;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .draggable-item:active { cursor: grabbing; }
+
+    #feedback-msg {
+      font-weight: bold;
+      font-size: 1.05rem;
+      min-height: 28px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+    <div id="screen-area">
+      <div id="visual-content" style="width: 100%;"></div>
+    </div>
+
+    <div id="text-area"></div>
+
+    <div id="controls">
+      <button class="btn" onclick="prevPage()">Anterior</button>
+      <button class="btn btn-audio" onclick="playAudio()">🔊 Narrar</button>
+      <button id="act-btn" class="btn btn-activity" onclick="toggleActivity()">🎮 Actividad</button>
+      <button class="btn" onclick="nextPage()">Siguiente</button>
+    </div>
+  </div>
+
+  <script>
+    let currentPage = 0;
+    let isGameMode = false;
+    let selectedCount = 0;
+    let savedMoney = 0;
+
+    const storyData = [
+      {
+        text: "¡Bienvenida! Acompaña a Ana y a su hermano Luis a aprender a organizar el dinero, ahorrar y tomar sabias decisiones.",
+        svg: `<svg class="svg-illustration" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                <rect width="400" height="200" fill="#dcfce7" rx="15"/>
+                <circle cx="200" cy="70" r="45" fill="#facc15"/>
+                <text x="200" y="78" font-size="28" font-weight="bold" fill="#854d0e" text-anchor="middle">$</text>
+                <text x="200" y="140" font-size="20" font-weight="bold" fill="#14532d" text-anchor="middle">El Plan Financiero de Ana y Luis</text>
+                <text x="200" y="165" font-size="14" fill="#166534" text-anchor="middle">Aprende a ahorrar y presupuestar</text>
+              </svg>`,
+        hasActivity: false
+      },
+      {
+        text: "Capítulo 1: La diferencia entre Necesidad y Deseo. Ana quiere comprar un cuaderno de estudio que necesita para la escuela y un llavero coleccionable que le gustó. Luis le explica que las necesidades van primero.",
+        svg: `<svg class="svg-illustration" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                <rect width="400" height="200" fill="#feefc3" rx="15"/>
+                <rect x="80" y="60" width="90" height="100" rx="8" fill="#3b82f6"/>
+                <text x="125" y="115" font-size="14" fill="white" font-weight="bold" text-anchor="middle">Cuaderno</text>
+                <circle cx="300" cy="110" r="35" fill="#ec4899"/>
+                <text x="300" y="115" font-size="12" fill="white" font-weight="bold" text-anchor="middle">Llavero</text>
+                <text x="200" y="35" font-size="16" font-weight="bold" fill="#78350f" text-anchor="middle">¿Necesidad o Deseo?</text>
+              </svg>`,
+        hasActivity: true,
+        activityType: "selection",
+        activityTitle: "¡Identifica las Necesidades!",
+        instructions: "Selecciona únicamente las 3 cosas que son NECESIDADES básicas para Ana:",
+        items: [
+          { name: "📘 Útiles escolares", healthy: true },
+          { name: "🕹️ Videojuego nuevo", healthy: false },
+          { name: "🍎 Alimentos sanos", healthy: true },
+          { name: "🍬 Golosinas", healthy: false },
+          { name: "👟 Zapatos de colegio", healthy: true },
+          { name: "🧸 Juguete extra", healthy: false }
+        ]
+      },
+      {
+        text: "Capítulo 2: La Alcancía del Ahorro. Para comprar una bicicleta, Ana y Luis deciden guardar $2.000 de su mesada cada semana en lugar de gastarlo todo de inmediato.",
+        svg: `<svg class="svg-illustration" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                <rect width="400" height="200" fill="#e0f2fe" rx="15"/>
+                <ellipse cx="200" cy="110" rx="60" ry="45" fill="#f472b6"/>
+                <circle cx="160" cy="100" r="8" fill="#be185d"/>
+                <rect x="185" y="65" width="30" height="6" fill="#be185d"/>
+                <text x="200" y="180" font-size="16" font-weight="bold" fill="#0369a1" text-anchor="middle">Guardando en la Alcancía</text>
+              </svg>`,
+        hasActivity: true,
+        activityType: "dragdrop",
+        activityTitle: "¡Deposita las Monedas de Ahorro!",
+        instructions: "Arrastra las monedas hacia la alcancía para ayudar a Ana a reunir su fondo de ahorro:",
+        coins: [
+          { id: "m1", name: "🪙 Moneda $1.000" },
+          { id: "m2", name: "🪙 Moneda $1.000" },
+          { id: "m3", name: "🪙 Moneda $1.000" }
+        ]
+      },
+      {
+        text: "Capítulo 3: El Presupuesto Familiar. Luis le muestra a Ana cómo hacer una lista con el dinero que entra (ingresos) y el que sale (gastos) para que el dinero alcance para todo el mes.",
+        svg: `<svg class="svg-illustration" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                <rect width="400" height="200" fill="#f1f5f9" rx="15"/>
+                <rect x="110" y="40" width="180" height="130" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+                <line x1="130" y1="70" x2="270" y2="70" stroke="#22c55e" stroke-width="4"/>
+                <line x1="130" y1="100" x2="250" y2="100" stroke="#ef4444" stroke-width="4"/>
+                <line x1="130" y1="130" x2="220" y2="130" stroke="#ef4444" stroke-width="4"/>
+                <text x="200" y="30" font-size="16" font-weight="bold" fill="#334155" text-anchor="middle">Regla del Presupuesto</text>
+              </svg>`,
+        hasActivity: true,
+        activityType: "quiz",
+        activityTitle: "¡Trivia del Presupuesto!",
+        instructions: "Si Ana recibe $10.000 de mesada y gasta $6.000 en transporte y comida, ¿cuánto le queda libre para ahorrar?",
+        options: [
+          { text: "$10.000", correct: false },
+          { text: "$4.000", correct: true },
+          { text: "$0", correct: false }
+        ]
+      },
+      {
+        text: "Capítulo 4: Comprador Inteligente. En la tienda, Ana ve dos marcas de colores con la misma calidad, pero una cuesta la mitad. Luis la invita a comparar precios antes de pagar.",
+        svg: `<svg class="svg-illustration" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                <rect width="400" height="200" fill="#fef3c7" rx="15"/>
+                <rect x="90" y="70" width="80" height="90" rx="8" fill="#f59e0b"/>
+                <text x="130" y="120" font-size="14" fill="white" font-weight="bold" text-anchor="middle">$5.000</text>
+                <rect x="230" y="70" width="80" height="90" rx="8" fill="#10b981"/>
+                <text x="270" y="120" font-size="14" fill="white" font-weight="bold" text-anchor="middle">$2.500</text>
+                <text x="200" y="45" font-size="16" font-weight="bold" fill="#78350f" text-anchor="middle">Compara Precios y Calidad</text>
+              </svg>`,
+        hasActivity: true,
+        activityType: "quiz",
+        activityTitle: "¡Decisión de Compra!",
+        instructions: "¿Qué decisión demuestra que Ana es una compradora inteligente?",
+        options: [
+          { text: "Comprar lo más caro sin comparar", correct: false },
+          { text: "Comparar precios y elegir la mejor opción sin desperdiciar", correct: true },
+          { text: "Gastar todo en la primera tienda que vea", correct: false }
+        ]
+      },
+      {
+        text: "Capítulo 5: Metas Cumplidas y Generosidad. Tras varias semanas de esfuerzo, Ana y Luis alcanzaron su meta de ahorro y reservaron una pequeña parte para donar a un refugio de animales.",
+        svg: `<svg class="svg-illustration" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                <rect width="400" height="200" fill="#dcfce7" rx="15"/>
+                <path d="M 200 60 L 220 100 L 265 105 L 230 135 L 240 180 L 200 155 L 160 180 L 170 135 L 135 105 L 180 100 Z" fill="#facc15"/>
+                <text x="200" y="40" font-size="18" font-weight="bold" fill="#14532d" text-anchor="middle">¡Meta Alcanzada!</text>
+              </svg>`,
+        hasActivity: false
+      }
+    ];
+
+    function renderScreen() {
+      const page = storyData[currentPage];
+      const visualContainer = document.getElementById('visual-content');
+      const textArea = document.getElementById('text-area');
+      const actBtn = document.getElementById('act-btn');
+
+      actBtn.style.display = page.hasActivity ? "inline-block" : "none";
+
+      if (isGameMode && page.hasActivity) {
+        actBtn.innerText = "📖 Volver al cuento";
+        textArea.innerText = page.instructions;
+
+        if (page.activityType === "selection") {
+          renderSelectionGame(page, visualContainer);
+        } else if (page.activityType === "dragdrop") {
+          renderDragDropGame(page, visualContainer);
+        } else if (page.activityType === "quiz") {
+          renderQuizGame(page, visualContainer);
+        }
+      } else {
+        isGameMode = false;
+        if (page.hasActivity) actBtn.innerText = "🎮 " + page.activityTitle;
+        visualContainer.innerHTML = page.svg;
+        textArea.innerText = page.text;
+      }
+
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    /* Actividad 1: Selección de necesidades */
+    function renderSelectionGame(page, container) {
+      selectedCount = 0;
+      let html = `<div class="game-box"><div class="options-grid">`;
+      page.items.forEach((item, index) => {
+        html += `<div class="item-card" id="item-${index}" onclick="checkItem(${index}, ${item.healthy})">${item.name}</div>`;
+      });
+      html += `</div><div id="feedback-msg"></div></div>`;
+      container.innerHTML = html;
+    }
+
+    function checkItem(index, isHealthy) {
+      const card = document.getElementById(`item-${index}`);
+      const feedback = document.getElementById('feedback-msg');
+
+      if (card.classList.contains('selected-correct') || card.classList.contains('selected-wrong')) return;
+
+      if (isHealthy) {
+        card.classList.add('selected-correct');
+        selectedCount++;
+        feedback.style.color = "#16a34a";
+        feedback.innerText = "¡Muy bien! Eso es una necesidad fundamental. 👏";
+        if (selectedCount === 3) {
+          feedback.innerText = "¡Excelente! Identificaste todas las necesidades principales. 🎉";
+        }
+      } else {
+        card.classList.add('selected-wrong');
+        feedback.style.color = "#dc2626";
+        feedback.innerText = "Eso es un deseo. Es divertido, pero no es prioritario.";
+      }
+    }
+
+    /* Actividad 2: Drag & Drop Monedas */
+    function renderDragDropGame(page, container) {
+      savedMoney = 0;
+      let html = `
+        <div class="game-box">
+          <div class="drag-container">
+            <div id="piggy-target" class="bank-target" ondragover="allowDrop(event)" ondragleave="dragLeave(event)" ondrop="dropCoin(event)">
+              🐷 Alcancía de Ana
+              <span style="font-size:0.8rem; font-weight:normal; color:#166534;">(Arrastra el dinero aquí)</span>
+            </div>
+          </div>
+          <div class="options-grid" id="coin-pool" style="margin-top:10px;">`;
+
+      page.coins.forEach((coin) => {
+        html += `<div class="draggable-item" id="${coin.id}" draggable="true" ondragstart="dragStart(event)">${coin.name}</div>`;
+      });
+
+      html += `</div><div id="feedback-msg"></div></div>`;
+      container.innerHTML = html;
+    }
+
+    function dragStart(ev) {
+      ev.dataTransfer.setData("text", ev.target.id);
+    }
+
+    function allowDrop(ev) {
+      ev.preventDefault();
+      document.getElementById('piggy-target').classList.add('drag-over');
+    }
+
+    function dragLeave(ev) {
+      document.getElementById('piggy-target').classList.remove('drag-over');
+    }
+
+    function dropCoin(ev) {
+      ev.preventDefault();
+      const targetBox = document.getElementById('piggy-target');
+      targetBox.classList.remove('drag-over');
+
+      const data = ev.dataTransfer.getData("text");
+      const draggedCoin = document.getElementById(data);
+
+      if (draggedCoin && draggedCoin.parentNode.id !== "piggy-target") {
+        targetBox.appendChild(draggedCoin);
+        draggedCoin.style.margin = "4px";
+        draggedCoin.style.cursor = "default";
+        draggedCoin.removeAttribute("draggable");
+        savedMoney++;
+
+        const feedback = document.getElementById('feedback-msg');
+        feedback.style.color = "#16a34a";
+        feedback.innerText = "¡Ahorraste una moneda! 💰";
+
+        if (savedMoney === 3) {
+          feedback.innerText = "¡Fantástico! Guardaste $3.000 en la alcancía. ¡El ahorro constante da frutos! 🌟";
+        }
+      }
+    }
+
+    /* Actividad 3 y 4: Quiz */
+    function renderQuizGame(page, container) {
+      let html = `<div class="game-box"><div class="options-grid">`;
+      page.options.forEach((opt, index) => {
+        html += `<div class="item-card" id="opt-${index}" onclick="checkQuiz(${index}, ${opt.correct})">${opt.text}</div>`;
+      });
+      html += `</div><div id="feedback-msg"></div></div>`;
+      container.innerHTML = html;
+    }
+
+    function checkQuiz(index, isCorrect) {
+      const feedback = document.getElementById('feedback-msg');
+      const cards = document.querySelectorAll('.item-card');
+
+      cards.forEach(c => c.classList.remove('selected-correct', 'selected-wrong'));
+
+      if (isCorrect) {
+        document.getElementById(`opt-${index}`).classList.add('selected-correct');
+        feedback.style.color = "#16a34a";
+        feedback.innerText = "¡Correcto! Respuesta muy acertada. 🎯";
+      } else {
+        document.getElementById(`opt-${index}`).classList.add('selected-wrong');
+        feedback.style.color = "#dc2626";
+        feedback.innerText = "Revisa bien las cuentas o las opciones de la pregunta.";
+      }
+    }
+
+    function toggleActivity() {
+      isGameMode = !isGameMode;
+      renderScreen();
+    }
+
+    function playAudio() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const textToRead = isGameMode ? document.getElementById('text-area').innerText : storyData[currentPage].text;
+        const utterance = new SpeechSynthesisUtterance(textToRead);
+        utterance.lang = 'es-ES';
+        utterance.rate = 0.95;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function nextPage() {
+      if (currentPage < storyData.length - 1) {
+        currentPage++;
+        isGameMode = false;
+        renderScreen();
+      }
+    }
+
+    function prevPage() {
+      if (currentPage > 0) {
+        currentPage--;
+        isGameMode = false;
+        renderScreen();
+      }
+    }
+
+    renderScreen();
+  </script>
+</body>
+</html>
