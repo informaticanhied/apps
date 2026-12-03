@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1.8 - Porcentajes y Conversiones</title>
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --accent: #3498db;
+      --highlight: #e67e22;
+      --bg: #f4f7f6;
+      --card-bg: #ffffff;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: #333;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Encabezado Llamativo */
+    .hero-header {
+      background: linear-gradient(135deg, #2c3e50, #2980b9);
+      color: white;
+      padding: 30px 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      margin-bottom: 25px;
+    }
+
+    .hero-header h1 {
+      margin: 0;
+      font-size: 2.2em;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+
+    .hero-header p {
+      margin: 10px 0 0 0;
+      font-size: 1.1em;
+      opacity: 0.9;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85em;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      margin-bottom: 25px;
+    }
+
+    h2, h3 {
+      color: var(--primary);
+      margin-top: 0;
+    }
+
+    ul, ol {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    /* Fórmula destacada */
+    .formula-box {
+      background-color: #f8fbfe;
+      border: 2px dashed var(--accent);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      font-size: 1.5em;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 20px 0;
+    }
+
+    /* Sección Interactiva: Fórmula y Tanque */
+    .interactive-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 650px) {
+      .interactive-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Tanque de Agua */
+    .tank-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tank {
+      width: 140px;
+      height: 220px;
+      border: 4px solid #2c3e50;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      position: relative;
+      background: #eef5fc;
+      overflow: hidden;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+    }
+
+    .water {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 25%;
+      background: linear-gradient(180deg, #5dade2, #2980b9);
+      transition: height 0.4s ease-out;
+    }
+
+    .tank-marks {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .mark {
+      border-bottom: 1px dashed rgba(44, 62, 80, 0.3);
+      width: 100%;
+      font-size: 0.75em;
+      color: #555;
+      text-align: right;
+      padding-right: 5px;
+      box-sizing: border-box;
+    }
+
+    /* Controles */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="number"] {
+      width: 90px;
+      padding: 8px;
+      font-size: 1.1em;
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .fraction-display {
+      font-size: 1.3em;
+      font-weight: bold;
+      text-align: center;
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+
+    .fraction {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .numerator {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 2px;
+    }
+
+    .denominator {
+      padding-top: 2px;
+    }
+
+    .resaltado {
+      color: var(--highlight);
+      font-weight: bold;
+    }
+
+    .example-step {
+      background: #f9f9f9;
+      border-left: 4px solid var(--accent);
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .step-num {
+      font-weight: bold;
+      color: var(--accent);
+    }
+
+    /* Formato visual para la división larga */
+    .division-box {
+      font-family: 'Consolas', 'Courier New', Courier, monospace;
+      background: #ffffff;
+      border: 1px solid #dcdde1;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 10px 0;
+      display: inline-block;
+      min-width: 220px;
+    }
+
+    .division-layout {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      gap: 2px 10px;
+      text-align: right;
+    }
+
+    .dividend-container {
+      border-left: 2px solid var(--primary);
+      border-top: 2px solid var(--primary);
+      padding-left: 8px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado Llamativo -->
+  <header class="hero-header">
+    <h1>Porcentajes y Conversiones</h1>
+    <p>Comprende la relación entre fracciones, porcentajes y su aplicación práctica</p>
+  </header>
+
+  <!-- Introducción -->
+  <section class="card">
+    <h2>¿Qué es un Porcentaje?</h2>
+    <p>Un porcentaje es una forma de expresar una cantidad como una <strong>fracción de 100 partes iguales</strong>.</p>
+    <p>El símbolo <strong>"%"</strong> se utiliza para indicar un porcentaje. Por ejemplo, <strong>25%</strong> significa 25 de cada 100, o <span class="fraction"><span class="numerator">25</span><span class="denominator">100</span></span> en forma de fracción.</p>
+    <p>Además, cualquier fracción puede expresarse como un porcentaje, y viceversa. Esta conversión es útil para comparar cantidades, calcular descuentos y expresar proporciones de manera más comprensible.</p>
+
+    <!-- Fórmula -->
+    <div class="formula-box">
+      Fórmula General: &nbsp; <span>x% = <span class="fraction"><span class="numerator">x</span><span class="denominator">100</span></span></span>
+    </div>
+  </section>
+
+  <!-- PARTE INTERACTIVA CON ANALOGÍA DE TANQUE DE AGUA -->
+  <section class="card" style="border: 2px solid var(--accent);">
+    <h2>🎯 EXPLORADOR INTERACTIVO: Escritura de un Porcentaje</h2>
+    <p>Usa la barra deslizante para cambiar el valor de <strong>x</strong> y observa cómo se representa en la fórmula y en la <strong>analogía del tanque de agua</strong> (capacidad total = 100 partes):</p>
+
+    <div class="interactive-grid">
+      <!-- Controles y Fórmula -->
+      <div class="controls">
+        <div class="input-group">
+          <label for="numX"><strong>Valor de x:</strong></label>
+          <input type="number" id="numX" value="25" min="0" max="100" oninput="syncInputs(this.value)">
+          <strong>%</strong>
+        </div>
+
+        <input type="range" id="rangeX" value="25" min="0" max="100" oninput="syncInputs(this.value)">
+
+        <div class="fraction-display">
+          <span id="percentText" class="resaltado">25%</span> = 
+          <span class="fraction">
+            <span id="numText" class="numerator">25</span>
+            <span class="denominator">100</span>
+          </span>
+        </div>
+
+        <p id="tankDesc" style="font-size: 0.95em; color: #555;">
+          El tanque contiene <strong>25</strong> de <strong>100</strong> partes de su capacidad total.
+        </p>
+      </div>
+
+      <!-- Tanque Visual -->
+      <div class="tank-container">
+        <div class="tank">
+          <div class="tank-marks">
+            <div class="mark">100%</div>
+            <div class="mark">75%</div>
+            <div class="mark">50%</div>
+            <div class="mark">25%</div>
+            <div class="mark">0%</div>
+          </div>
+          <div id="waterLevel" class="water" style="height: 25%;"></div>
+        </div>
+        <small style="margin-top: 8px; font-weight: bold; color: var(--primary);">Tanque (100 partes iguales)</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Conversión Porcentaje a Fracción -->
+  <section class="card">
+    <h2>Conversión: Porcentaje a Fracción</h2>
+
+    <h3>Ejemplo 1: Convertir 65% a fraccionario</h3>
+    <div class="example-step">
+      <span class="step-num">Paso 1:</span> Dividimos el porcentaje entre 100 ➔ 
+      <span class="fraction"><span class="numerator">65</span><span class="denominator">100</span></span>
+    </div>
+    <div class="example-step">
+      <span class="step-num">Paso 2:</span> Simplificamos dividiendo numerador y denominador entre 5 ➔ 
+      <span class="fraction"><span class="numerator">65 ÷ 5</span><span class="denominator">100 ÷ 5</span></span> = 
+      <strong class="resaltado"><span class="fraction"><span class="numerator">13</span><span class="denominator">20</span></span></strong>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+    <h3>Ejemplo 2: Convertir 60,25% a fraccionario</h3>
+    <div class="example-step">
+      <span class="step-num">Paso 1:</span> Dividimos el porcentaje entre 100 ➔ 
+      <span class="fraction"><span class="numerator">60.25</span><span class="denominator">100</span></span>
+    </div>
+    <div class="example-step">
+      <span class="step-num">Paso 2:</span> Como el porcentaje tiene dos decimales, multiplicamos numerador y denominador por 100 para obtener números enteros ➔ 
+      <span class="fraction"><span class="numerator">60.25 × 100</span><span class="denominator">100 × 100</span></span> = 
+      <span class="fraction"><span class="numerator">6025</span><span class="denominator">10000</span></span>
+    </div>
+    <div class="example-step">
+      <span class="step-num">Paso 3:</span> Simplificamos dividiendo sucesivamente entre 5 hasta llegar a la mínima expresión ➔ 
+      <span class="fraction"><span class="numerator">6025 ÷ 5</span><span class="denominator">10000 ÷ 5</span></span> = 
+      <span class="fraction"><span class="numerator">1205 ÷ 5</span><span class="denominator">2000 ÷ 5</span></span> = 
+      <strong class="resaltado"><span class="fraction"><span class="numerator">241</span><span class="denominator">400</span></span></strong>
+    </div>
+  </section>
+
+  <!-- Conversión Fracción a Porcentaje -->
+  <section class="card">
+    <h2>Conversión: Fracción a Porcentaje</h2>
+    <h3>Ejemplo: ¿Cuánto es <span class="fraction"><span class="numerator">5</span><span class="denominator">8</span></span> en porcentaje?</h3>
+    
+    <p>Para convertir una fracción a porcentaje, primero realizamos la división del numerador entre el denominador (5 ÷ 8) paso a paso:</p>
+
+    <!-- División paso a paso -->
+    <div class="example-step">
+      <span class="step-num">Paso 1:</span> Como el 5 es menor que el 8, colocamos <strong>0,</strong> en el cociente y agregamos un cero al 5 para convertirlo en <strong>50</strong>.
+      <br>
+      <div class="division-box">
+        <strong>50</strong> | <u>8&nbsp;&nbsp;&nbsp;&nbsp;</u><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| <strong>0,6</strong> (8 × 6 = 48)
+      </div>
+      <br>
+      8 cabe 6 veces en 50 (6 * 8 = 48). Restamos: 50 - 48 = 2.
+    </div>
+
+    <div class="example-step">
+      <span class="step-num">Paso 2:</span> Agregamos un cero al residuo 2 para formar <strong>20</strong>.
+      <br>
+      <div class="division-box">
+        &nbsp;&nbsp;2<strong>0</strong> | <u>8&nbsp;&nbsp;&nbsp;&nbsp;</u><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| 0,6<strong>2</strong> (8 × 2 = 16)
+      </div>
+      <br>
+      8 cabe 2 veces en 20 (2* 8 = 16). Restamos: 20 - 16 = 4.
+    </div>
+
+    <div class="example-step">
+      <span class="step-num">Paso 3:</span> Agregamos un cero al residuo 4 para formar <strong>40</strong>.
+      <br>
+      <div class="division-box">
+        &nbsp;&nbsp;&nbsp;&nbsp;4<strong>0</strong> | <u>8&nbsp;&nbsp;&nbsp;&nbsp;</u><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;| 0,62<strong>5</strong> (8 × 5 = 40)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>0</strong> (Residuo final)
+      </div>
+      <br>
+      8 cabe exactamente 5 veces en 40 (5* 8 = 40). Restamos: 40 - 40 = 0. Al llegar a residuo 0, la división termina dando como resultado <strong>0,625</strong>.
+    </div>
+
+    <div class="example-step">
+      <span class="step-num">Paso 4:</span> Multiplicamos el resultado decimal por 100 para obtener el porcentaje final:
+      <div style="margin-top: 8px; font-size: 1.1em;">
+        0,625 * 100 = <strong class="resaltado">62,5%</strong>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function syncInputs(val) {
+      let numericVal = parseFloat(val);
+      if (isNaN(numericVal)) numericVal = 0;
+      if (numericVal < 0) numericVal = 0;
+      if (numericVal > 100) numericVal = 100;
+
+      // Sincronizar campo numérico y slider
+      document.getElementById('numX').value = numericVal;
+      document.getElementById('rangeX').value = numericVal;
+
+      // Actualizar texto de la fórmula
+      document.getElementById('percentText').innerText = numericVal + '%';
+      document.getElementById('numText').innerText = numericVal;
+
+      // Actualizar nivel del agua del tanque
+      document.getElementById('waterLevel').style.height = numericVal + '%';
+
+      // Actualizar descripción
+      document.getElementById('tankDesc').innerHTML = 
+        `El tanque contiene <strong>${numericVal}</strong> de <strong>100</strong> partes de su capacidad total.`;
+    }
+  </script>
+</body>
+</html>
