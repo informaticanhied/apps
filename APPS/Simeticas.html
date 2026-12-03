@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brújula Ética | Simulador & Laboratorio de Decisiones</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES DE DISEÑO Y SISTEMA DE TEMA (DARK GLASSMORPHISM & NEÓN SUTIL)
+       ========================================================================== */
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: rgba(17, 25, 40, 0.72);
+      --bg-surface-hover: rgba(26, 38, 60, 0.85);
+      --bg-card-inner: rgba(10, 15, 28, 0.65);
+      --border-glass: rgba(255, 255, 255, 0.1);
+      --border-glow: rgba(56, 189, 248, 0.4);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* Colores de los 4 Pilares Éticos */
+      --color-deontologia: #38bdf8;   /* Azul Cian - Integridad / Deber */
+      --color-utilitarismo: #10b981;  /* Verde Esmeralda - Bienestar Colectivo */
+      --color-cuidado: #f472b6;       /* Rosa Neón - Empatía / Justicia */
+      --color-responsabilidad: #f59e0b;/* Ámbar Dorado - Responsabilidad / Consecuencias */
+
+      --accent-primary: #6366f1;
+      --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+      --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* ==========================================================================
+       2. RESET Y ESTILOS BASE
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(168, 85, 247, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.06) 0%, transparent 60%);
+      background-attachment: fixed;
+    }
+
+    /* Cuadrícula sutil de fondo */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT PRINCIPAL Y NAVEGACIÓN
+       ========================================================================== */
+    .app-wrapper {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 4rem;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      margin-bottom: 1.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: rgba(9, 13, 22, 0.65);
+      padding: 0.35rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-glass);
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 0.6rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: var(--transition);
+    }
+
+    .nav-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.25));
+      color: #fff;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.15);
+    }
+
+    /* ==========================================================================
+       4. COMPONENTES REUTILIZABLES (TARJETAS, BOTONES, BADGES)
+       ========================================================================== */
+    .glass-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-glass);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.4rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #090d16;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      border-color: var(--border-glass);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    /* Secciones / Vistas */
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.4s ease forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ==========================================================================
+       5. VISTA 1: INICIO / PORTADA INTERACTIVA
+       ========================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (max-width: 880px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 1rem 0;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-title span {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 2rem;
+    }
+
+    .pillars-preview {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 520px) {
+      .pillars-preview {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pillar-mini {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .pillar-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-top: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .compass-showcase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.12), transparent 70%);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-glass);
+    }
+
+    .compass-svg-anim {
+      width: 220px;
+      height: 220px;
+      filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.3));
+      animation: floatCompass 5s ease-in-out infinite;
+    }
+
+    @keyframes floatCompass {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+
+    /* ==========================================================================
+       6. VISTA 2: SIMULADOR DE DILEMAS ÉTICOS
+       ========================================================================== */
+    .simulator-layout {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .simulator-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Barra de progreso de escenarios */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 0.45rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .step-dot {
+      flex: 1;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      transition: var(--transition);
+    }
+
+    .step-dot.completed {
+      background: var(--color-utilitarismo);
+    }
+
+    .step-dot.current {
+      background: var(--accent-gradient);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    }
+
+    .scenario-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .scenario-category {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--color-deontologia);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .scenario-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      line-height: 1.25;
+    }
+
+    .scenario-context {
+      background: var(--bg-card-inner);
+      border-left: 4px solid var(--color-deontologia);
+      padding: 1.2rem 1.35rem;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      color: #e2e8f0;
+      font-size: 1.02rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .option-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.3rem;
+      text-align: left;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option-card:hover:not(:disabled) {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-glow);
+      transform: translateX(5px);
+    }
+
+    .option-card:disabled {
+      cursor: default;
+      opacity: 0.65;
+    }
+
+    .option-card.selected {
+      opacity: 1 !important;
+      border-color: var(--color-deontologia);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.18);
+    }
+
+    .option-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--color-deontologia);
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .option-card.selected .option-letter {
+      background: var(--color-deontologia);
+      color: #090d16;
+    }
+
+    /* Caja de Retroalimentación Ética */
+    .feedback-box {
+      margin-top: 1.5rem;
+      padding: 1.4rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: none;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .lens-tag {
+      background: rgba(129, 140, 248, 0.22);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.45);
+    }
+
+    .impact-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .impact-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      background: rgba(9, 13, 22, 0.7);
+      border: 1px solid var(--border-glass);
+    }
+
+    /* Panel Lateral: Medidores Éticos en Tiempo Real */
+    .meters-panel {
+      position: sticky;
+      top: 1.25rem;
+    }
+
+    .meters-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .meters-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .meter-item {
+      margin-bottom: 1.15rem;
+    }
+
+    .meter-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 99px;
+      transition: width 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .fill-deontologia { background: var(--color-deontologia); box-shadow: 0 0 10px var(--color-deontologia); }
+    .fill-utilitarismo { background: var(--color-utilitarismo); box-shadow: 0 0 10px var(--color-utilitarismo); }
+    .fill-cuidado { background: var(--color-cuidado); box-shadow: 0 0 10px var(--color-cuidado); }
+    .fill-responsabilidad { background: var(--color-responsabilidad); box-shadow: 0 0 10px var(--color-responsabilidad); }
+
+    .meter-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* ==========================================================================
+       7. PANTALLA DE DIAGNÓSTICO Y PERFIL ÉTICO FINAL
+       ========================================================================== */
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .radar-container {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .profile-title {
+      font-size: 2rem;
+      font-weight: 800;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0.5rem 0 1rem;
+    }
+
+    .reflection-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      margin: 1.25rem 0;
+    }
+
+    .reflection-box h4 {
+      color: var(--color-responsabilidad);
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .reflection-list {
+      padding-left: 1.25rem;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .reflection-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* ==========================================================================
+       8. VISTA 3: LABORATORIO DE DECISIONES (GUÍA PRÁCTICA DE 5 PASOS)
+       ========================================================================== */
+    .lab-header {
+      margin-bottom: 1.75rem;
+    }
+
+    .lab-steps-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .lab-steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lab-step-card {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1.1rem;
+      transition: var(--transition);
+    }
+
+    .lab-step-card:focus-within {
+      border-color: var(--color-deontologia);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.12);
+    }
+
+    .lab-step-title {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-gradient);
+      color: #090d16;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lab-input, .lab-textarea {
+      width: 100%;
+      background: rgba(9, 13, 22, 0.8);
+      border: 1px solid var(--border-glass);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .lab-textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .lab-input:focus, .lab-textarea:focus {
+      outline: none;
+      border-color: var(--color-deontologia);
+    }
+
+    /* Filtros éticos interactivos (Toggles) */
+    .filters-toggles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 560px) {
+      .filters-toggles {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .filter-check {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-glass);
+      border-radius: 10px;
+      padding: 0.75rem;
+      cursor: pointer;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .filter-check.checked {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--color-utilitarismo);
+    }
+
+    .filter-check-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .filter-check p {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Tarjeta Resumen Generada en Vivo */
+    .summary-certificate {
+      background: linear-gradient(160deg, rgba(17, 25, 40, 0.95), rgba(9, 13, 22, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: sticky;
+      top: 1.25rem;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .cert-header {
+      border-bottom: 1px solid var(--border-glass);
+      padding-bottom: 0.9rem;
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cert-field {
+      margin-bottom: 0.9rem;
+    }
+
+    .cert-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-deontologia);
+      font-weight: 700;
+    }
+
+    .cert-value {
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      margin-top: 0.15rem;
+      word-break: break-word;
+    }
+
+    /* ==========================================================================
+       9. VISTA 4: EXPLORADOR DE CORRIENTES ÉTICAS Y CASOS
+       ========================================================================== */
+    .theories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .theory-card {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      border-top-width: 4px;
+    }
+
+    /* Notificación Toast (Sin alert) */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: rgba(16, 185, 129, 0.95);
+      color: #06281e;
+      font-weight: 700;
+      padding: 0.85rem 1.3rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.35s ease;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#090d16" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Brújula Ética</h1>
+          <p>Simulador Interactivo y Laboratorio de Decisiones</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegación principal">
+        <button class="nav-btn active" data-view="view-home" onclick="switchView('view-home')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          Inicio
+        </button>
+        <button class="nav-btn" data-view="view-sim" onclick="switchView('view-sim')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Simulador de Dilemas
+        </button>
+        <button class="nav-btn" data-view="view-lab" onclick="switchView('view-lab')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+          Laboratorio (5 Pasos)
+        </button>
+        <button class="nav-btn" data-view="view-guide" onclick="switchView('view-guide')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          Marcos Éticos
+        </button>
+      </nav>
+    </header>
+
+    <!-- ======================================================================
+         SECCIÓN 1: INICIO / BIENVENIDA
+         ====================================================================== -->
+    <section id="view-home" class="view-section active">
+      <div class="glass-panel">
+        <div class="hero-grid">
+          <div>
+            <span class="badge scenario-category">Pensamiento Crítico & Valores</span>
+            <h2 class="hero-title">¿Cómo decides cuando <span>no existe una respuesta fácil</span>?</h2>
+            <p class="hero-desc">
+              Un dilema ético surge cuando dos o más valores fundamentales entran en conflicto. Explora escenarios reales sobre inteligencia artificial, privacidad, medio ambiente y honestidad, observa el impacto de tus decisiones en tiempo real y descubre tu perfil moral.
+            </p>
+
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="startSimulation('full')">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                Iniciar Simulación Completa (6 Casos)
+              </button>
+              <button class="btn btn-secondary" onclick="startSimulation('quick')">
+                ⚡ Modo Rápido (3 Casos)
+              </button>
+              <button class="btn btn-secondary" onclick="switchView('view-lab')">
+                🧪 Analizar mi propio dilema
+              </button>
+            </div>
+
+            <div class="pillars-preview">
+              <div class="pillar-mini">
+                <span class="pillar-dot" style="background: var(--color-deontologia);"></span>
+                <div>
+                  <strong style="font-size: 0.9rem;">Integridad y Deber</strong>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary);">Cumplir normas, verdad y principios universales.</p>
+                </div>
+              </div>
+              <div class="pillar-mini">
+                <span class="pillar-dot" style="background: var(--color-utilitarismo);"></span>
+                <div>
+                  <strong style="font-size: 0.9rem;">Bienestar Colectivo</strong>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary);">Maximizar el beneficio para la mayoría.</p>
+                </div>
+              </div>
+              <div class="pillar-mini">
+                <span class="pillar-dot" style="background: var(--color-cuidado);"></span>
+                <div>
+                  <strong style="font-size: 0.9rem;">Empatía y Justicia</strong>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary);">Proteger a los más vulnerables y sus vínculos.</p>
+                </div>
+              </div>
+              <div class="pillar-mini">
+                <span class="pillar-dot" style="background: var(--color-responsabilidad);"></span>
+                <div>
+                  <strong style="font-size: 0.9rem;">Responsabilidad</strong>
+                  <p style="font-size: 0.8rem; color: var(--text-secondary);">Asumir consecuencias a mediano y largo plazo.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="compass-showcase">
+            <svg class="compass-svg-anim" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="ringGrad" x1="0" y1="0" x2="240" y2="240">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="50%" stop-color="#818cf8"/>
+                  <stop offset="100%" stop-color="#f472b6"/>
+                </linearGradient>
+              </defs>
+              <circle cx="120" cy="120" r="105" stroke="url(#ringGrad)" stroke-width="3" stroke-dasharray="8 6"/>
+              <circle cx="120" cy="120" r="82" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+              <circle cx="120" cy="120" r="54" stroke="rgba(56,189,248,0.25)" stroke-width="1"/>
+              <!-- Puntos cardinales éticos -->
+              <circle cx="120" cy="15" r="7" fill="#38bdf8"/>
+              <circle cx="225" cy="120" r="7" fill="#10b981"/>
+              <circle cx="120" cy="225" r="7" fill="#f472b6"/>
+              <circle cx="15" cy="120" r="7" fill="#f59e0b"/>
+              <!-- Aguja de brújula -->
+              <polygon points="120,38 136,120 120,134 104,120" fill="#38bdf8"/>
+              <polygon points="120,202 136,120 120,106 104,120" fill="#f472b6" opacity="0.85"/>
+              <circle cx="120" cy="120" r="12" fill="#090d16" stroke="#f8fafc" stroke-width="3"/>
+            </svg>
+            <h3 style="margin-top: 1rem; font-size: 1.15rem;">Tu Brújula Moral en Tiempo Real</h3>
+            <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.35rem;">
+              Cada elección inclina la balanza entre tus principios, la empatía y los resultados prácticos.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECCIÓN 2: SIMULADOR DE DILEMAS ÉTICOS + DIAGNÓSTICO FINAL
+         ====================================================================== -->
+    <section id="view-sim" class="view-section">
+      <!-- Contenedor activo durante los escenarios -->
+      <div id="sim-active-container" class="simulator-layout">
+        <!-- Columna izquierda: Escenario y Opciones -->
+        <div class="glass-panel">
+          <div class="progress-header">
+            <span id="scenario-progress-text">Escenario 1 de 6</span>
+            <span id="sim-mode-badge" style="color: var(--color-deontologia); font-weight: 600;">Modo Completo</span>
+          </div>
+          <div id="step-dots-container" class="step-dots"></div>
+
+          <div class="scenario-meta">
+            <span id="scenario-category" class="badge scenario-category">Categoría</span>
+            <span id="scenario-tension" style="font-size: 0.82rem; color: var(--text-secondary);">Tensión: Valor A vs. Valor B</span>
+          </div>
+
+          <h2 id="scenario-title" class="scenario-title">Título del escenario</h2>
+          <div id="scenario-context" class="scenario-context">Descripción detallada del dilema...</div>
+
+          <div id="options-container" class="options-list"></div>
+
+          <!-- Retroalimentación inmediata -->
+          <div id="feedback-box" class="feedback-box">
+            <div class="feedback-header">
+              <strong style="font-size: 1.05rem; color: #fff;">Análisis de tu Decisión</strong>
+              <span id="feedback-lens" class="badge lens-tag">Corriente Ética</span>
+            </div>
+            <p id="feedback-explanation" style="color: #e2e8f0; font-size: 0.95rem; margin-bottom: 0.6rem;"></p>
+            <p id="feedback-consequence" style="color: var(--text-secondary); font-size: 0.9rem; font-style: italic;"></p>
+
+            <div id="feedback-impacts" class="impact-pills"></div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button id="next-scenario-btn" class="btn btn-primary" onclick="nextScenario()">
+                Siguiente Escenario →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Medidores Éticos Dinámicos -->
+        <aside class="glass-panel meters-panel">
+          <div class="meters-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-deontologia)" stroke-width="2.2"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20v-4"></path></svg>
+            Indicadores Éticos
+          </div>
+          <p class="meters-subtitle">Evolución dinámica según tus decisiones</p>
+
+          <div class="meter-item">
+            <div class="meter-label-row">
+              <span style="color: var(--color-deontologia);">Integridad / Deber</span>
+              <span id="val-deontologia">50%</span>
+            </div>
+            <div class="meter-track">
+              <div id="bar-deontologia" class="meter-fill fill-deontologia" style="width: 50%;"></div>
+            </div>
+            <p class="meter-hint">Apego a normas, honestidad y principios.</p>
+          </div>
+
+          <div class="meter-item">
+            <div class="meter-label-row">
+              <span style="color: var(--color-utilitarismo);">Bienestar Colectivo</span>
+              <span id="val-utilitarismo">50%</span>
+            </div>
+            <div class="meter-track">
+              <div id="bar-utilitarismo" class="meter-fill fill-utilitarismo" style="width: 50%;"></div>
+            </div>
+            <p class="meter-hint">Mayor beneficio para el mayor número.</p>
+          </div>
+
+          <div class="meter-item">
+            <div class="meter-label-row">
+              <span style="color: var(--color-cuidado);">Empatía / Justicia</span>
+              <span id="val-cuidado">50%</span>
+            </div>
+            <div class="meter-track">
+              <div id="bar-cuidado" class="meter-fill fill-cuidado" style="width: 50%;"></div>
+            </div>
+            <p class="meter-hint">Cuidado humano, equidad y protección.</p>
+          </div>
+
+          <div class="meter-item">
+            <div class="meter-label-row">
+              <span style="color: var(--color-responsabilidad);">Responsabilidad</span>
+              <span id="val-responsabilidad">50%</span>
+            </div>
+            <div class="meter-track">
+              <div id="bar-responsabilidad" class="meter-fill fill-responsabilidad" style="width: 50%;"></div>
+            </div>
+            <p class="meter-hint">Prudencia y visión a futuro.</p>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border-glass); margin: 1.1rem 0;" />
+
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-secondary" style="width: 100%; font-size: 0.85rem; padding: 0.6rem;" onclick="startSimulation(currentMode)">
+              ↻ Reiniciar Simulación
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Pantalla de Resultados y Diagnóstico Final (Oculta hasta finalizar) -->
+      <div id="sim-results-container" class="glass-panel" style="display: none;">
+        <div class="results-grid">
+          <div class="radar-container">
+            <span class="badge scenario-category" style="margin-bottom: 0.75rem;">Mapa de tu Brújula Ética</span>
+            <!-- Gráfico Radial SVG Dinámico -->
+            <svg id="radar-svg" width="300" height="300" viewBox="0 0 300 300" aria-label="Gráfico radial de perfil ético"></svg>
+            <div id="final-scores-legend" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; width: 100%; margin-top: 1rem; font-size: 0.85rem;"></div>
+          </div>
+
+          <div>
+            <span class="badge lens-tag">Diagnóstico Personalizado</span>
+            <h2 id="profile-name" class="profile-title">Estratega Equilibrado</h2>
+            <p id="profile-description" style="color: #e2e8f0; font-size: 1.02rem; margin-bottom: 1rem;"></p>
+
+            <div class="reflection-box">
+              <h4>Preguntas para tu reflexión personal o debate en clase:</h4>
+              <ul id="profile-questions" class="reflection-list"></ul>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 1.5rem;">
+              <button class="btn btn-primary" onclick="startSimulation('full')">
+                ↻ Volver a jugar (6 Escenarios)
+              </button>
+              <button class="btn btn-secondary" onclick="switchView('view-lab')">
+                🧪 Probar en el Laboratorio de 5 Pasos
+              </button>
+              <button class="btn btn-secondary" onclick="copyProfileSummary()">
+                📋 Copiar Diagnóstico
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECCIÓN 3: LABORATORIO DE DECISIONES (GUÍA PRÁCTICA DE 5 PASOS)
+         ====================================================================== -->
+    <section id="view-lab" class="view-section">
+      <div class="glass-panel">
+        <div class="lab-header">
+          <span class="badge scenario-category">Herramienta Práctica Aplicada</span>
+          <h2 style="font-size: 1.75rem; font-weight: 800; margin-top: 0.5rem;">Laboratorio de Decisiones Éticas (5 Pasos)</h2>
+          <p style="color: var(--text-secondary); max-width: 760px;">
+            ¿Enfrentas un dilema real en tus estudios, trabajo o vida cotidiana? Completa este marco estructurado para analizar el problema con claridad y generar una ficha de decisión fundamentada.
+          </p>
+        </div>
+
+        <div class="lab-steps-grid">
+          <!-- Formulario Interactivo Paso a Paso -->
+          <div>
+            <!-- Paso 1 -->
+            <div class="lab-step-card">
+              <div class="lab-step-title">
+                <span class="step-num">1</span>
+                Identificar el Dilema y los Valores en Conflicto
+              </div>
+              <textarea id="lab-step1" class="lab-textarea" placeholder="Ej: Descubrí que un compañero copió gran parte de nuestro proyecto grupal usando IA sin revisarlo. Si lo reporto, reprobará; si callo, comprometo nuestra nota y honestidad." oninput="updateLabSummary()"></textarea>
+            </div>
+
+            <!-- Paso 2 -->
+            <div class="lab-step-card">
+              <div class="lab-step-title">
+                <span class="step-num">2</span>
+                Analizar a las Personas Afectadas (Stakeholders)
+              </div>
+              <input id="lab-step2" type="text" class="lab-input" placeholder="Ej: Mi compañero, el resto del equipo, el docente y mi propia integridad académica." oninput="updateLabSummary()" />
+            </div>
+
+            <!-- Paso 3 -->
+            <div class="lab-step-card">
+              <div class="lab-step-title">
+                <span class="step-num">3</span>
+                Evaluar tu Posible Solución bajo 3 Filtros Éticos
+              </div>
+              <input id="lab-step3-opt" type="text" class="lab-input" style="margin-bottom: 0.75rem;" placeholder="Escribe la acción concreta que planeas tomar..." oninput="updateLabSummary()" />
+              <div class="filters-toggles">
+                <div class="filter-check" id="filter-law" onclick="toggleLabFilter('law')">
+                  <div class="filter-check-top">
+                    <span>⚖️ Norma / Deber</span>
+                    <span id="icon-law">○</span>
+                  </div>
+                  <p>¿Respeta las reglas, la verdad y los derechos?</p>
+                </div>
+
+                <div class="filter-check" id="filter-impact" onclick="toggleLabFilter('impact')">
+                  <div class="filter-check-top">
+                    <span>🌍 Impacto</span>
+                    <span id="icon-impact">○</span>
+                  </div>
+                  <p>¿Produce más bien que daño a mediano plazo?</p>
+                </div>
+
+                <div class="filter-check" id="filter-empathy" onclick="toggleLabFilter('empathy')">
+                  <div class="filter-check-top">
+                    <span>🤝 Empatía</span>
+                    <span id="icon-empathy">○</span>
+                  </div>
+                  <p>¿Sería justa si yo estuviera en el lugar del otro?</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Paso 4 -->
+            <div class="lab-step-card">
+              <div class="lab-step-title">
+                <span class="step-num">4</span>
+                Decisión Final y Plan de Acción
+              </div>
+              <textarea id="lab-step4" class="lab-textarea" placeholder="Ej: Hablaré primero con mi compañero en privado para darle la oportunidad de corregir su parte antes de la entrega; si se niega, informaré con transparencia al docente." oninput="updateLabSummary()"></textarea>
+            </div>
+
+            <!-- Paso 5 -->
+            <div class="lab-step-card">
+              <div class="lab-step-title">
+                <span class="step-num">5</span>
+                Reflexión Preventiva (Prueba de Transparencia)
+              </div>
+              <input id="lab-step5" type="text" class="lab-input" placeholder="¿Me sentiría tranquilo explicando esta decisión públicamente a personas que respeto?" oninput="updateLabSummary()" />
+            </div>
+          </div>
+
+          <!-- Tarjeta Resumen Generada en Tiempo Real -->
+          <aside class="summary-certificate">
+            <div class="cert-header">
+              <div>
+                <span style="font-size: 0.75rem; color: var(--color-utilitarismo); font-weight: 700;">FICHA DE ANÁLISIS ÉTICO</span>
+                <h3 style="font-size: 1.15rem;">Resumen de tu Decisión</h3>
+              </div>
+              <span id="lab-score-badge" class="badge scenario-category">0/3 Filtros</span>
+            </div>
+
+            <div class="cert-field">
+              <div class="cert-label">1. Dilema identificado</div>
+              <div id="out-step1" class="cert-value" style="color: var(--text-muted);">Pendiente de completar...</div>
+            </div>
+
+            <div class="cert-field">
+              <div class="cert-label">2. Actores afectados</div>
+              <div id="out-step2" class="cert-value" style="color: var(--text-muted);">Pendiente de completar...</div>
+            </div>
+
+            <div class="cert-field">
+              <div class="cert-label">3. Opción evaluada y filtros</div>
+              <div id="out-step3" class="cert-value" style="color: var(--text-muted);">Sin opción definida aún.</div>
+              <div id="out-filters" style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.45rem;"></div>
+            </div>
+
+            <div class="cert-field">
+              <div class="cert-label">4. Decisión y compromiso</div>
+              <div id="out-step4" class="cert-value" style="color: var(--text-muted);">Pendiente de completar...</div>
+            </div>
+
+            <div class="cert-field">
+              <div class="cert-label">5. Prueba de transparencia</div>
+              <div id="out-step5" class="cert-value" style="color: var(--text-muted);">Pendiente de completar...</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1.25rem;">
+              <button class="btn btn-primary" onclick="copyLabCard()">
+                📋 Copiar Ficha para Entregar / Compartir
+              </button>
+              <button class="btn btn-secondary" onclick="loadSampleLab()">
+                ✨ Cargar Ejemplo Demostrativo
+              </button>
+              <button class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.55rem;" onclick="clearLab()">
+                Limpiar Campos
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECCIÓN 4: GUÍA DE MARCOS ÉTICOS (REFERENCIA PEDAGÓGICA)
+         ====================================================================== -->
+    <section id="view-guide" class="view-section">
+      <div class="glass-panel">
+        <span class="badge scenario-category">Fundamentos Filosóficos</span>
+        <h2 style="font-size: 1.75rem; font-weight: 800; margin: 0.5rem 0 0.75rem;">Cuatro Lentes para Evaluar Cualquier Dilema</h2>
+        <p style="color: var(--text-secondary); max-width: 780px; margin-bottom: 1.75rem;">
+          En la ética aplicada no existe una única fórmula matemática. Las mejores decisiones suelen surgir al contrastar un mismo problema desde estas cuatro tradiciones del pensamiento ético:
+        </p>
+
+        <div class="theories-grid">
+          <div class="theory-card" style="border-top-color: var(--color-deontologia);">
+            <h3 style="color: var(--color-deontologia); margin-bottom: 0.5rem;">1. Ética del Deber (Deontología)</h3>
+            <p style="font-size: 0.92rem; color: #e2e8f0; margin-bottom: 0.75rem;">
+              Inspirada en Immanuel Kant. Sostiene que ciertas acciones son intrínsecamente correctas o incorrectas, sin importar sus consecuencias. Las personas siempre son un fin, nunca un medio.
+            </p>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">
+              <strong>Pregunta clave:</strong> ¿Qué pasaría si todos hicieran exactamente lo mismo?
+            </p>
+          </div>
+
+          <div class="theory-card" style="border-top-color: var(--color-utilitarismo);">
+            <h3 style="color: var(--color-utilitarismo); margin-bottom: 0.5rem;">2. Utilitarismo (Consecuencialismo)</h3>
+            <p style="font-size: 0.92rem; color: #e2e8f0; margin-bottom: 0.75rem;">
+              Desarrollado por Jeremy Bentham y John Stuart Mill. Evalúa la moralidad de una decisión según sus resultados: busca el mayor bienestar posible para el mayor número de personas.
+            </p>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">
+              <strong>Pregunta clave:</strong> ¿Qué opción genera el mayor beneficio neto y el menor daño?
+            </p>
+          </div>
+
+          <div class="theory-card" style="border-top-color: var(--color-cuidado);">
+            <h3 style="color: var(--color-cuidado); margin-bottom: 0.5rem;">3. Ética del Cuidado y Justicia</h3>
+            <p style="font-size: 0.92rem; color: #e2e8f0; margin-bottom: 0.75rem;">
+              Propuesta por Carol Gilligan y complementada por John Rawls. Prioriza la empatía, las relaciones humanas, la equidad y la protección de quienes están en mayor vulnerabilidad.
+            </p>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">
+              <strong>Pregunta clave:</strong> ¿Cómo afecta esta decisión a los más vulnerables?
+            </p>
+          </div>
+
+          <div class="theory-card" style="border-top-color: var(--color-responsabilidad);">
+            <h3 style="color: var(--color-responsabilidad); margin-bottom: 0.5rem;">4. Ética de la Responsabilidad</h3>
+            <p style="font-size: 0.92rem; color: #e2e8f0; margin-bottom: 0.75rem;">
+              Formulada por Max Weber y Hans Jonas. Exige prever los efectos secundarios a largo plazo (tecnológicos, sociales y ecológicos) y hacerse cargo de ellos con prudencia.
+            </p>
+            <p style="font-size: 0.82rem; color: var(--text-secondary);">
+              <strong>Pregunta clave:</strong> ¿Qué impacto tendrá esta acción dentro de 5 o 20 años?
+            </p>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 1rem;">
+          <button class="btn btn-primary" onclick="startSimulation('full')">
+            Poner a prueba estos marcos en el Simulador →
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Notificación flotante -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span>✓</span>
+    <span id="toast-msg">Copiado al portapapeles</span>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. BASE DE DATOS DE ESCENARIOS ÉTICOS (6 CASOS REALISTAS Y ACTUALES)
+       ========================================================================== */
+    const SCENARIOS = [
+      {
+        id: 1,
+        category: "Inteligencia Artificial y Honestidad",
+        tension: "Eficiencia vs. Transparencia Académica",
+        title: "El Informe Perfecto Generado con IA",
+        context: "Faltan dos horas para entregar un análisis crítico universitario que vale el 40% de la nota final. Tu equipo está bloqueado y uno de tus compañeros propone usar una IA generativa para redactar todo el ensayo, cambiarle un par de sinónimos y firmarlo como autoría propia, aunque las reglas prohíben entregar texto generado íntegramente por IA.",
+        options: [
+          {
+            letter: "A",
+            text: "Aceptar la propuesta para salvar la calificación del equipo; al fin y al cabo, nadie podrá demostrarlo con certeza.",
+            lens: "Pragmatismo / Utilitarismo de corto plazo",
+            explanation: "Priorizaste el resultado inmediato (aprobar la materia y evitar el estrés del grupo) por encima de la norma institucional y la honestidad intelectual.",
+            consequence: "El equipo obtiene una buena nota temporal, pero se pierde el aprendizaje real y se normaliza el engaño como estrategia profesional.",
+            impact: { deontologia: -18, utilitarismo: +6, cuidado: +4, responsabilidad: -14 }
+          },
+          {
+            letter: "B",
+            text: "Rechazar el texto generado y proponer usar la IA solo para estructurar ideas, redactando ustedes mismos el análisis con honestidad, aunque sea más breve.",
+            lens: "Deontología y Responsabilidad Ética",
+            explanation: "Defendiste el deber de honestidad académica sin renunciar a herramientas tecnológicas usadas de forma ética y transparente.",
+            consequence: "Quizá la calificación sea un poco menor que con un texto artificial perfecto, pero conservan su integridad y dominan el tema.",
+            impact: { deontologia: +18, utilitarismo: +4, cuidado: +6, responsabilidad: +16 }
+          },
+          {
+            letter: "C",
+            text: "Negarte a firmar el trabajo si usan IA y avisar de inmediato al profesor sobre la intención de tus compañeros.",
+            lens: "Deontología Estricta",
+            explanation: "Aplicaste la regla de forma inflexible y priorizaste la verdad absoluta sobre la lealtad grupal.",
+            consequence: "Proteges tu historial ético, pero rompes por completo la confianza con tus compañeros sin haber buscado antes una salida dialogada.",
+            impact: { deontologia: +20, utilitarismo: -8, cuidado: -12, responsabilidad: +8 }
+          }
+        ]
+      },
+      {
+        id: 2,
+        category: "Privacidad Digital y Redes Sociales",
+        tension: "Libertad de Expresión / Humor vs. Dignidad Humana",
+        title: "El Video Viral en el Grupo Privado",
+        context: "En un grupo de mensajería con 80 estudiantes circula un video grabado sin permiso donde un compañero sufre un ataque de pánico tras una exposición. Varios están creando memes y compartiéndolo fuera del grupo. Nadie sabe aún quién lo grabó.",
+        options: [
+          {
+            letter: "A",
+            text: "No compartirlo, pero guardar silencio para no convertirte en el blanco de burlas del grupo.",
+            lens: "Neutralidad Pasiva",
+            explanation: "Evitaste participar directamente en el daño, pero la omisión permite que el acoso digital continúe escalando.",
+            consequence: "Mantienes tu comodidad social, mientras el compañero afectado sufre un daño emocional creciente por la viralización.",
+            impact: { deontologia: -6, utilitarismo: -10, cuidado: -12, responsabilidad: -10 }
+          },
+          {
+            letter: "B",
+            text: "Escribir en el grupo pidiendo detener la difusión por empatía, contactar en privado al compañero afectado para apoyarlo y reportar el contenido.",
+            lens: "Ética del Cuidado y Coraje Moral",
+            explanation: "Pusiste la dignidad y el bienestar emocional de una persona vulnerable por encima de la presión social del grupo.",
+            consequence: "Frenas la cadena de difusión en tu entorno inmediato y brindas contención real a quien lo necesita, asumiendo el riesgo de incomodar a algunos.",
+            impact: { deontologia: +14, utilitarismo: +14, cuidado: +22, responsabilidad: +16 }
+          },
+          {
+            letter: "C",
+            text: "Exponer públicamente en el grupo a quienes hicieron los memes con capturas de pantalla para avergonzarlos.",
+            lens: "Justicia Retributiva",
+            explanation: "Buscaste sancionar una conducta injusta, pero respondiste replicando la lógica de exposición pública.",
+            consequence: "Se detienen los memes por temor, pero se genera una guerra de hostilidad que prolonga la atención sobre el incidente.",
+            impact: { deontologia: +4, utilitarismo: -4, cuidado: -4, responsabilidad: -6 }
+          }
+        ]
+      },
+      {
+        id: 3,
+        category: "Sostenibilidad y Economía",
+        tension: "Empleo Local vs. Protección Ambiental",
+        title: "La Fábrica que Sostiene al Pueblo",
+        context: "Eres parte del comité asesor de una ciudad pequeña. Una empresa textil ofrece abrir una planta que generará 400 empleos urgentes para familias desempleadas, pero su proceso liberará residuos moderados en el río local, afectando el ecosistema y la agricultura aguas abajo dentro de unos años.",
+        options: [
+          {
+            letter: "A",
+            text: "Aprobar la instalación inmediata sin condiciones para resolver cuanto antes el desempleo de las 400 familias.",
+            lens: "Utilitarismo Inmediato",
+            explanation: "Priorizaste el alivio económico urgente de cientos de familias sobre la sostenibilidad ecológica futura.",
+            consequence: "Mejora la economía local a corto plazo, pero en pocos años el agua contaminada perjudicará la salud y los cultivos de toda la región.",
+            impact: { deontologia: -8, utilitarismo: +10, cuidado: +6, responsabilidad: -20 }
+          },
+          {
+            letter: "B",
+            text: "Exigir una licencia condicionada: aprobar el proyecto solo si la empresa financia una planta de tratamiento de aguas antes de operar, aunque retrasará 8 meses los empleos.",
+            lens: "Ética de la Responsabilidad",
+            explanation: "Buscaste armonizar el desarrollo social con el deber hacia las generaciones futuras y la naturaleza.",
+            consequence: "La espera inicial genera tensión económica, pero garantiza empleos sostenibles sin destruir el ecosistema del río.",
+            impact: { deontologia: +14, utilitarismo: +14, cuidado: +12, responsabilidad: +22 }
+          },
+          {
+            letter: "C",
+            text: "Rechazar definitivamente la empresa para garantizar riesgo ambiental cero en el río.",
+            lens: "Principio de Precaución Absoluto",
+            explanation: "Protegiste el entorno natural como un valor innegociable frente a cualquier riesgo industrial.",
+            consequence: "El río permanece intacto, pero cientos de familias siguen sin ingresos y crece el descontento social.",
+            impact: { deontologia: +12, utilitarismo: -10, cuidado: -8, responsabilidad: +10 }
+          }
+        ]
+      },
+      {
+        id: 4,
+        category: "Ética Profesional y Seguridad",
+        tension: "Lealtad Laboral vs. Seguridad Pública",
+        title: "El Fallo Silenciado en la App Financiera",
+        context: "Trabajas como desarrollador junior en una startup. Descubres una vulnerabilidad que podría exponer datos bancarios de 50.000 usuarios. Tu jefe te pide ocultarlo hasta después de cerrar una ronda de inversión la próxima semana para no asustar a los inversionistas.",
+        options: [
+          {
+            letter: "A",
+            text: "Obedecer a tu jefe y esperar una semana; él asume la responsabilidad ejecutiva y tú conservas tu empleo.",
+            lens: "Obediencia Jerárquica",
+            explanation: "Delegaste tu criterio moral en la autoridad laboral para evitar conflictos personales.",
+            consequence: "Si ocurre un ataque cibernético en esa semana, miles de ciudadanos sufrirán robos financieros que pudieron evitarse.",
+            impact: { deontologia: -18, utilitarismo: -16, cuidado: -14, responsabilidad: -18 }
+          },
+          {
+            letter: "B",
+            text: "Insistir formalmente por escrito ante la dirección en pausar el lanzamiento 48 horas para parchar el fallo, advirtiendo que de lo contrario alertarás al comité de seguridad.",
+            lens: "Integridad Profesional y Deber",
+            explanation: "Antepones la seguridad de los usuarios y la ética profesional a las presiones comerciales.",
+            consequence: "Arriesgas tu comodidad laboral, pero proteges a 50.000 personas y salvas a la empresa de una crisis legal mucho peor.",
+            impact: { deontologia: +22, utilitarismo: +18, cuidado: +14, responsabilidad: +20 }
+          },
+          {
+            letter: "C",
+            text: "Filtrar de inmediato el fallo de forma anónima en redes sociales para forzar a la empresa a actuar.",
+            lens: "Activismo Radical",
+            explanation: "Buscaste proteger al público rápidamente, pero sin agotar los canales internos ni medir el riesgo de alertar a ciberdelincuentes.",
+            consequence: "La presión pública obliga a actuar, pero hacer pública la vulnerabilidad antes de parcharla facilita que atacantes la exploten.",
+            impact: { deontologia: +4, utilitarismo: -6, cuidado: +4, responsabilidad: -12 }
+          }
+        ]
+      },
+      {
+        id: 5,
+        category: "Ética Algorítmica (Dilema Moderno)",
+        tension: "Minimizar Daño Total vs. No Discriminación",
+        title: "El Algoritmo de Triaje en Emergencias",
+        context: "Diseñas un sistema de apoyo médico para ambulancias en catástrofes. En un escenario extremo con recursos limitados, el algoritmo debe decidir si priorizar a 3 pacientes jóvenes con alta probabilidad de recuperación rápida o a 1 adulto mayor en estado crítico con baja probabilidad.",
+        options: [
+          {
+            letter: "A",
+            text: "Programar el sistema para maximizar el número de vidas salvadas y años de vida recuperados (priorizar a los 3 pacientes).",
+            lens: "Utilitarismo Clásico",
+            explanation: "Optaste por maximizar el beneficio colectivo cuantitativo ante una escasez trágica de recursos.",
+            consequence: "Se salvan más vidas en total, aunque se introduce un criterio que desfavorece a las personas mayores o más frágiles.",
+            impact: { deontologia: -6, utilitarismo: +22, cuidado: -8, responsabilidad: +10 }
+          },
+          {
+            letter: "B",
+            text: "Programar estrictamente por orden de llegada y gravedad inmediata, sin discriminar jamás por edad o pronóstico.",
+            lens: "Deontología Igualitaria",
+            explanation: "Defendiste el principio kantiano de que toda vida humana posee exactamente la misma dignidad e invalorable valor.",
+            consequence: "Se evita cualquier sesgo discriminatorio, pero en catástrofes masivas puede reducirse el número total de sobrevivientes.",
+            impact: { deontologia: +20, utilitarismo: -10, cuidado: +12, responsabilidad: +4 }
+          },
+          {
+            letter: "C",
+            text: "Diseñar el sistema para que nunca tome la decisión solo: debe presentar los datos transparentes a un equipo médico humano que evalúe cada contexto.",
+            lens: "Ética del Cuidado y Gobernanza Humana",
+            explanation: "Reconociste que los dilemas de vida o muerte requieren juicio moral humano, empatía y rendición de cuentas, no automatización fría.",
+            consequence: "Se mantiene la responsabilidad humana en decisiones críticas y se evita delegar la moralidad a una máquina.",
+            impact: { deontologia: +12, utilitarismo: +8, cuidado: +18, responsabilidad: +20 }
+          }
+        ]
+      },
+      {
+        id: 6,
+        category: "Convivencia y Recursos Comunitarios",
+        tension: "Justicia Distributiva vs. Necesidad Individual",
+        title: "La Beca de Intercambio Internacional",
+        context: "Formas parte del jurado estudiantil que asigna la última beca de intercambio. Hay dos finalistas: Sofía, con el promedio más alto (9.8) y gran esfuerzo, pero cuya familia puede costearle el viaje; y Mateo, con buen promedio (9.1), que trabaja medio tiempo y para quien esta beca es su única oportunidad en la vida de estudiar fuera.",
+        options: [
+          {
+            letter: "A",
+            text: "Otorgar la beca a Sofía porque las bases premiaban el mérito académico puro y cambiar el criterio al final sería injusto.",
+            lens: "Justicia Procedimental / Deontología",
+            explanation: "Respetaste estrictamente las reglas establecidas previamente para garantizar imparcialidad objetiva.",
+            consequence: "Se premia la excelencia académica sin excepciones, pero se amplía la brecha de oportunidades entre estudiantes.",
+            impact: { deontologia: +20, utilitarismo: -4, cuidado: -12, responsabilidad: +6 }
+          },
+          {
+            letter: "B",
+            text: "Otorgar la beca a Mateo aplicando un criterio de equidad social, ya que el impacto transformador en su vida será mucho mayor.",
+            lens: "Ética del Cuidado y Equidad (Rawls)",
+            explanation: "Priorizaste la igualdad real de oportunidades y el beneficio marginal mayor para quien menos recursos tiene.",
+            consequence: "Transformas la trayectoria vital de Mateo, aunque Sofía puede sentir que su esfuerzo académico no fue reconocido según las reglas.",
+            impact: { deontologia: -8, utilitarismo: +14, cuidado: +22, responsabilidad: +10 }
+          },
+          {
+            letter: "C",
+            text: "Asignar la beca por mérito a Sofía, pero gestionar con la universidad un fondo de apoyo parcial para que Mateo acceda a una estancia corta.",
+            lens: "Mediación Ética Creativa",
+            explanation: "Buscaste una tercera vía que honra las reglas establecidas sin abandonar a quien enfrenta barreras económicas.",
+            consequence: "Requiere más gestión y esfuerzo institucional, pero logra un resultado justo y humano para ambas partes.",
+            impact: { deontologia: +14, utilitarismo: +16, cuidado: +18, responsabilidad: +18 }
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       2. ESTADO GLOBAL DE LA APLICACIÓN
+       ========================================================================== */
+    let currentMode = 'full'; // 'full' (6 escenarios) o 'quick' (3 escenarios)
+    let activeScenarios = [];
+    let currentIndex = 0;
+    let scores = {
+      deontologia: 50,
+      utilitarismo: 50,
+      cuidado: 50,
+      responsabilidad: 50
+    };
+    let decisionHistory = [];
+    let labFilters = { law: false, impact: false, empathy: false };
+
+    /* ==========================================================================
+       3. NAVEGACIÓN ENTRE VISTAS
+       ========================================================================== */
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      const targetSection = document.getElementById(viewId);
+      if (targetSection) targetSection.classList.add('active');
+
+      const activeBtn = document.querySelector(`.nav-btn[data-view="${viewId}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // Si entra directo al simulador y aún no inicia, arrancarlo en modo completo
+      if (viewId === 'view-sim' && activeScenarios.length === 0) {
+        startSimulation('full');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ==========================================================================
+       4. MOTOR DEL SIMULADOR DE DILEMAS
+       ========================================================================== */
+    function startSimulation(mode = 'full') {
+      currentMode = mode;
+      currentIndex = 0;
+      decisionHistory = [];
+      scores = { deontologia: 50, utilitarismo: 50, cuidado: 50, responsabilidad: 50 };
+
+      // Seleccionar 6 o 3 escenarios (en modo rápido toma 3 variados)
+      activeScenarios = mode === 'quick'
+        ? [SCENARIOS[0], SCENARIOS[2], SCENARIOS[4]]
+        : [...SCENARIOS];
+
+      document.getElementById('sim-mode-badge').textContent =
+        mode === 'quick' ? '⚡ Modo Rápido (3 Casos)' : '🧭 Modo Completo (6 Casos)';
+
+      document.getElementById('sim-active-container').style.display = 'grid';
+      document.getElementById('sim-results-container').style.display = 'none';
+
+      updateMetersUI();
+      renderScenario();
+      switchView('view-sim');
+    }
+
+    function renderScenario() {
+      const scenario = activeScenarios[currentIndex];
+      const total = activeScenarios.length;
+
+      // Progreso superior
+      document.getElementById('scenario-progress-text').textContent =
+        `Escenario ${currentIndex + 1} de ${total}`;
+
+      const dotsContainer = document.getElementById('step-dots-container');
+      dotsContainer.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'step-dot';
+        if (i < currentIndex) dot.classList.add('completed');
+        if (i === currentIndex) dot.classList.add('current');
+        dotsContainer.appendChild(dot);
+      }
+
+      // Contenido del escenario
+      document.getElementById('scenario-category').textContent = scenario.category;
+      document.getElementById('scenario-tension').textContent = `Tensión: ${scenario.tension}`;
+      document.getElementById('scenario-title').textContent = scenario.title;
+      document.getElementById('scenario-context').textContent = scenario.context;
+
+      // Ocultar retroalimentación anterior
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.classList.remove('visible');
+
+      // Renderizar opciones
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      scenario.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-card';
+        btn.innerHTML = `
+          <span class="option-letter">${opt.letter}</span>
+          <span>${opt.text}</span>
+        `;
+        btn.onclick = () => selectOption(idx, btn);
+        optionsContainer.appendChild(btn);
+      });
+
+      // Texto del botón siguiente
+      const nextBtn = document.getElementById('next-scenario-btn');
+      nextBtn.textContent = (currentIndex === total - 1)
+        ? 'Ver mi Diagnóstico Ético Final ✨'
+        : 'Siguiente Escenario →';
+    }
+
+    function selectOption(optionIndex, selectedBtn) {
+      const scenario = activeScenarios[currentIndex];
+      const choice = scenario.options[optionIndex];
+
+      // Deshabilitar botones y marcar el seleccionado
+      const allCards = document.querySelectorAll('.option-card');
+      allCards.forEach(card => card.disabled = true);
+      selectedBtn.classList.add('selected');
+
+      // Actualizar puntajes (limitados entre 5% y 100%)
+      for (const key in scores) {
+        scores[key] = Math.max(5, Math.min(100, scores[key] + (choice.impact[key] || 0)));
+      }
+      updateMetersUI();
+
+      // Guardar historial
+      decisionHistory.push({
+        scenario: scenario.title,
+        choice: choice.letter,
+        lens: choice.lens
+      });
+
+      // Mostrar retroalimentación inmediata
+      document.getElementById('feedback-lens').textContent = choice.lens;
+      document.getElementById('feedback-explanation').textContent = choice.explanation;
+      document.getElementById('feedback-consequence').textContent = `Consecuencia proyectada: ${choice.consequence}`;
+
+      // Píldoras de impacto
+      const impactsContainer = document.getElementById('feedback-impacts');
+      impactsContainer.innerHTML = '';
+      const labels = {
+        deontologia: 'Integridad',
+        utilitarismo: 'Bienestar Colectivo',
+        cuidado: 'Empatía',
+        responsabilidad: 'Responsabilidad'
+      };
+
+      for (const [k, delta] of Object.entries(choice.impact)) {
+        if (delta !== 0) {
+          const pill = document.createElement('span');
+          pill.className = 'impact-pill';
+          const sign = delta > 0 ? '+' : '';
+          pill.style.color = delta > 0 ? '#34d399' : '#f87171';
+          pill.textContent = `${labels[k]}: ${sign}${delta}%`;
+          impactsContainer.appendChild(pill);
+        }
+      }
+
+      const feedbackBox = document.getElementById('feedback-box');
+      feedbackBox.classList.add('visible');
+    }
+
+    function updateMetersUI() {
+      const keys = ['deontologia', 'utilitarismo', 'cuidado', 'responsabilidad'];
+      keys.forEach(k => {
+        const val = Math.round(scores[k]);
+        document.getElementById(`val-${k}`).textContent = `${val}%`;
+        document.getElementById(`bar-${k}`).style.width = `${val}%`;
+      });
+    }
+
+    function nextScenario() {
+      if (currentIndex < activeScenarios.length - 1) {
+        currentIndex++;
+        renderScenario();
+      } else {
+        showFinalDiagnosis();
+      }
+    }
+
+    /* ==========================================================================
+       5. DIAGNÓSTICO FINAL Y GRÁFICO RADIAL SVG
+       ========================================================================== */
+    function showFinalDiagnosis() {
+      document.getElementById('sim-active-container').style.display = 'none';
+      document.getElementById('sim-results-container').style.display = 'block';
+
+      drawRadarChart();
+
+      // Determinar el perfil dominante o equilibrado
+      const entries = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const [topKey, topVal] = entries[0];
+      const [, secondVal] = entries[1];
+      const spread = topVal - entries[3][1];
+
+      let profile = {
+        title: "Estratega Ético Equilibrado",
+        desc: "Tus decisiones muestran una notable capacidad para integrar principios, empatía y consecuencias prácticas sin caer en extremos rígidos. Analizas cada situación según su contexto humano e institucional.",
+        questions: [
+          "¿En qué situaciones sientes que ceder un poco en las reglas ayuda a lograr una justicia más humana?",
+          "¿Cómo evitas que buscar el equilibrio te lleve a dudar demasiado cuando se requiere actuar con rapidez?"
+        ]
+      };
+
+      if (spread >= 14) {
+        if (topKey === 'deontologia') {
+          profile = {
+            title: "Guardián de Principios",
+            desc: "Tienes una brújula moral firme basada en el deber, la verdad y la coherencia. Para ti, el fin nunca justifica los medios y las reglas justas protegen la confianza de toda comunidad.",
+            questions: [
+              "¿Qué ocurre cuando dos deberes igualmente importantes chocan entre sí?",
+              "¿Cómo puedes aplicar tus principios sin perder flexibilidad ni compasión hacia quien comete un error?"
+            ]
+          };
+        } else if (topKey === 'utilitarismo') {
+          profile = {
+            title: "Utilitarista Pragmático",
+            desc: "Evalúas las decisiones por sus resultados reales: buscas maximizar el bienestar colectivo y reducir el daño total. Tienes mentalidad resolutiva frente a crisis complejas.",
+            questions: [
+              "¿Cómo aseguras que el beneficio de la mayoría no sacrifique injustamente los derechos de una minoría?",
+              "¿Qué tan fácil es predecir todas las consecuencias de una acción a largo plazo?"
+            ]
+          };
+        } else if (topKey === 'cuidado') {
+          profile = {
+            title: "Mediador Empático",
+            desc: "Pones a las personas, los vínculos y la protección de los más vulnerables en el centro de tus decisiones. Tu fortaleza radica en la sensibilidad humana y la búsqueda de equidad.",
+            questions: [
+              "¿Cómo mantienes la objetividad cuando debes tomar una decisión difícil que afecta a alguien cercano?",
+              "¿De qué manera puedes combinar la empatía con normas claras para todos?"
+            ]
+          };
+        } else if (topKey === 'responsabilidad') {
+          profile = {
+            title: "Arquitecto del Futuro Responsable",
+            desc: "Miras más allá del corto plazo. Evalúas los efectos secundarios, la sostenibilidad y el impacto duradero de cada decisión en la sociedad y el entorno.",
+            questions: [
+              "¿Cómo equilibras la prudencia a largo plazo con las urgencias inmediatas de las personas hoy?",
+              "¿Qué herramientas necesitas para anticipar riesgos ocultos en nuevas tecnologías?"
+            ]
+          };
+        }
+      }
+
+      document.getElementById('profile-name').textContent = profile.title;
+      document.getElementById('profile-description').textContent = profile.desc;
+
+      const qList = document.getElementById('profile-questions');
+      qList.innerHTML = profile.questions.map(q => `<li>${q}</li>`).join('');
+
+      // Leyenda numérica
+      document.getElementById('final-scores-legend').innerHTML = `
+        <div style="color: var(--color-deontologia);">● Integridad: <strong>${Math.round(scores.deontologia)}%</strong></div>
+        <div style="color: var(--color-utilitarismo);">● Colectivo: <strong>${Math.round(scores.utilitarismo)}%</strong></div>
+        <div style="color: var(--color-cuidado);">● Empatía: <strong>${Math.round(scores.cuidado)}%</strong></div>
+        <div style="color: var(--color-responsabilidad);">● Responsabilidad: <strong>${Math.round(scores.responsabilidad)}%</strong></div>
+      `;
+    }
+
+    function drawRadarChart() {
+      const svg = document.getElementById('radar-svg');
+      const cx = 150, cy = 150, maxR = 100;
+
+      // Ejes: Arriba (Deontología), Derecha (Utilitarismo), Abajo (Cuidado), Izquierda (Responsabilidad)
+      const pTop = [cx, cy - (scores.deontologia / 100) * maxR];
+      const pRight = [cx + (scores.utilitarismo / 100) * maxR, cy];
+      const pBottom = [cx, cy + (scores.cuidado / 100) * maxR];
+      const pLeft = [cx - (scores.responsabilidad / 100) * maxR, cy];
+
+      const polygonPoints = `${pTop[0]},${pTop[1]} ${pRight[0]},${pRight[1]} ${pBottom[0]},${pBottom[1]} ${pLeft[0]},${pLeft[1]}`;
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="polyGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#f472b6" stop-opacity="0.55"/>
+          </linearGradient>
+        </defs>
+        <!-- Círculos concéntricos -->
+        <circle cx="${cx}" cy="${cy}" r="100" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+        <circle cx="${cx}" cy="${cy}" r="75" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <circle cx="${cx}" cy="${cy}" r="50" fill="none" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 4"/>
+        <circle cx="${cx}" cy="${cy}" r="25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+        <!-- Ejes -->
+        <line x1="${cx}" y1="${cy - maxR}" x2="${cx}" y2="${cy + maxR}" stroke="rgba(255,255,255,0.15)"/>
+        <line x1="${cx - maxR}" y1="${cy}" x2="${cx + maxR}" y2="${cy}" stroke="rgba(255,255,255,0.15)"/>
+
+        <!-- Polígono de resultados del usuario -->
+        <polygon points="${polygonPoints}" fill="url(#polyGrad)" stroke="#38bdf8" stroke-width="2.5"/>
+
+        <!-- Vértices -->
+        <circle cx="${pTop[0]}" cy="${pTop[1]}" r="5.5" fill="#38bdf8"/>
+        <circle cx="${pRight[0]}" cy="${pRight[1]}" r="5.5" fill="#10b981"/>
+        <circle cx="${pBottom[0]}" cy="${pBottom[1]}" r="5.5" fill="#f472b6"/>
+        <circle cx="${pLeft[0]}" cy="${pLeft[1]}" r="5.5" fill="#f59e0b"/>
+
+        <!-- Etiquetas -->
+        <text x="${cx}" y="24" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">INTEGRIDAD</text>
+        <text x="275" y="${cy + 4}" text-anchor="middle" fill="#10b981" font-size="11" font-weight="700">COLECTIVO</text>
+        <text x="${cx}" y="285" text-anchor="middle" fill="#f472b6" font-size="11" font-weight="700">EMPATÍA</text>
+        <text x="28" y="${cy + 4}" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="700">FUTURO</text>
+      `;
+    }
+
+    /* ==========================================================================
+       6. LABORATORIO DE DECISIONES (5 PASOS PRÁCTICOS)
+       ========================================================================== */
+    function toggleLabFilter(key) {
+      labFilters[key] = !labFilters[key];
+      const box = document.getElementById(`filter-${key}`);
+      const icon = document.getElementById(`icon-${key}`);
+
+      if (labFilters[key]) {
+        box.classList.add('checked');
+        icon.textContent = '✓';
+      } else {
+        box.classList.remove('checked');
+        icon.textContent = '○';
+      }
+      updateLabSummary();
+    }
+
+    function updateLabSummary() {
+      const s1 = document.getElementById('lab-step1').value.trim();
+      const s2 = document.getElementById('lab-step2').value.trim();
+      const s3 = document.getElementById('lab-step3-opt').value.trim();
+      const s4 = document.getElementById('lab-step4').value.trim();
+      const s5 = document.getElementById('lab-step5').value.trim();
+
+      setCertText('out-step1', s1, 'Pendiente de completar...');
+      setCertText('out-step2', s2, 'Pendiente de completar...');
+      setCertText('out-step3', s3, 'Sin opción definida aún.');
+      setCertText('out-step4', s4, 'Pendiente de completar...');
+      setCertText('out-step5', s5, 'Pendiente de completar...');
+
+      // Actualizar filtros aprobados
+      const passedCount = Object.values(labFilters).filter(Boolean).length;
+      document.getElementById('lab-score-badge').textContent = `${passedCount}/3 Filtros`;
+
+      const outFilters = document.getElementById('out-filters');
+      outFilters.innerHTML = '';
+      if (labFilters.law) outFilters.innerHTML += `<span class="impact-pill" style="color: var(--color-deontologia);">⚖️ Norma/Deber</span>`;
+      if (labFilters.impact) outFilters.innerHTML += `<span class="impact-pill" style="color: var(--color-utilitarismo);">🌍 Impacto Positivo</span>`;
+      if (labFilters.empathy) outFilters.innerHTML += `<span class="impact-pill" style="color: var(--color-cuidado);">🤝 Empatía/Justicia</span>`;
+    }
+
+    function setCertText(elId, value, placeholder) {
+      const el = document.getElementById(elId);
+      if (value) {
+        el.textContent = value;
+        el.style.color = '#f8fafc';
+      } else {
+        el.textContent = placeholder;
+        el.style.color = 'var(--text-muted)';
+      }
+    }
+
+    function loadSampleLab() {
+      document.getElementById('lab-step1').value =
+        "Un proveedor nos ofrece un descuento del 25% para el evento escolar si aceptamos ocultar que uno de sus productos no cuenta aún con certificación ambiental.";
+      document.getElementById('lab-step2').value =
+        "Estudiantes asistentes, comité organizador, comunidad educativa y el proveedor.";
+      document.getElementById('lab-step3-opt').value =
+        "Rechazar el descuento condicionado y elegir un proveedor transparente aunque implique reducir la decoración del evento.";
+      document.getElementById('lab-step4').value =
+        "Comunicar al comité la decisión basada en coherencia ecológica y ajustar el presupuesto en áreas no esenciales.";
+      document.getElementById('lab-step5').value =
+        "Sí, podríamos publicar esta decisión en el boletín escolar con total orgullo y transparencia.";
+
+      labFilters = { law: true, impact: true, empathy: true };
+      ['law', 'impact', 'empathy'].forEach(k => {
+        document.getElementById(`filter-${k}`).classList.add('checked');
+        document.getElementById(`icon-${k}`).textContent = '✓';
+      });
+
+      updateLabSummary();
+      showToast('Ejemplo cargado en el Laboratorio');
+    }
+
+    function clearLab() {
+      ['lab-step1', 'lab-step2', 'lab-step3-opt', 'lab-step4', 'lab-step5'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      labFilters = { law: false, impact: false, empathy: false };
+      ['law', 'impact', 'empathy'].forEach(k => {
+        document.getElementById(`filter-${k}`).classList.remove('checked');
+        document.getElementById(`icon-${k}`).textContent = '○';
+      });
+      updateLabSummary();
+      showToast('Formulario limpiado');
+    }
+
+    /* ==========================================================================
+       7. UTILIDADES DE COPIADO Y NOTIFICACIÓN (SIN ALERT)
+       ========================================================================== */
+    function copyTextToClipboard(text, successMessage) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage);
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyProfileSummary() {
+      const title = document.getElementById('profile-name').textContent;
+      const desc = document.getElementById('profile-description').textContent;
+      const text = `🧭 MI PERFIL EN BRÚJULA ÉTICA: ${title}\n` +
+        `• Integridad / Deber: ${Math.round(scores.deontologia)}%\n` +
+        `• Bienestar Colectivo: ${Math.round(scores.utilitarismo)}%\n` +
+        `• Empatía / Justicia: ${Math.round(scores.cuidado)}%\n` +
+        `• Responsabilidad: ${Math.round(scores.responsabilidad)}%\n\n` +
+        `Diagnóstico: ${desc}`;
+      copyTextToClipboard(text, 'Diagnóstico ético copiado al portapapeles');
+    }
+
+    function copyLabCard() {
+      const s1 = document.getElementById('out-step1').textContent;
+      const s2 = document.getElementById('out-step2').textContent;
+      const s3 = document.getElementById('out-step3').textContent;
+      const s4 = document.getElementById('out-step4').textContent;
+      const s5 = document.getElementById('out-step5').textContent;
+      const filters = document.getElementById('lab-score-badge').textContent;
+
+      const text = `🧪 FICHA DE DECISIÓN ÉTICA (${filters} aprobados)\n` +
+        `1. Dilema: ${s1}\n` +
+        `2. Afectados: ${s2}\n` +
+        `3. Opción evaluada: ${s3}\n` +
+        `4. Decisión y Plan: ${s4}\n` +
+        `5. Prueba de Transparencia: ${s5}`;
+      copyTextToClipboard(text, 'Ficha de decisión copiada al portapapeles');
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
