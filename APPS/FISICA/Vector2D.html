@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Física Visual - Vectores en 2D</title>
+    <style>
+        /* ==========================================================================
+           VARIABLES DE DISEÑO Y PALETA DE COLORES (100% AUTOCONTENIDO)
+           ========================================================================== */
+        :root {
+            --bg-body: #f4f7fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #eef2f7;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+
+            /* Colores Institucionales / UI Física */
+            --primary: #0f4c81;         /* Azul marino científico */
+            --primary-hover: #0a365c;
+            --primary-light: #e0f2fe;
+            --accent: #0284c7;          /* Cian físico */
+
+            /* Colores Semánticos para los Elementos Vectoriales */
+            --color-origen: #f59e0b;    /* Ámbar / Naranja dorado */
+            --bg-origen: #fef3c7;
+            --color-mod: #10b981;       /* Verde esmeralda (Módulo |v|) */
+            --bg-mod: #d1fae5;
+            --color-vx: #2563eb;        /* Azul intenso (Componente Vx) */
+            --bg-vx: #dbeafe;
+            --color-vy: #ef4444;        /* Rojo vibrante (Componente Vy) */
+            --bg-vy: #fee2e2;
+            --color-dir: #8b5cf6;       /* Morado eléctrico (Dirección θ) */
+            --bg-dir: #ede9fe;
+
+            /* Estados del Test */
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --error: #dc2626;
+            --error-bg: #fee2e2;
+
+            /* Tipografía y Espaciado */
+            --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-math: 'Cambria Math', 'Times New Roman', Georgia, serif;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ==========================================================================
+           RESET Y ESTILOS BASE
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Notación vectorial limpia en HTML */
+        .vec {
+            display: inline-block;
+            position: relative;
+            font-family: var(--font-math);
+            font-weight: 700;
+            font-style: italic;
+            padding: 0 1px;
+        }
+        .vec::after {
+            content: "→";
+            position: absolute;
+            top: -0.58em;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.72em;
+            font-style: normal;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .math-expr {
+            font-family: var(--font-math);
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           ENCABEZADO Y NAVEGACIÓN POR PESTAÑAS
+           ========================================================================== */
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #0f4c81 55%, #0284c7 100%);
+            color: white;
+            padding: 1.6rem 1rem 2.3rem;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 0.25rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.55rem;
+            text-transform: uppercase;
+        }
+
+        header h1 {
+            font-size: clamp(1.65rem, 4vw, 2.35rem);
+            font-weight: 800;
+            margin-bottom: 0.35rem;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
+            opacity: 0.92;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .nav-container {
+            max-width: 1120px;
+            width: 94%;
+            margin: -1.45rem auto 1.6rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tabs-nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            background: var(--bg-card);
+            padding: 0.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 0.85rem 0.75rem;
+            border-radius: var(--radius-md);
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            text-align: center;
+        }
+
+        .tab-btn .tab-num {
+            font-size: 0.75rem;
+            padding: 0.1rem 0.55rem;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.32);
+        }
+
+        .tab-btn.active .tab-num {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        /* ==========================================================================
+           CONTENEDOR PRINCIPAL Y PANELES
+           ========================================================================== */
+        main {
+            max-width: 1120px;
+            width: 94%;
+            margin: 0 auto 3rem;
+            flex: 1;
+        }
+
+        .section-panel {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+
+        .section-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.45rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 1: ESCALARES VS VECTORES Y ELEMENTOS DEL VECTOR
+           ========================================================================== */
+        .concept-highlight {
+            background: linear-gradient(to right, #e0f2fe, #f8fafc);
+            border-left: 5px solid var(--primary);
+            padding: 1.25rem 1.5rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.75rem;
+            font-size: 1.04rem;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .compare-card {
+            border-radius: var(--radius-md);
+            padding: 1.4rem;
+            border: 2px solid var(--border-color);
+            background: var(--bg-subtle);
+        }
+
+        .compare-card.scalar {
+            border-top: 5px solid #64748b;
+        }
+
+        .compare-card.vectorial {
+            border-top: 5px solid var(--accent);
+            background: #f0f9ff;
+            border-color: #bae6fd;
+        }
+
+        .compare-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .pill-tag {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .example-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.9rem;
+        }
+
+        .chip {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        /* Diagrama SVG y Notación */
+        .theory-visual-split {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 1.5rem;
+            align-items: center;
+            margin-bottom: 1.75rem;
+        }
+
+        .svg-diagram-box {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .notation-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.35rem;
+        }
+
+        .formula-banner {
+            background: white;
+            border: 1px dashed var(--accent);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem 1rem;
+            font-family: var(--font-math);
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary);
+            margin: 0.75rem 0;
+        }
+
+        /* Tarjetas de los 4 elementos del vector */
+        .elements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            gap: 1.1rem;
+        }
+
+        .element-card {
+            border-radius: var(--radius-md);
+            padding: 1.35rem;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .element-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .el-origen { background: var(--bg-origen); border-color: #fcd34d; }
+        .el-mod    { background: var(--bg-mod);    border-color: #6ee7b7; }
+        .el-dir    { background: var(--bg-dir);    border-color: #c4b5fd; }
+        .el-sen    { background: var(--bg-vy);     border-color: #fca5a5; }
+
+        .element-badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            color: white;
+            margin-bottom: 0.65rem;
+        }
+
+        .el-origen .element-badge { background: var(--color-origen); }
+        .el-mod .element-badge    { background: var(--color-mod); }
+        .el-dir .element-badge    { background: var(--color-dir); }
+        .el-sen .element-badge    { background: var(--color-vy); }
+
+        .element-symbol {
+            font-family: var(--font-math);
+            font-size: 1.65rem;
+            font-weight: 700;
+            margin: 0.3rem 0 0.5rem;
+            color: #0f172a;
+        }
+
+        .element-card p {
+            font-size: 0.91rem;
+            color: #334155;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 2: LABORATORIO INTERACTIVO 2D
+           ========================================================================== */
+        .lab-presets-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .preset-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .preset-btn {
+            background: var(--bg-subtle);
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.45rem 0.85rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .preset-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .preset-btn.active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Botones principales de inspección pedagógica */
+        .lab-main-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .btn-action {
+            border: none;
+            padding: 0.8rem 1.35rem;
+            border-radius: var(--radius-md);
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-colorize {
+            background: linear-gradient(135deg, #0f4c81, #0284c7, #10b981);
+            color: white;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.32);
+        }
+
+        .btn-colorize:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(2, 132, 199, 0.42);
+        }
+
+        .btn-reset-black {
+            background: #0f172a;
+            color: white;
+        }
+
+        .btn-reset-black:hover {
+            background: #334155;
+        }
+
+        /* Filtros individuales */
+        .category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.55rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 2px solid var(--border-color);
+            padding: 0.45rem 0.95rem;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .filter-btn[data-mode="mod"].active { border-color: var(--color-mod); background: var(--bg-mod); color: #065f46; }
+        .filter-btn[data-mode="vx"].active  { border-color: var(--color-vx);  background: var(--bg-vx);  color: #1e40af; }
+        .filter-btn[data-mode="vy"].active  { border-color: var(--color-vy);  background: var(--bg-vy);  color: #991b1b; }
+        .filter-btn[data-mode="dir"].active { border-color: var(--color-dir); background: var(--bg-dir); color: #5b21b6; }
+
+        /* Grid del Plano Cartesiano + Panel de Controles y Cálculos */
+        .lab-workspace {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .canvas-wrapper {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1rem;
+            position: relative;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stage-badge-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.65rem;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .stage-status {
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .drag-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        #vectorCanvas {
+            width: 100%;
+            max-width: 460px;
+            aspect-ratio: 1 / 1;
+            border-radius: var(--radius-md);
+            cursor: grab;
+            touch-action: none; /* Evita scroll al arrastrar en móvil */
+            background: #ffffff;
+        }
+
+        #vectorCanvas:active {
+            cursor: grabbing;
+        }
+
+        /* Panel Derecho: Controles y Cálculos Paso a Paso */
+        .controls-and-math {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .sliders-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.15rem;
+        }
+
+        .slider-row {
+            margin-bottom: 0.85rem;
+        }
+
+        .slider-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.92rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .num-input {
+            width: 68px;
+            padding: 0.25rem 0.45rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-family: var(--font-math);
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .math-live-card {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 1.15rem;
+        }
+
+        .math-live-title {
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--primary);
+            letter-spacing: 0.4px;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid var(--bg-subtle);
+            padding-bottom: 0.4rem;
+        }
+
+        .step-box {
+            padding: 0.65rem 0.85rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-subtle);
+            margin-bottom: 0.65rem;
+            font-size: 0.92rem;
+            border-left: 4px solid #64748b;
+            transition: var(--transition);
+        }
+
+        .step-box:last-child {
+            margin-bottom: 0;
+        }
+
+        .step-box.hl-mod { border-left-color: var(--color-mod); background: #ecfdf5; }
+        .step-box.hl-dir { border-left-color: var(--color-dir); background: #f5f3ff; }
+        .step-box.hl-comp { border-left-color: var(--color-vx); background: #eff6ff; }
+
+        .step-formula {
+            font-family: var(--font-math);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-top: 0.15rem;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 3: TIPOS DE VECTORES Y SUMA GRÁFICA
+           ========================================================================== */
+        .types-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.15rem;
+            margin-bottom: 2rem;
+        }
+
+        .type-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: var(--transition);
+        }
+
+        .type-card:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+        }
+
+        .type-card h3 {
+            font-size: 1.12rem;
+            color: var(--primary);
+            margin-bottom: 0.35rem;
+        }
+
+        .type-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.85rem;
+        }
+
+        .type-svg-wrap {
+            background: var(--bg-subtle);
+            border-radius: var(--radius-sm);
+            padding: 0.5rem;
+            text-align: center;
+        }
+
+        /* Simulador de Suma de Vectores */
+        .addition-lab {
+            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+            border: 2px solid #bae6fd;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        .addition-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1rem 0 1.25rem;
+        }
+
+        .control-cluster {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            align-items: center;
+        }
+
+        .add-btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 0.85rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .add-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .addition-stage-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 1.25rem;
+            align-items: center;
+        }
+
+        .addition-canvas-box {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 0.85rem;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        #additionCanvas {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .addition-math-panel {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .legend-inline {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            justify-content: center;
+            margin-top: 0.5rem;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 4: TEST DE EVALUACIÓN INTERACTIVO
+           ========================================================================== */
+        .quiz-header-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .progress-container {
+            flex: 1;
+            min-width: 200px;
+            background: var(--bg-subtle);
+            height: 12px;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #10b981);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .quiz-score-pill {
+            font-weight: 800;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+        }
+
+        .question-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.4rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .question-meta {
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 0.4rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+        }
+
+        .math-inline {
+            font-family: var(--font-math);
+            font-size: 1.12em;
+            background: #ffffff;
+            padding: 0.1rem 0.45rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            display: inline-block;
+        }
+
+        .options-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.65rem;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem 1rem;
+            text-align: left;
+            font-family: var(--font-sans);
+            font-size: 0.97rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct {
+            background: var(--success-bg);
+            border-color: var(--success);
+            color: #14532d;
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .option-btn.incorrect {
+            background: var(--error-bg);
+            border-color: var(--error);
+            color: #7f1d1d;
+        }
+
+        .option-btn.incorrect .option-letter {
+            background: var(--error);
+            color: white;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback-box {
+            margin-top: 0.9rem;
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.93rem;
+            display: none;
+        }
+
+        .feedback-box.show {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .feedback-box.ok {
+            background: #dcfce7;
+            border-left: 4px solid var(--success);
+            color: #14532d;
+        }
+
+        .feedback-box.fail {
+            background: #fee2e2;
+            border-left: 4px solid var(--error);
+            color: #7f1d1d;
+        }
+
+        .final-summary-card {
+            background: linear-gradient(135deg, #0f172a, #0f4c81);
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .final-summary-card.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .final-score-big {
+            font-size: 3rem;
+            font-weight: 900;
+            margin: 0.4rem 0;
+        }
+
+        .btn-restart-quiz {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 0.85rem 1.75rem;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: var(--transition);
+        }
+
+        .btn-restart-quiz:hover {
+            transform: scale(1.04);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        /* ==========================================================================
+           PIE DE PÁGINA Y RESPONSIVIDAD
+           ========================================================================== */
+        footer {
+            text-align: center;
+            padding: 1.25rem;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        @media (max-width: 840px) {
+            .theory-visual-split,
+            .lab-workspace,
+            .addition-stage-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .tabs-nav {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .card {
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENCABEZADO PRINCIPAL -->
+    <header>
+        <div class="header-badge">Física • Mecánica Clásica 2D</div>
+        <h1>Vectores en el Plano (2D)</h1>
+        <p>Comprende, descompone y suma magnitudes vectoriales en el plano cartesiano de manera visual e interactiva.</p>
+    </header>
+
+    <!-- NAVEGACIÓN POR PESTAÑAS -->
+    <div class="nav-container">
+        <nav class="tabs-nav" role="tablist" aria-label="Secciones de estudio">
+            <button class="tab-btn active" data-target="sec-concepto" role="tab" aria-selected="true">
+                <span class="tab-num">1. Teoría</span>
+                <span>¿Qué es y Elementos?</span>
+            </button>
+            <button class="tab-btn" data-target="sec-laboratorio" role="tab" aria-selected="false">
+                <span class="tab-num">2. Práctica</span>
+                <span>Laboratorio Vector 2D</span>
+            </button>
+            <button class="tab-btn" data-target="sec-tipos" role="tab" aria-selected="false">
+                <span class="tab-num">3. Operaciones</span>
+                <span>Tipos y Suma Gráfica</span>
+            </button>
+            <button class="tab-btn" data-target="sec-test" role="tab" aria-selected="false">
+                <span class="tab-num">4. Quiz</span>
+                <span>Test de Evaluación</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+
+        <!-- ======================================================================
+             SECCIÓN 1: ¿QUÉ ES UN VECTOR Y CUÁLES SON SUS ELEMENTOS?
+             ====================================================================== -->
+        <section id="sec-concepto" class="section-panel active">
+            <div class="card">
+                <h2 class="section-title">¿Escalar o Vectorial? Dos formas de medir el universo</h2>
+                <p class="section-subtitle">En Física no todas las cantidades se describen solo con un número. Algunas necesitan saber <strong>hacia dónde</strong> apuntan.</p>
+
+                <div class="concept-highlight">
+                    Un <strong>vector</strong> es un segmento de recta orientado (una flecha en el espacio) que se utiliza para representar magnitudes físicas que requieren tanto un <strong>valor numérico</strong> como una <strong>orientación</strong> en el espacio.
+                </div>
+
+                <div class="compare-grid">
+                    <!-- Magnitudes Escalares -->
+                    <div class="compare-card scalar">
+                        <h3>
+                            <span>Magnitudes Escalares</span>
+                            <span class="pill-tag" style="background: #e2e8f0; color: #334155;">Solo Número + Unidad</span>
+                        </h3>
+                        <p style="font-size: 0.94rem; color: var(--text-muted);">Quedan completamente definidas con un número y su unidad de medida. No tienen dirección ni sentido.</p>
+                        <div class="example-chips">
+                            <span class="chip">🌡️ Temperatura: 24 °C</span>
+                            <span class="chip">⚖️ Masa: 65 kg</span>
+                            <span class="chip">⏱️ Tiempo: 12 s</span>
+                            <span class="chip">⚡ Energía: 300 J</span>
+                        </div>
+                    </div>
+
+                    <!-- Magnitudes Vectoriales -->
+                    <div class="compare-card vectorial">
+                        <h3>
+                            <span style="color: var(--primary);">Magnitudes Vectoriales</span>
+                            <span class="pill-tag" style="background: #bae6fd; color: #0369a1;">Módulo + Dirección + Sentido</span>
+                        </h3>
+                        <p style="font-size: 0.94rem; color: var(--text-muted);">Además de cuánto miden, es indispensable indicar hacia dónde actúan para predecir su efecto físico.</p>
+                        <div class="example-chips">
+                            <span class="chip">🧭 Desplazamiento: 50 m al Norte</span>
+                            <span class="chip">🚀 Velocidad: 80 km/h a 30°</span>
+                            <span class="chip">💪 Fuerza: 120 N hacia abajo</span>
+                            <span class="chip">📉 Aceleración: 9.8 m/s²</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagrama SVG Etiquetado + Notación Matemática -->
+                <div class="theory-visual-split">
+                    <div class="svg-diagram-box">
+                        <div style="font-weight: 800; font-size: 0.9rem; color: var(--primary); margin-bottom: 0.4rem;">Representación Geométrica en el Plano Cartesiano</div>
+                        <svg viewBox="0 0 360 260" width="100%" style="max-width: 380px; height: auto;" role="img" aria-label="Diagrama de un vector en el plano cartesiano con sus componentes y ángulo">
+                            <!-- Cuadrícula suave -->
+                            <defs>
+                                <pattern id="smallGrid" width="25" height="25" patternUnits="userSpaceOnUse">
+                                    <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                                </pattern>
+                            </defs>
+                            <rect x="35" y="15" width="300" height="210" fill="url(#smallGrid)" />
+
+                            <!-- Ejes X e Y -->
+                            <line x1="60" y1="205" x2="330" y2="205" stroke="#475569" stroke-width="2" />
+                            <polygon points="330,205 322,201 322,209" fill="#475569" />
+                            <text x="322" y="222" font-size="13" font-weight="bold" fill="#334155">X</text>
+
+                            <line x1="60" y1="205" x2="60" y2="20" stroke="#475569" stroke-width="2" />
+                            <polygon points="60,20 56,28 64,28" fill="#475569" />
+                            <text x="42" y="30" font-size="13" font-weight="bold" fill="#334155">Y</text>
+
+                            <!-- Proyecciones punteadas -->
+                            <line x1="260" y1="205" x2="260" y2="65" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,4" />
+                            <line x1="60" y1="65" x2="260" y2="65" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4" />
+
+                            <!-- Componente Vx (Azul) -->
+                            <line x1="60" y1="205" x2="256" y2="205" stroke="#2563eb" stroke-width="3.5" />
+                            <text x="145" y="223" font-size="13" font-weight="bold" fill="#2563eb">Componente Vx</text>
+
+                            <!-- Componente Vy (Rojo) -->
+                            <text x="268" y="140" font-size="13" font-weight="bold" fill="#ef4444">Componente Vy</text>
+
+                            <!-- Arco del ángulo θ (Morado) -->
+                            <path d="M 110 205 A 50 50 0 0 0 99 178" fill="none" stroke="#8b5cf6" stroke-width="2.5" />
+                            <text x="115" y="192" font-size="14" font-weight="bold" fill="#8b5cf6">θ (Dirección)</text>
+
+                            <!-- Vector Principal v (Verde Esmeralda) -->
+                            <line x1="60" y1="205" x2="252" y2="70" stroke="#10b981" stroke-width="4" />
+                            <!-- Punta de flecha (Sentido) -->
+                            <polygon points="260,65 243,69 251,80" fill="#ef4444" />
+
+                            <!-- Etiqueta Módulo -->
+                            <text x="122" y="122" font-size="14" font-weight="bold" fill="#059669" transform="rotate(-35 122,122)">Módulo |v|</text>
+
+                            <!-- Punto de Origen (Ámbar) -->
+                            <circle cx="60" cy="205" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
+                            <text x="14" y="222" font-size="11" font-weight="bold" fill="#b45309">Origen (0,0)</text>
+
+                            <!-- Etiqueta Punta -->
+                            <text x="235" y="53" font-size="12" font-weight="bold" fill="#1e293b">Punta (Vx, Vy)</text>
+                        </svg>
+                    </div>
+
+                    <div class="notation-box">
+                        <h3 style="font-size: 1.15rem; margin-bottom: 0.4rem; color: var(--primary);">Notación Matemática del Vector 2D</h3>
+                        <p style="font-size: 0.93rem; color: var(--text-muted);">En Física distinguimos un vector escribiendo una flecha encima de su letra (<span class="vec">v</span>, <span class="vec">F</span>, <span class="vec">a</span>). En 2D se expresa mediante sus coordenadas o vectores unitarios:</p>
+
+                        <div class="formula-banner">
+                            <span class="vec">v</span> = (v<sub>x</sub> , v<sub>y</sub>) = v<sub>x</sub> î + v<sub>y</sub> ĵ
+                        </div>
+
+                        <ul style="font-size: 0.9rem; color: #334155; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.35rem;">
+                            <li><strong>v<sub>x</sub></strong>: proyección horizontal sobre el eje X.</li>
+                            <li><strong>v<sub>y</sub></strong>: proyección vertical sobre el eje Y.</li>
+                            <li><strong>î , ĵ</strong>: vectores unitarios que indican dirección horizontal y vertical respectivamente.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjetas de los 4 Elementos Fundamentales -->
+            <div class="card">
+                <h2 class="section-title">Los 4 Elementos Fundamentales de un Vector</h2>
+                <p class="section-subtitle">Todo vector queda definido sin ambigüedad cuando conocemos estas cuatro características:</p>
+
+                <div class="elements-grid">
+                    <div class="element-card el-origen">
+                        <span class="element-badge">1. Punto de Aplicación</span>
+                        <div class="element-symbol" style="color: #b45309;">O = (x₀, y₀)</div>
+                        <p>Es el <strong>origen</strong> o lugar exacto donde nace el vector y actúa la magnitud física (por ejemplo, el punto donde empujas una caja).</p>
+                    </div>
+
+                    <div class="element-card el-mod">
+                        <span class="element-badge">2. Magnitud o Módulo</span>
+                        <div class="element-symbol" style="color: #047857;">|<span class="vec">v</span>| = √(v<sub>x</sub>² + v<sub>y</sub>²)</div>
+                        <p>Es la <strong>longitud</strong> de la flecha. Representa el tamaño o intensidad de la magnitud física y siempre es un número positivo o cero.</p>
+                    </div>
+
+                    <div class="element-card el-dir">
+                        <span class="element-badge">3. Dirección</span>
+                        <div class="element-symbol" style="color: #6d28d9;">θ = arctan(v<sub>y</sub> / v<sub>x</sub>)</div>
+                        <p>Es la <strong>línea de acción</strong> o inclinación del vector, medida generalmente como el ángulo <strong>θ</strong> respecto al semieje positivo X (0° a 360°).</p>
+                    </div>
+
+                    <div class="element-card el-sen">
+                        <span class="element-badge">4. Sentido</span>
+                        <div class="element-symbol" style="color: #b91c1c;">Punta de Flecha ➔</div>
+                        <p>Indica <strong>hacia qué lado</strong> de la línea de dirección apunta el vector (por ejemplo: hacia arriba o abajo, derecha o izquierda).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SECCIÓN 2: LABORATORIO INTERACTIVO 2D
+             ====================================================================== -->
+        <section id="sec-laboratorio" class="section-panel">
+            <div class="card">
+                <h2 class="section-title">Laboratorio Interactivo: Anatomía y Descomposición 2D</h2>
+                <p class="section-subtitle">El vector inicia en <strong>color negro neutro</strong>. Pulsa los botones para revelar por colores sus componentes, módulo y ángulo, o arrastra la punta de la flecha en el plano.</p>
+
+                <!-- Vectores Predefinidos -->
+                <div class="lab-presets-bar">
+                    <span style="font-weight: 700; font-size: 0.9rem; color: var(--text-muted);">Casos físicos rápidos:</span>
+                    <div class="preset-group" id="lab-presets">
+                        <button class="preset-btn active" data-vx="6" data-vy="8">Fuerza Diagonal (6, 8)</button>
+                        <button class="preset-btn" data-vx="8" data-vy="0">Horizontal (8, 0)</button>
+                        <button class="preset-btn" data-vx="-6" data-vy="-6">III Cuadrante (−6, −6)</button>
+                        <button class="preset-btn" data-vx="-5" data-vy="7">II Cuadrante (−5, 7)</button>
+                        <button class="preset-btn" data-vx="0" data-vy="0">Vector Nulo (0, 0)</button>
+                    </div>
+                </div>
+
+                <!-- Botones Principales de Colorización -->
+                <div class="lab-main-actions">
+                    <button class="btn-action btn-colorize" id="btn-color-all">
+                        🎨 Colorear Elementos y Componentes
+                    </button>
+                    <button class="btn-action btn-reset-black" id="btn-color-none">
+                        ⚫ Reiniciar a Negro
+                    </button>
+                </div>
+
+                <!-- Filtros Individuales -->
+                <div class="category-filters" role="group" aria-label="Resaltar elemento específico">
+                    <button class="filter-btn" data-mode="mod">
+                        <span class="dot" style="background: var(--color-mod);"></span> Magnitud |<span class="vec">v</span>|
+                    </button>
+                    <button class="filter-btn" data-mode="vx">
+                        <span class="dot" style="background: var(--color-vx);"></span> Componente v<sub>x</sub>
+                    </button>
+                    <button class="filter-btn" data-mode="vy">
+                        <span class="dot" style="background: var(--color-vy);"></span> Componente v<sub>y</sub>
+                    </button>
+                    <button class="filter-btn" data-mode="dir">
+                        <span class="dot" style="background: var(--color-dir);"></span> Dirección (θ)
+                    </button>
+                </div>
+
+                <!-- Área de Trabajo: Plano Cartesiano + Panel Matemático -->
+                <div class="lab-workspace">
+                    <div class="canvas-wrapper">
+                        <div class="stage-badge-bar">
+                            <span class="stage-status" id="lab-status-badge">Modo Neutro (Negro Sólido)</span>
+                            <span class="drag-hint">🖱️ Arrastra la punta en el plano</span>
+                        </div>
+                        <canvas id="vectorCanvas" width="460" height="460" aria-label="Plano cartesiano interactivo de -10 a 10"></canvas>
+                    </div>
+
+                    <div class="controls-and-math">
+                        <!-- Controles deslizantes y numéricos -->
+                        <div class="sliders-card">
+                            <div class="slider-row">
+                                <div class="slider-header">
+                                    <label for="slider-vx" style="color: var(--color-vx);">Componente Horizontal (v<sub>x</sub>):</label>
+                                    <input type="number" id="input-vx" class="num-input" min="-10" max="10" step="1" value="6">
+                                </div>
+                                <input type="range" id="slider-vx" min="-10" max="10" step="1" value="6">
+                            </div>
+
+                            <div class="slider-row">
+                                <div class="slider-header">
+                                    <label for="slider-vy" style="color: var(--color-vy);">Componente Vertical (v<sub>y</sub>):</label>
+                                    <input type="number" id="input-vy" class="num-input" min="-10" max="10" step="1" value="8">
+                                </div>
+                                <input type="range" id="slider-vy" min="-10" max="10" step="1" value="8">
+                            </div>
+                        </div>
+
+                        <!-- Panel de Cálculos en Vivo -->
+                        <div class="math-live-card" id="math-live-card">
+                            <div class="math-live-title">📐 Cálculos en Tiempo Real (Paso a Paso)</div>
+
+                            <div class="step-box" id="box-coords">
+                                <div><strong>1. Coordenadas Cartesianas y Unitarios:</strong></div>
+                                <div class="step-formula" id="calc-coords">v = (6, 8) = 6î + 8ĵ</div>
+                            </div>
+
+                            <div class="step-box" id="box-mod">
+                                <div><strong>2. Módulo (Teorema de Pitágoras):</strong></div>
+                                <div class="step-formula" id="calc-mod">|v| = √(6² + 8²) = √100 = 10.00 u</div>
+                            </div>
+
+                            <div class="step-box" id="box-dir">
+                                <div><strong>3. Dirección (Ángulo respecto a +X):</strong></div>
+                                <div class="step-formula" id="calc-dir">θ = arctan(8 / 6) = 53.13° (Cuadrante I)</div>
+                            </div>
+
+                            <div class="step-box" id="box-trig">
+                                <div><strong>4. Reconstrucción Trigonométrica:</strong></div>
+                                <div class="step-formula" id="calc-trig">vₓ = 10·cos(53.1°) = 6.0 | vᵧ = 10·sen(53.1°) = 8.0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SECCIÓN 3: TIPOS DE VECTORES Y SUMA GRÁFICA
+             ====================================================================== -->
+        <section id="sec-tipos" class="section-panel">
+            <div class="card">
+                <h2 class="section-title">Clasificación de los Vectores en Física</h2>
+                <p class="section-subtitle">Según su posición geométrica, ángulo entre ellos o magnitud, los vectores reciben nombres específicos:</p>
+
+                <div class="types-grid">
+                    <!-- Colineales -->
+                    <div class="type-card">
+                        <div>
+                            <h3>1. Vectores Colineales</h3>
+                            <p>Actúan sobre la <strong>misma línea de acción</strong> (recta), ya sea en el mismo sentido o en sentidos contrarios.</p>
+                        </div>
+                        <div class="type-svg-wrap">
+                            <svg viewBox="0 0 240 70" width="100%" height="65">
+                                <line x1="15" y1="35" x2="225" y2="35" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="1.5"/>
+                                <line x1="30" y1="35" x2="105" y2="35" stroke="#2563eb" stroke-width="3.5"/>
+                                <polygon points="112,35 102,30 102,40" fill="#2563eb"/>
+                                <text x="65" y="24" font-size="12" font-weight="bold" fill="#2563eb">A</text>
+                                <line x1="130" y1="35" x2="205" y2="35" stroke="#10b981" stroke-width="3.5"/>
+                                <polygon points="212,35 202,30 202,40" fill="#10b981"/>
+                                <text x="165" y="24" font-size="12" font-weight="bold" fill="#10b981">B</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Concurrentes -->
+                    <div class="type-card">
+                        <div>
+                            <h3>2. Vectores Concurrentes</h3>
+                            <p>Sus líneas de acción se cruzan o parten desde un <strong>mismo punto de aplicación</strong> (como varias cuerdas tirando de un anillo).</p>
+                        </div>
+                        <div class="type-svg-wrap">
+                            <svg viewBox="0 0 240 70" width="100%" height="65">
+                                <line x1="65" y1="52" x2="175" y2="16" stroke="#2563eb" stroke-width="3.2"/>
+                                <polygon points="182,14 170,13 174,22" fill="#2563eb"/>
+                                <line x1="65" y1="52" x2="195" y2="52" stroke="#10b981" stroke-width="3.2"/>
+                                <polygon points="202,52 192,47 192,57" fill="#10b981"/>
+                                <line x1="65" y1="52" x2="95" y2="12" stroke="#8b5cf6" stroke-width="3.2"/>
+                                <polygon points="99,7 89,13 97,18" fill="#8b5cf6"/>
+                                <circle cx="65" cy="52" r="5" fill="#f59e0b"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Paralelos -->
+                    <div class="type-card">
+                        <div>
+                            <h3>3. Vectores Paralelos</h3>
+                            <p>Tienen la <strong>misma dirección</strong> (rectas paralelas que nunca se cortan), aunque tengan distinto módulo o sentido.</p>
+                        </div>
+                        <div class="type-svg-wrap">
+                            <svg viewBox="0 0 240 70" width="100%" height="65">
+                                <line x1="35" y1="24" x2="185" y2="24" stroke="#2563eb" stroke-width="3.5"/>
+                                <polygon points="192,24 182,19 182,29" fill="#2563eb"/>
+                                <line x1="55" y1="48" x2="155" y2="48" stroke="#0284c7" stroke-width="3.5"/>
+                                <polygon points="162,48 152,43 152,53" fill="#0284c7"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Perpendiculares -->
+                    <div class="type-card">
+                        <div>
+                            <h3>4. Vectores Perpendiculares</h3>
+                            <p>También llamados <strong>ortogonales</strong>. Forman un ángulo recto de <strong>90°</strong> entre sí (como las componentes v<sub>x</sub> y v<sub>y</sub>).</p>
+                        </div>
+                        <div class="type-svg-wrap">
+                            <svg viewBox="0 0 240 70" width="100%" height="65">
+                                <line x1="80" y1="58" x2="80" y2="14" stroke="#ef4444" stroke-width="3.5"/>
+                                <polygon points="80,8 75,18 85,18" fill="#ef4444"/>
+                                <line x1="80" y1="58" x2="175" y2="58" stroke="#2563eb" stroke-width="3.5"/>
+                                <polygon points="182,58 172,53 172,63" fill="#2563eb"/>
+                                <polyline points="80,45 93,45 93,58" fill="none" stroke="#475569" stroke-width="1.5"/>
+                                <text x="98" y="42" font-size="11" font-weight="bold" fill="#475569">90°</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Opuestos -->
+                    <div class="type-card">
+                        <div>
+                            <h3>5. Vectores Opuestos (<span class="vec">A</span> y −<span class="vec">A</span>)</h3>
+                            <p>Tienen exactamente el <strong>mismo módulo</strong> y dirección, pero <strong>sentido contrario</strong> (180°). Su suma es cero.</p>
+                        </div>
+                        <div class="type-svg-wrap">
+                            <svg viewBox="0 0 240 70" width="100%" height="65">
+                                <line x1="55" y1="23" x2="175" y2="23" stroke="#10b981" stroke-width="3.5"/>
+                                <polygon points="182,23 172,18 172,28" fill="#10b981"/>
+                                <text x="112" y="15" font-size="11" font-weight="bold" fill="#10b981">+A</text>
+                                <line x1="182" y1="48" x2="62" y2="48" stroke="#ef4444" stroke-width="3.5"/>
+                                <polygon points="55,48 65,43 65,53" fill="#ef4444"/>
+                                <text x="112" y="63" font-size="11" font-weight="bold" fill="#ef4444">−A</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Vector Unitario -->
+                    <div class="type-card">
+                        <div>
+                            <h3>6. Vector Unitario (û)</h3>
+                            <p>Es un vector cuyo <strong>módulo es igual a 1</strong> (|û| = 1). Sirve exclusivamente para indicar una dirección en el espacio.</p>
+                        </div>
+                        <div class="type-svg-wrap">
+                            <svg viewBox="0 0 240 70" width="100%" height="65">
+                                <line x1="40" y1="52" x2="195" y2="22" stroke="#cbd5e1" stroke-width="3"/>
+                                <line x1="40" y1="52" x2="92" y2="42" stroke="#8b5cf6" stroke-width="4"/>
+                                <polygon points="99,40 88,38 91,47" fill="#8b5cf6"/>
+                                <text x="62" y="32" font-size="12" font-weight="bold" fill="#8b5cf6">û (|û| = 1)</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulador Interactivo de Suma de Vectores -->
+                <div class="addition-lab">
+                    <h3 style="font-size: 1.25rem; color: var(--primary); margin-bottom: 0.3rem;">➕ Simulador Gráfico: Suma de Vectores (<span class="vec">R</span> = <span class="vec">A</span> + <span class="vec">B</span>)</h3>
+                    <p style="font-size: 0.93rem; color: var(--text-muted);">Elige el método geométrico y prueba distintos escenarios físicos para observar cómo se obtiene el vector resultante <span class="vec">R</span>:</p>
+
+                    <div class="addition-controls">
+                        <div class="control-cluster" id="method-buttons">
+                            <span style="font-size: 0.85rem; font-weight: 800; color: #334155;">Método:</span>
+                            <button class="add-btn active" data-method="polygon">Cola a Punta (Triángulo)</button>
+                            <button class="add-btn" data-method="parallelogram">Paralelogramo</button>
+                        </div>
+
+                        <div class="control-cluster" id="case-buttons">
+                            <span style="font-size: 0.85rem; font-weight: 800; color: #334155;">Caso Físico:</span>
+                            <button class="add-btn active" data-case="0">Ángulo Agudo</button>
+                            <button class="add-btn" data-case="1">Perpendiculares (90°)</button>
+                            <button class="add-btn" data-case="2">Misma Dirección</button>
+                            <button class="add-btn" data-case="3">Opuestos (Equilibrio)</button>
+                        </div>
+                    </div>
+
+                    <div class="addition-stage-grid">
+                        <div class="addition-canvas-box">
+                            <canvas id="additionCanvas" width="400" height="400" aria-label="Gráfico de suma vectorial"></canvas>
+                            <div class="legend-inline">
+                                <span style="color: #2563eb;">■ Vector <span class="vec">A</span></span>
+                                <span style="color: #f59e0b;">■ Vector <span class="vec">B</span></span>
+                                <span style="color: #10b981;">■ Resultante <span class="vec">R</span></span>
+                            </div>
+                        </div>
+
+                        <div class="addition-math-panel">
+                            <h4 style="color: var(--primary); margin-bottom: 0.75rem; font-size: 1.05rem;">Cálculo Analítico por Componentes</h4>
+                            <div class="step-box" style="border-left-color: #2563eb;">
+                                <strong>Vector <span class="vec">A</span>:</strong>
+                                <div class="step-formula" id="add-vec-a">A = (5, 1)</div>
+                            </div>
+                            <div class="step-box" style="border-left-color: #f59e0b;">
+                                <strong>Vector <span class="vec">B</span>:</strong>
+                                <div class="step-formula" id="add-vec-b">B = (2, 6)</div>
+                            </div>
+                            <div class="step-box" style="border-left-color: #10b981; background: #ecfdf5;">
+                                <strong>Suma por Componentes (<span class="vec">R</span> = <span class="vec">A</span> + <span class="vec">B</span>):</strong>
+                                <div class="step-formula" id="add-vec-r">Rₓ = 5 + 2 = 7 | Rᵧ = 1 + 6 = 7</div>
+                            </div>
+                            <div class="step-box" style="border-left-color: #8b5cf6;">
+                                <strong>Módulo y Ángulo Resultante:</strong>
+                                <div class="step-formula" id="add-vec-mag">|R| = √(7² + 7²) = 9.90 u | θ = 45.0°</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SECCIÓN 4: TEST DE EVALUACIÓN INTERACTIVO
+             ====================================================================== -->
+        <section id="sec-test" class="section-panel">
+            <div class="card">
+                <div class="quiz-header-bar">
+                    <div>
+                        <h2 class="section-title" style="margin-bottom: 0.15rem;">Test de Evaluación (8 Preguntas)</h2>
+                        <p style="font-size: 0.92rem; color: var(--text-muted);">Pon a prueba tus conocimientos sobre vectores 2D y recibe retroalimentación inmediata.</p>
+                    </div>
+                    <div class="quiz-score-pill" id="quiz-score-pill">Progreso: 0 / 8 • Aciertos: 0</div>
+                </div>
+
+                <div class="progress-container" style="margin-bottom: 1.5rem;">
+                    <div class="progress-fill" id="quiz-progress-fill"></div>
+                </div>
+
+                <!-- Contenedor de Preguntas -->
+                <div id="quiz-questions-container"></div>
+
+                <!-- Tarjeta de Resumen Final -->
+                <div class="final-summary-card" id="final-summary-card">
+                    <div id="final-medal" style="font-size: 2.5rem;">🏆</div>
+                    <div style="font-size: 1.1rem; font-weight: 700; opacity: 0.9;">¡Has completado la evaluación de Vectores 2D!</div>
+                    <div class="final-score-big" id="final-score-text">0 / 8</div>
+                    <p id="final-feedback-msg" style="max-width: 540px; margin: 0 auto; font-size: 1.05rem;"></p>
+                    <button class="btn-restart-quiz" id="btn-restart-quiz">
+                        🔄 Reiniciar Test (Orden Aleatorio)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Recurso Educativo Interactivo de Física 2D • Diseñado para estudiantes de secundaria
+    </footer>
+
+    <!-- ==========================================================================
+         LÓGICA DE LA APLICACIÓN (JAVASCRIPT PURO AUTOCONTENIDO)
+         ========================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* ----------------------------------------------------------------------
+               1. NAVEGACIÓN POR PESTAÑAS
+               ---------------------------------------------------------------------- */
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const sectionPanels = document.querySelectorAll('.section-panel');
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+
+                    tabButtons.forEach(b => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-selected', 'false');
+                    });
+                    sectionPanels.forEach(panel => panel.classList.remove('active'));
+
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-selected', 'true');
+                    document.getElementById(targetId).classList.add('active');
+
+                    // Redibujar canvases si la pestaña se vuelve visible
+                    if (targetId === 'sec-laboratorio') drawLabCanvas();
+                    if (targetId === 'sec-tipos') drawAdditionCanvas();
+                });
+            });
+
+            /* ----------------------------------------------------------------------
+               2. LABORATORIO INTERACTIVO 2D (CANVAS + CÁLCULOS EN TIEMPO REAL)
+               ---------------------------------------------------------------------- */
+            const canvas = document.getElementById('vectorCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let vx = 6;
+            let vy = 8;
+            // colorMode: 'none' (negro neutro), 'all' (todos), 'mod', 'vx', 'vy', 'dir'
+            let colorMode = 'none';
+            let isDragging = false;
+
+            const sliderVx = document.getElementById('slider-vx');
+            const sliderVy = document.getElementById('slider-vy');
+            const inputVx = document.getElementById('input-vx');
+            const inputVy = document.getElementById('input-vy');
+            const statusBadge = document.getElementById('lab-status-badge');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const presetBtns = document.querySelectorAll('#lab-presets .preset-btn');
+
+            function drawArrow(context, fromX, fromY, toX, toY, color, lineWidth = 3.5, headLen = 13) {
+                const dx = toX - fromX;
+                const dy = toY - fromY;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 2) return;
+
+                const angle = Math.atan2(dy, dx);
+                context.save();
+                context.strokeStyle = color;
+                context.fillStyle = color;
+                context.lineWidth = lineWidth;
+                context.lineCap = 'round';
+
+                // Línea principal recortada ligeramente para que la punta sea nítida
+                context.beginPath();
+                context.moveTo(fromX, fromY);
+                context.lineTo(toX - (headLen * 0.65) * Math.cos(angle), toY - (headLen * 0.65) * Math.sin(angle));
+                context.stroke();
+
+                // Punta de flecha
+                context.beginPath();
+                context.moveTo(toX, toY);
+                context.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+                context.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+                context.closePath();
+                context.fill();
+                context.restore();
+            }
+
+            function drawLabCanvas() {
+                const w = canvas.width;
+                const h = canvas.height;
+                const pad = 34;
+                const plotSize = w - 2 * pad;
+                const step = plotSize / 20; // Escala de -10 a +10 (20 unidades)
+                const cx = w / 2;
+                const cy = h / 2;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // 1. Cuadrícula de -10 a 10
+                ctx.lineWidth = 1;
+                ctx.font = '11px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                for (let i = -10; i <= 10; i++) {
+                    const pos = cx + i * step;
+                    // Líneas verticales
+                    ctx.strokeStyle = (i === 0) ? '#334155' : '#e2e8f0';
+                    ctx.lineWidth = (i === 0) ? 2 : 1;
+                    ctx.beginPath();
+                    ctx.moveTo(pos, pad);
+                    ctx.lineTo(pos, h - pad);
+                    ctx.stroke();
+
+                    // Líneas horizontales
+                    ctx.beginPath();
+                    ctx.moveTo(pad, pos);
+                    ctx.lineTo(w - pad, pos);
+                    ctx.stroke();
+
+                    // Números de escala cada 2 unidades
+                    if (i !== 0 && i % 2 === 0) {
+                        ctx.fillStyle = '#64748b';
+                        ctx.fillText(i.toString(), pos, cy + 14);
+                        ctx.fillText((-i).toString(), cx - 16, pos);
+                    }
+                }
+
+                // Etiquetas de los ejes X e Y
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 13px system-ui, sans-serif';
+                ctx.fillText('X', w - pad + 14, cy);
+                ctx.fillText('Y', cx, pad - 15);
+
+                const tipX = cx + vx * step;
+                const tipY = cy - vy * step;
+
+                const showVx  = (colorMode === 'all' || colorMode === 'vx');
+                const showVy  = (colorMode === 'all' || colorMode === 'vy');
+                const showDir = (colorMode === 'all' || colorMode === 'dir');
+                const showMod = (colorMode === 'all' || colorMode === 'mod');
+
+                // 2. Dirección (Ángulo θ)
+                if (showDir && (vx !== 0 || vy !== 0)) {
+                    let angleRad = Math.atan2(vy, vx);
+                    if (angleRad < 0) angleRad += 2 * Math.PI;
+                    const radius = 38;
+
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(139, 92, 246, 0.16)';
+                    ctx.strokeStyle = '#8b5cf6';
+                    ctx.lineWidth = 2.5;
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    // En canvas el eje Y va hacia abajo, por eso usamos -angleRad en sentido antihorario
+                    ctx.arc(cx, cy, radius, 0, -angleRad, true);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, -angleRad, true);
+                    ctx.stroke();
+
+                    const deg = (angleRad * 180 / Math.PI).toFixed(1);
+                    const midAng = -angleRad / 2;
+                    ctx.fillStyle = '#6d28d9';
+                    ctx.font = 'bold 12px system-ui, sans-serif';
+                    ctx.fillText(`θ=${deg}°`, cx + (radius + 24) * Math.cos(midAng), cy + (radius + 24) * Math.sin(midAng));
+                    ctx.restore();
+                }
+
+                // 3. Componente Horizontal Vx (Azul)
+                if (showVx && vx !== 0) {
+                    // Línea punteada vertical desde la punta al eje X
+                    ctx.save();
+                    ctx.setLineDash([5, 4]);
+                    ctx.strokeStyle = '#93c5fd';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(tipX, tipY);
+                    ctx.lineTo(tipX, cy);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    drawArrow(ctx, cx, cy, tipX, cy, '#2563eb', 3.5, 10);
+                    ctx.fillStyle = '#1d4ed8';
+                    ctx.font = 'bold 13px system-ui, sans-serif';
+                    ctx.fillText(`vₓ = ${vx}`, (cx + tipX) / 2, cy + (vy >= 0 ? 26 : -16));
+                }
+
+                // 4. Componente Vertical Vy (Rojo)
+                if (showVy && vy !== 0) {
+                    // Línea punteada horizontal desde la punta al eje Y
+                    ctx.save();
+                    ctx.setLineDash([5, 4]);
+                    ctx.strokeStyle = '#fca5a5';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(tipX, tipY);
+                    ctx.lineTo(cx, tipY);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Dibujamos Vy trasladada en el triángulo rectángulo (de (tipX, cy) a (tipX, tipY))
+                    drawArrow(ctx, tipX, cy, tipX, tipY, '#ef4444', 3.5, 10);
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 13px system-ui, sans-serif';
+                    const offsetX = vx >= 0 ? 28 : -28;
+                    ctx.fillText(`vᵧ = ${vy}`, tipX + offsetX, (cy + tipY) / 2);
+                }
+
+                // 5. Vector Resultante / Módulo (Negro en neutro, Verde Esmeralda al resaltar)
+                const vecColor = showMod ? '#10b981' : '#000000';
+                const originColor = (colorMode === 'all') ? '#f59e0b' : '#000000';
+
+                if (vx === 0 && vy === 0) {
+                    ctx.fillStyle = vecColor;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    drawArrow(ctx, cx, cy, tipX, tipY, vecColor, 4.5, 14);
+
+                    // Punto de origen
+                    ctx.fillStyle = originColor;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Etiqueta del vector cerca de la punta
+                    const mag = Math.hypot(vx, vy).toFixed(2);
+                    ctx.fillStyle = showMod ? '#047857' : '#000000';
+                    ctx.font = 'bold 13px system-ui, sans-serif';
+                    const labelText = showMod ? `|v| = ${mag}` : `v(${vx}, ${vy})`;
+                    ctx.fillText(labelText, tipX + (vx >= 0 ? 12 : -12), tipY + (vy >= 0 ? -16 : 20));
+                }
+
+                // Halo interactivo sutil en la punta para indicar que se puede arrastrar
+                ctx.save();
+                ctx.fillStyle = 'rgba(2, 132, 199, 0.15)';
+                ctx.beginPath();
+                ctx.arc(tipX, tipY, 13, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function updateMathPanel() {
+                const mag = Math.hypot(vx, vy);
+                const magStr = mag.toFixed(2);
+
+                let deg = 0;
+                let quadrantInfo = "Vector Nulo (sin dirección)";
+
+                if (vx !== 0 || vy !== 0) {
+                    let rad = Math.atan2(vy, vx);
+                    if (rad < 0) rad += 2 * Math.PI;
+                    deg = (rad * 180 / Math.PI);
+
+                    if (vx > 0 && vy > 0) quadrantInfo = "Cuadrante I";
+                    else if (vx < 0 && vy > 0) quadrantInfo = "Cuadrante II";
+                    else if (vx < 0 && vy < 0) quadrantInfo = "Cuadrante III";
+                    else if (vx > 0 && vy < 0) quadrantInfo = "Cuadrante IV";
+                    else if (vy === 0 && vx > 0) quadrantInfo = "Semieje +X";
+                    else if (vy === 0 && vx < 0) quadrantInfo = "Semieje −X";
+                    else if (vx === 0 && vy > 0) quadrantInfo = "Semieje +Y";
+                    else if (vx === 0 && vy < 0) quadrantInfo = "Semieje −Y";
+                }
+
+                const signY = vy >= 0 ? `+ ${vy}` : `− ${Math.abs(vy)}`;
+                document.getElementById('calc-coords').textContent = `v = (${vx}, ${vy}) = ${vx}î ${signY}ĵ`;
+
+                const sqX = vx * vx;
+                const sqY = vy * vy;
+                document.getElementById('calc-mod').textContent = `|v| = √((${vx})² + (${vy})²) = √(${sqX + sqY}) = ${magStr} u`;
+
+                if (vx === 0 && vy === 0) {
+                    document.getElementById('calc-dir').textContent = `θ = Indefinido (Vector Nulo)`;
+                } else {
+                    document.getElementById('calc-dir').textContent = `θ = ${deg.toFixed(2)}° (${quadrantInfo})`;
+                }
+
+                const radFinal = deg * Math.PI / 180;
+                const recX = (mag * Math.cos(radFinal)).toFixed(1);
+                const recY = (mag * Math.sin(radFinal)).toFixed(1);
+                document.getElementById('calc-trig').textContent =
+                    `vₓ = ${magStr}·cos(${deg.toFixed(1)}°) = ${recX}  |  vᵧ = ${magStr}·sen(${deg.toFixed(1)}°) = ${recY}`;
+
+                // Resaltar cajas matemáticas según el filtro activo
+                document.getElementById('box-mod').classList.toggle('hl-mod', colorMode === 'all' || colorMode === 'mod');
+                document.getElementById('box-dir').classList.toggle('hl-dir', colorMode === 'all' || colorMode === 'dir');
+                document.getElementById('box-trig').classList.toggle('hl-comp', colorMode === 'all' || colorMode === 'vx' || colorMode === 'vy');
+            }
+
+            function syncControlsAndRender() {
+                sliderVx.value = vx;
+                inputVx.value = vx;
+                sliderVy.value = vy;
+                inputVy.value = vy;
+
+                const statusMap = {
+                    none: 'Modo Neutro (Negro Sólido)',
+                    all:  'Todos los Elementos Coloreados',
+                    mod:  'Resaltando: Módulo |v| (Verde)',
+                    vx:   'Resaltando: Componente vₓ (Azul)',
+                    vy:   'Resaltando: Componente vᵧ (Rojo)',
+                    dir:  'Resaltando: Dirección θ (Morado)'
+                };
+                statusBadge.textContent = statusMap[colorMode];
+
+                filterBtns.forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-mode') === colorMode);
+                });
+
+                drawLabCanvas();
+                updateMathPanel();
+            }
+
+            function setLabColorMode(newMode) {
+                colorMode = newMode;
+                syncControlsAndRender();
+            }
+
+            // Botones principales de color
+            document.getElementById('btn-color-all').addEventListener('click', () => setLabColorMode('all'));
+            document.getElementById('btn-color-none').addEventListener('click', () => setLabColorMode('none'));
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.getAttribute('data-mode');
+                    setLabColorMode(colorMode === mode ? 'none' : mode);
+                });
+            });
+
+            // Casos físicos predefinidos (inician en neutro/negro al seleccionarlos)
+            presetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    presetBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    vx = parseInt(btn.getAttribute('data-vx'), 10);
+                    vy = parseInt(btn.getAttribute('data-vy'), 10);
+                    colorMode = 'none';
+                    syncControlsAndRender();
+                });
+            });
+
+            // Sliders e Inputs numéricos
+            function clampCoord(val) {
+                if (isNaN(val)) return 0;
+                return Math.max(-10, Math.min(10, Math.round(val)));
+            }
+
+            sliderVx.addEventListener('input', (e) => {
+                vx = clampCoord(parseInt(e.target.value, 10));
+                syncControlsAndRender();
+            });
+            inputVx.addEventListener('change', (e) => {
+                vx = clampCoord(parseInt(e.target.value, 10));
+                syncControlsAndRender();
+            });
+
+            sliderVy.addEventListener('input', (e) => {
+                vy = clampCoord(parseInt(e.target.value, 10));
+                syncControlsAndRender();
+            });
+            inputVy.addEventListener('change', (e) => {
+                vy = clampCoord(parseInt(e.target.value, 10));
+                syncControlsAndRender();
+            });
+
+            // Arrastre directo con mouse y pantalla táctil sobre el Canvas
+            function updateVectorFromPointer(clientX, clientY) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+
+                const canvasX = (clientX - rect.left) * scaleX;
+                const canvasY = (clientY - rect.top) * scaleY;
+
+                const pad = 34;
+                const step = (canvas.width - 2 * pad) / 20;
+                const cx = canvas.width / 2;
+                const cy = canvas.height / 2;
+
+                const rawVx = (canvasX - cx) / step;
+                const rawVy = (cy - canvasY) / step;
+
+                vx = clampCoord(rawVx);
+                vy = clampCoord(rawVy);
+                syncControlsAndRender();
+            }
+
+            canvas.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                canvas.setPointerCapture(e.pointerId);
+                updateVectorFromPointer(e.clientX, e.clientY);
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                updateVectorFromPointer(e.clientX, e.clientY);
+            });
+
+            canvas.addEventListener('pointerup', (e) => {
+                isDragging = false;
+                canvas.releasePointerCapture(e.pointerId);
+            });
+
+            // Inicializar Laboratorio 2D
+            syncControlsAndRender();
+
+            /* ----------------------------------------------------------------------
+               3. SIMULADOR INTERACTIVO DE SUMA DE VECTORES (R = A + B)
+               ---------------------------------------------------------------------- */
+            const addCanvas = document.getElementById('additionCanvas');
+            const addCtx = addCanvas.getContext('2d');
+
+            const additionCases = [
+                { name: "Ángulo Agudo",        ax: 5, ay: 1, bx: 2, by: 6 },
+                { name: "Perpendiculares 90°", ax: 6, ay: 0, bx: 0, by: 8 },
+                { name: "Misma Dirección",     ax: 4, ay: 3, bx: 4, by: 3 },
+                { name: "Opuestos Equilibrio", ax: 6, ay: 4, bx: -6, by: -4 }
+            ];
+
+            let currentMethod = 'polygon'; // 'polygon' | 'parallelogram'
+            let currentCaseIdx = 0;
+
+            function drawAdditionCanvas() {
+                const w = addCanvas.width;
+                const h = addCanvas.height;
+                const pad = 28;
+                const step = (w - 2 * pad) / 20; // -10 a +10
+                const cx = w / 2;
+                const cy = h / 2;
+
+                const c = additionCases[currentCaseIdx];
+                const rx = c.ax + c.bx;
+                const ry = c.ay + c.by;
+
+                addCtx.clearRect(0, 0, w, h);
+
+                // Cuadrícula
+                for (let i = -10; i <= 10; i++) {
+                    const pos = cx + i * step;
+                    addCtx.strokeStyle = (i === 0) ? '#475569' : '#e2e8f0';
+                    addCtx.lineWidth = (i === 0) ? 1.8 : 1;
+
+                    addCtx.beginPath();
+                    addCtx.moveTo(pos, pad);
+                    addCtx.lineTo(pos, h - pad);
+                    addCtx.stroke();
+
+                    addCtx.beginPath();
+                    addCtx.moveTo(pad, pos);
+                    addCtx.lineTo(w - pad, pos);
+                    addCtx.stroke();
+                }
+
+                const axPx = cx + c.ax * step;
+                const ayPx = cy - c.ay * step;
+                const bxPx = cx + c.bx * step;
+                const byPx = cy - c.by * step;
+                const rxPx = cx + rx * step;
+                const ryPx = cy - ry * step;
+
+                // Dibujar Vector A desde el origen
+                drawArrow(addCtx, cx, cy, axPx, ayPx, '#2563eb', 3.5, 11);
+
+                if (currentMethod === 'polygon') {
+                    // Método Cola a Punta: B nace en la punta de A
+                    drawArrow(addCtx, axPx, ayPx, rxPx, ryPx, '#f59e0b', 3.5, 11);
+                } else {
+                    // Método del Paralelogramo: B nace en el origen y se trazan paralelas punteadas
+                    drawArrow(addCtx, cx, cy, bxPx, byPx, '#f59e0b', 3.5, 11);
+
+                    addCtx.save();
+                    addCtx.setLineDash([5, 4]);
+                    addCtx.strokeStyle = '#94a3b8';
+                    addCtx.lineWidth = 1.8;
+
+                    addCtx.beginPath();
+                    addCtx.moveTo(axPx, ayPx);
+                    addCtx.lineTo(rxPx, ryPx);
+                    addCtx.stroke();
+
+                    addCtx.beginPath();
+                    addCtx.moveTo(bxPx, byPx);
+                    addCtx.lineTo(rxPx, ryPx);
+                    addCtx.stroke();
+                    addCtx.restore();
+                }
+
+                // Vector Resultante R (Verde Esmeralda)
+                if (rx === 0 && ry === 0) {
+                    addCtx.fillStyle = '#10b981';
+                    addCtx.beginPath();
+                    addCtx.arc(cx, cy, 7, 0, Math.PI * 2);
+                    addCtx.fill();
+                    addCtx.font = 'bold 12px system-ui, sans-serif';
+                    addCtx.fillText('R = (0, 0) Equilibrio', cx + 12, cy - 12);
+                } else {
+                    drawArrow(addCtx, cx, cy, rxPx, ryPx, '#10b981', 4.2, 13);
+                    addCtx.fillStyle = '#047857';
+                    addCtx.font = 'bold 13px system-ui, sans-serif';
+                    addCtx.fillText(`R(${rx}, ${ry})`, rxPx + 10, ryPx - 10);
+                }
+
+                // Actualizar panel analítico
+                document.getElementById('add-vec-a').textContent = `A = (${c.ax}, ${c.ay})`;
+                document.getElementById('add-vec-b').textContent = `B = (${c.bx}, ${c.by})`;
+                document.getElementById('add-vec-r').textContent =
+                    `Rₓ = ${c.ax} + (${c.bx}) = ${rx}  |  Rᵧ = ${c.ay} + (${c.by}) = ${ry}`;
+
+                const rMag = Math.hypot(rx, ry).toFixed(2);
+                if (rx === 0 && ry === 0) {
+                    document.getElementById('add-vec-mag').textContent = `|R| = 0.00 u (Fuerzas en equilibrio)`;
+                } else {
+                    let rDeg = Math.atan2(ry, rx) * 180 / Math.PI;
+                    if (rDeg < 0) rDeg += 360;
+                    document.getElementById('add-vec-mag').textContent = `|R| = √(${rx}² + ${ry}²) = ${rMag} u  |  θ = ${rDeg.toFixed(1)}°`;
+                }
+            }
+
+            document.querySelectorAll('#method-buttons .add-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#method-buttons .add-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentMethod = btn.getAttribute('data-method');
+                    drawAdditionCanvas();
+                });
+            });
+
+            document.querySelectorAll('#case-buttons .add-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#case-buttons .add-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentCaseIdx = parseInt(btn.getAttribute('data-case'), 10);
+                    drawAdditionCanvas();
+                });
+            });
+
+            drawAdditionCanvas();
+
+            /* ----------------------------------------------------------------------
+               4. TEST DE EVALUACIÓN INTERACTIVO (8 PREGUNTAS CON RETROALIMENTACIÓN)
+               ---------------------------------------------------------------------- */
+            const quizBank = [
+                {
+                    topic: "Escalares vs. Vectores",
+                    question: "¿Cuál de las siguientes magnitudes físicas es exclusivamente <strong>vectorial</strong>?",
+                    options: [
+                        "La temperatura ambiente de un laboratorio (22 °C)",
+                        "La masa de un bloque de hierro (15 kg)",
+                        "La fuerza aplicada para empujar un automóvil hacia el Este (450 N)",
+                        "El tiempo que tarda un atleta en correr 100 metros (11.2 s)"
+                    ],
+                    correctIndex: 2,
+                    explanation: "La fuerza requiere magnitud (450 N), dirección y sentido (hacia el Este) para quedar definida. La temperatura, la masa y el tiempo son magnitudes escalares."
+                },
+                {
+                    topic: "Cálculo de Módulo (Pitágoras)",
+                    question: 'Un vector velocidad tiene componentes <span class="math-inline">v<sub>x</sub> = 3 m/s</span> y <span class="math-inline">v<sub>y</sub> = 4 m/s</span>. ¿Cuál es el valor de su <strong>módulo</strong>?',
+                    options: [
+                        "7 m/s",
+                        "5 m/s",
+                        "12 m/s",
+                        "1 m/s"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Aplicando el Teorema de Pitágoras: |v| = √(3² + 4²) = √(9 + 16) = √25 = 5 m/s."
+                },
+                {
+                    topic: "Cálculo de Módulo (Pitágoras)",
+                    question: 'Calcula la magnitud del vector fuerza <span class="math-inline">F = (−6, 8) N</span>:',
+                    options: [
+                        "2 N",
+                        "14 N",
+                        "10 N",
+                        "48 N"
+                    ],
+                    correctIndex: 2,
+                    explanation: "Al elevar al cuadrado una componente negativa el resultado es positivo: |F| = √((−6)² + 8²) = √(36 + 64) = √100 = 10 N."
+                },
+                {
+                    topic: "Componentes Rectangulares",
+                    question: 'Si un vector <span class="vec">v</span> tiene módulo <span class="math-inline">10 u</span> y forma un ángulo de <span class="math-inline">0°</span> (apunta totalmente hacia el semieje +X), ¿cuáles son sus componentes <span class="math-inline">(v<sub>x</sub>, v<sub>y</sub>)</span>?',
+                    options: [
+                        "(0, 10)",
+                        "(10, 10)",
+                        "(10, 0)",
+                        "(−10, 0)"
+                    ],
+                    correctIndex: 2,
+                    explanation: "Al apuntar horizontalmente hacia la derecha, toda su magnitud está en el eje X: vₓ = 10·cos(0°) = 10 y vᵧ = 10·sen(0°) = 0."
+                },
+                {
+                    topic: "Cuadrantes y Signos",
+                    question: '¿En qué cuadrante del plano cartesiano se ubica un vector cuyas componentes son <span class="math-inline">v<sub>x</sub> = −5</span> y <span class="math-inline">v<sub>y</sub> = −9</span>?',
+                    options: [
+                        "Primer Cuadrante (I)",
+                        "Segundo Cuadrante (II)",
+                        "Tercer Cuadrante (III)",
+                        "Cuarto Cuadrante (IV)"
+                    ],
+                    correctIndex: 2,
+                    explanation: "Cuando tanto la coordenada horizontal (X) como la vertical (Y) son negativas, el vector se encuentra en el Tercer Cuadrante (entre 180° y 270°)."
+                },
+                {
+                    topic: "Vectores Opuestos",
+                    question: 'Dado el vector <span class="math-inline">A = (4, −7)</span>, ¿cuál es su <strong>vector opuesto</strong> <span class="math-inline">−A</span>?',
+                    options: [
+                        "(4, 7)",
+                        "(−4, 7)",
+                        "(−7, 4)",
+                        "(−4, −7)"
+                    ],
+                    correctIndex: 1,
+                    explanation: "El vector opuesto −A conserva el mismo módulo y dirección, pero invierte el signo de ambas componentes: −(4, −7) = (−4, 7)."
+                },
+                {
+                    topic: "Suma de Vectores",
+                    question: 'Si sumamos los vectores <span class="math-inline">A = (3, 5)</span> y <span class="math-inline">B = (4, −2)</span>, ¿cuál es el vector resultante <span class="math-inline">R = A + B</span>?',
+                    options: [
+                        "(7, 3)",
+                        "(−1, 7)",
+                        "(7, 7)",
+                        "(12, −10)"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Se suman las componentes homólogas: Rₓ = 3 + 4 = 7 y Rᵧ = 5 + (−2) = 3, obteniendo R = (7, 3)."
+                },
+                {
+                    topic: "Vector Unitario",
+                    question: "¿Cuál es la característica principal que define a todo <strong>vector unitario</strong>?",
+                    options: [
+                        "Siempre apunta hacia el norte",
+                        "Su módulo o magnitud es exactamente igual a 1",
+                        "Sus dos componentes siempre valen 1",
+                        "No tiene sentido ni dirección"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Por definición, un vector unitario tiene módulo igual a la unidad (|û| = 1) y se utiliza para señalar una dirección específica."
+                }
+            ];
+
+            let shuffledQuestions = [];
+            let answeredCount = 0;
+            let correctCount = 0;
+
+            const quizContainer = document.getElementById('quiz-questions-container');
+            const scorePill = document.getElementById('quiz-score-pill');
+            const progressFill = document.getElementById('quiz-progress-fill');
+            const finalCard = document.getElementById('final-summary-card');
+            const finalScoreText = document.getElementById('final-score-text');
+            const finalFeedbackMsg = document.getElementById('final-feedback-msg');
+            const finalMedal = document.getElementById('final-medal');
+
+            function shuffleArray(array) {
+                const arr = [...array];
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            function initQuiz() {
+                shuffledQuestions = shuffleArray(quizBank);
+                answeredCount = 0;
+                correctCount = 0;
+                finalCard.classList.remove('show');
+                updateQuizHeader();
+                renderQuizQuestions();
+            }
+
+            function updateQuizHeader() {
+                const total = shuffledQuestions.length;
+                scorePill.textContent = `Progreso: ${answeredCount} / ${total} • Aciertos: ${correctCount}`;
+                progressFill.style.width = `${(answeredCount / total) * 100}%`;
+            }
+
+            function renderQuizQuestions() {
+                quizContainer.innerHTML = '';
+                const letters = ['A', 'B', 'C', 'D'];
+
+                shuffledQuestions.forEach((q, qIndex) => {
+                    const card = document.createElement('div');
+                    card.className = 'question-card';
+
+                    const optionsHtml = q.options.map((opt, optIdx) => `
+                        <button class="option-btn" data-q="${qIndex}" data-opt="${optIdx}">
+                            <span class="option-letter">${letters[optIdx]}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `).join('');
+
+                    card.innerHTML = `
+                        <div class="question-meta">Pregunta ${qIndex + 1} de ${shuffledQuestions.length} • ${q.topic}</div>
+                        <div class="question-text">${q.question}</div>
+                        <div class="options-list" id="opts-${qIndex}">
+                            ${optionsHtml}
+                        </div>
+                        <div class="feedback-box" id="fb-${qIndex}"></div>
+                    `;
+
+                    quizContainer.appendChild(card);
+                });
+
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.addEventListener('click', handleOptionClick);
+                });
+            }
+
+            function handleOptionClick(e) {
+                const clickedBtn = e.currentTarget;
+                const qIdx = parseInt(clickedBtn.getAttribute('data-q'), 10);
+                const selectedOpt = parseInt(clickedBtn.getAttribute('data-opt'), 10);
+                const questionObj = shuffledQuestions[qIdx];
+
+                const optsContainer = document.getElementById(`opts-${qIdx}`);
+                const allBtns = optsContainer.querySelectorAll('.option-btn');
+                const feedbackBox = document.getElementById(`fb-${qIdx}`);
+
+                allBtns.forEach(b => b.disabled = true);
+
+                const isCorrect = selectedOpt === questionObj.correctIndex;
+                answeredCount++;
+
+                if (isCorrect) {
+                    correctCount++;
+                    clickedBtn.classList.add('correct');
+                    feedbackBox.className = 'feedback-box show ok';
+                    feedbackBox.innerHTML = `<strong>✅ ¡Correcto!</strong> ${questionObj.explanation}`;
+                } else {
+                    clickedBtn.classList.add('incorrect');
+                    allBtns[questionObj.correctIndex].classList.add('correct');
+                    feedbackBox.className = 'feedback-box show fail';
+                    feedbackBox.innerHTML = `<strong>❌ Respuesta incorrecta.</strong> ${questionObj.explanation}`;
+                }
+
+                updateQuizHeader();
+
+                if (answeredCount === shuffledQuestions.length) {
+                    showFinalResults();
+                }
+            }
+
+            function showFinalResults() {
+                finalScoreText.textContent = `${correctCount} / ${shuffledQuestions.length}`;
+
+                if (correctCount === 8) {
+                    finalMedal.textContent = "🥇";
+                    finalFeedbackMsg.textContent = "¡Puntaje perfecto! Dominas por completo los conceptos, componentes y operaciones con vectores en 2D.";
+                } else if (correctCount >= 6) {
+                    finalMedal.textContent = "🥈";
+                    finalFeedbackMsg.textContent = "¡Excelente desempeño! Comprendes muy bien el tema. Revisa las explicaciones de las preguntas falladas para llegar al 100%.";
+                } else if (correctCount >= 4) {
+                    finalMedal.textContent = "🥉";
+                    finalFeedbackMsg.textContent = "¡Buen progreso! Te sugerimos experimentar un poco más en el Laboratorio Vector 2D y volver a intentarlo.";
+                } else {
+                    finalMedal.textContent = "🧭";
+                    finalFeedbackMsg.textContent = "¡Sigue practicando! Repasa la pestaña 1 y juega con los controles de colores del Laboratorio 2D antes de repetir el test.";
+                }
+
+                finalCard.classList.add('show');
+                finalCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            document.getElementById('btn-restart-quiz').addEventListener('click', () => {
+                initQuiz();
+                document.getElementById('sec-test').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // Inicializar el cuestionario
+            initQuiz();
+        });
+    </script>
+</body>
+</html>
