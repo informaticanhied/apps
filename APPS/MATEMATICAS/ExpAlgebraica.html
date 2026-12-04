@@ -1,1 +1,1799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álgebra Visual - Expresiones Algebraicas</title>
+    <style>
+        /* ==========================================================================
+           VARIABLES DE DISEÑO Y PALETA DE COLORES (SIN DEPENDENCIAS EXTERNAS)
+           ========================================================================== */
+        :root {
+            --bg-body: #f4f7fb;
+            --bg-card: #ffffff;
+            --bg-subtle: #eef2f7;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
 
+            /* Colores institucionales / UI */
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #dbeafe;
+            --accent: #0ea5e9;
+
+            /* Colores Semánticos para los Elementos Algebraicos */
+            --color-signo: #ef4444;       /* Rojo vibrante */
+            --bg-signo: #fee2e2;
+            --color-coef: #2563eb;        /* Azul intenso */
+            --bg-coef: #dbeafe;
+            --color-base: #10b981;        /* Verde esmeralda */
+            --bg-base: #d1fae5;
+            --color-exp: #8b5cf6;         /* Morado eléctrico */
+            --bg-exp: #ede9fe;
+
+            /* Estados del Test */
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --error: #dc2626;
+            --error-bg: #fee2e2;
+
+            /* Tipografía y Espaciado */
+            --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-math: 'Cambria Math', 'Times New Roman', Georgia, serif;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ==========================================================================
+           RESET Y ESTILOS BASE
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==========================================================================
+           ENCABEZADO Y NAVEGACIÓN POR PESTAÑAS
+           ========================================================================== */
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            padding: 1.5rem 1rem 2.2rem;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 0.25rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        header h1 {
+            font-size: clamp(1.6rem, 4vw, 2.3rem);
+            font-weight: 800;
+            margin-bottom: 0.35rem;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
+            opacity: 0.92;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .nav-container {
+            max-width: 1050px;
+            width: 94%;
+            margin: -1.4rem auto 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .tabs-nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            background: var(--bg-card);
+            padding: 0.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 0.85rem 0.75rem;
+            border-radius: var(--radius-md);
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            text-align: center;
+        }
+
+        .tab-btn .tab-num {
+            font-size: 0.75rem;
+            padding: 0.1rem 0.5rem;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .tab-btn.active .tab-num {
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        /* ==========================================================================
+           CONTENEDOR PRINCIPAL Y SECCIONES
+           ========================================================================== */
+        main {
+            max-width: 1050px;
+            width: 94%;
+            margin: 0 auto 3rem;
+            flex: 1;
+        }
+
+        .section-panel {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+
+        .section-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 1: CONCEPTO Y ELEMENTOS
+           ========================================================================== */
+        .concept-highlight {
+            background: linear-gradient(to right, #eff6ff, #f8fafc);
+            border-left: 5px solid var(--primary);
+            padding: 1.25rem 1.5rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1.75rem;
+            font-size: 1.05rem;
+        }
+
+        .translation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .translation-item {
+            background: var(--bg-subtle);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.2rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .lang-common {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        .lang-algebra {
+            font-family: var(--font-math);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--primary);
+            background: #ffffff;
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            border: 1px dashed #93c5fd;
+        }
+
+        /* Tarjetas de los 4 elementos */
+        .elements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.1rem;
+        }
+
+        .element-card {
+            border-radius: var(--radius-md);
+            padding: 1.35rem;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .element-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .el-signo { background: var(--bg-signo); border-color: #fca5a5; }
+        .el-coef  { background: var(--bg-coef);  border-color: #93c5fd; }
+        .el-base  { background: var(--bg-base);  border-color: #6ee7b7; }
+        .el-exp   { background: var(--bg-exp);   border-color: #c4b5fd; }
+
+        .element-badge {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            color: white;
+            margin-bottom: 0.75rem;
+        }
+
+        .el-signo .element-badge { background: var(--color-signo); }
+        .el-coef .element-badge  { background: var(--color-coef); }
+        .el-base .element-badge  { background: var(--color-base); }
+        .el-exp .element-badge   { background: var(--color-exp); }
+
+        .element-example {
+            font-family: var(--font-math);
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.4rem 0;
+            color: #0f172a;
+        }
+
+        .element-card p {
+            font-size: 0.92rem;
+            color: #334155;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 2: LABORATORIO INTERACTIVO (ANATOMÍA DE UN BINOMIO)
+           ========================================================================== */
+        .lab-selector-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .lab-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .preset-btn {
+            background: var(--bg-subtle);
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.45rem 0.9rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-math);
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .preset-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .preset-btn.active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Escenario del Binomio */
+        .binomial-stage {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 2.8rem 1rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .stage-status {
+            position: absolute;
+            top: 0.85rem;
+            right: 1rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .binomial-display {
+            font-family: var(--font-math);
+            font-size: clamp(3rem, 8vw, 5.2rem);
+            font-weight: 700;
+            letter-spacing: 2px;
+            user-select: none;
+            display: inline-flex;
+            align-items: baseline;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Tokens individuales dentro del binomio */
+        .alg-token {
+            color: #000000; /* NEGRO SÓLIDO INICIAL OBLIGATORIO */
+            transition: color 0.35s ease, background-color 0.35s ease, transform 0.2s ease;
+            padding: 0 3px;
+            border-radius: 8px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .alg-token:hover {
+            transform: scale(1.08);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .alg-token sup {
+            font-size: 0.55em;
+            vertical-align: super;
+            line-height: 0;
+        }
+
+        .term-spacer {
+            width: 0.45em;
+            display: inline-block;
+        }
+
+        /* Clases de color activadas dinámicamente */
+        .color-active-signo { color: var(--color-signo) !important; background-color: var(--bg-signo); }
+        .color-active-coef  { color: var(--color-coef) !important;  background-color: var(--bg-coef); }
+        .color-active-base  { color: var(--color-base) !important;  background-color: var(--bg-base); }
+        .color-active-exp   { color: var(--color-exp) !important;   background-color: var(--bg-exp); }
+
+        /* Controles principales del laboratorio */
+        .lab-main-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.85rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .btn-action {
+            border: none;
+            padding: 0.85rem 1.5rem;
+            border-radius: var(--radius-md);
+            font-family: var(--font-sans);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-colorize {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-colorize:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+        }
+
+        .btn-reset-black {
+            background: #1e293b;
+            color: white;
+        }
+
+        .btn-reset-black:hover {
+            background: #0f172a;
+        }
+
+        /* Filtros por categoría individual */
+        .category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            background: white;
+            border: 2px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .filter-btn[data-cat="signo"].active { border-color: var(--color-signo); background: var(--bg-signo); color: var(--color-signo); }
+        .filter-btn[data-cat="coef"].active  { border-color: var(--color-coef);  background: var(--bg-coef);  color: var(--color-coef); }
+        .filter-btn[data-cat="base"].active  { border-color: var(--color-base);  background: var(--bg-base);  color: var(--color-base); }
+        .filter-btn[data-cat="exp"].active   { border-color: var(--color-exp);   background: var(--bg-exp);   color: var(--color-exp); }
+
+        /* Leyenda y panel de inspección */
+        .inspector-box {
+            background: var(--bg-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            margin-bottom: 1.25rem;
+            min-height: 82px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .inspector-title {
+            font-weight: 800;
+            font-size: 1.05rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .inspector-desc {
+            font-size: 0.94rem;
+            color: var(--text-muted);
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .legend-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .legend-card:hover {
+            border-color: #94a3b8;
+            transform: translateY(-2px);
+        }
+
+        .legend-swatch {
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 3: CLASIFICACIÓN DE EXPRESIONES ALGEBRAICAS
+           ========================================================================== */
+        .classification-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .class-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.35rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: var(--transition);
+        }
+
+        .class-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .class-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .class-name {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .term-count-pill {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+        }
+
+        .class-example-box {
+            font-family: var(--font-math);
+            font-size: 1.55rem;
+            font-weight: 700;
+            background: var(--bg-subtle);
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            margin: 0.85rem 0;
+            color: #0f172a;
+        }
+
+        /* Separador interactivo de términos */
+        .splitter-box {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            border: 2px solid #bfdbfe;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        .splitter-examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin: 1rem 0 1.25rem;
+        }
+
+        .split-select-btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-math);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .split-select-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .splitter-stage {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 1.75rem 1rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .terms-wrapper {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            font-family: var(--font-math);
+            font-size: clamp(1.7rem, 4.5vw, 2.5rem);
+            font-weight: 700;
+            transition: gap 0.4s ease;
+        }
+
+        .terms-wrapper.separated {
+            gap: 1.15rem;
+        }
+
+        .term-block {
+            padding: 0.3rem 0.65rem;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .terms-wrapper.separated .term-block {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+        }
+
+        .term-label {
+            display: none;
+            font-family: var(--font-sans);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            margin-top: 0.25rem;
+        }
+
+        .terms-wrapper.separated .term-label {
+            display: block;
+        }
+
+        .splitter-result-banner {
+            margin-top: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.05rem;
+            min-height: 1.6rem;
+        }
+
+        /* ==========================================================================
+           SECCIÓN 4: TEST DE EVALUACIÓN INTERACTIVO
+           ========================================================================== */
+        .quiz-header-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .progress-container {
+            flex: 1;
+            min-width: 200px;
+            background: var(--bg-subtle);
+            height: 12px;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #10b981);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .quiz-score-pill {
+            font-weight: 800;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+        }
+
+        .question-card {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.4rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .question-meta {
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 0.4rem;
+        }
+
+        .question-text {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+        }
+
+        .math-inline {
+            font-family: var(--font-math);
+            font-size: 1.25em;
+            background: #ffffff;
+            padding: 0.1rem 0.45rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            display: inline-block;
+        }
+
+        .options-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.65rem;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem 1rem;
+            text-align: left;
+            font-family: var(--font-sans);
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct {
+            background: var(--success-bg);
+            border-color: var(--success);
+            color: #14532d;
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--success);
+            color: white;
+        }
+
+        .option-btn.incorrect {
+            background: var(--error-bg);
+            border-color: var(--error);
+            color: #7f1d1d;
+        }
+
+        .option-btn.incorrect .option-letter {
+            background: var(--error);
+            color: white;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .feedback-box {
+            margin-top: 0.9rem;
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.93rem;
+            display: none;
+        }
+
+        .feedback-box.show {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .feedback-box.ok {
+            background: #dcfce7;
+            border-left: 4px solid var(--success);
+            color: #14532d;
+        }
+
+        .feedback-box.fail {
+            background: #fee2e2;
+            border-left: 4px solid var(--error);
+            color: #7f1d1d;
+        }
+
+        .final-summary-card {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .final-summary-card.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .final-score-big {
+            font-size: 3rem;
+            font-weight: 900;
+            margin: 0.5rem 0;
+        }
+
+        .btn-restart-quiz {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 0.85rem 1.75rem;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: var(--transition);
+        }
+
+        .btn-restart-quiz:hover {
+            transform: scale(1.04);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ==========================================================================
+           PIE DE PÁGINA Y RESPONSIVIDAD
+           ========================================================================== */
+        footer {
+            text-align: center;
+            padding: 1.25rem;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        @media (max-width: 720px) {
+            .tabs-nav {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .card {
+                padding: 1.25rem;
+            }
+            .binomial-stage {
+                padding: 2.5rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ENCABEZADO PRINCIPAL -->
+    <header>
+        <div class="header-badge">Matemáticas • Secundaria</div>
+        <h1>Expresiones Algebraicas</h1>
+        <p>Aprende a leer, descomponer y clasificar el lenguaje del álgebra de forma visual e interactiva.</p>
+    </header>
+
+    <!-- NAVEGACIÓN POR PESTAÑAS -->
+    <div class="nav-container">
+        <nav class="tabs-nav" role="tablist" aria-label="Secciones de aprendizaje">
+            <button class="tab-btn active" data-target="sec-concepto" role="tab" aria-selected="true">
+                <span class="tab-num">1. Teoría</span>
+                <span>¿Qué es y Elementos?</span>
+            </button>
+            <button class="tab-btn" data-target="sec-laboratorio" role="tab" aria-selected="false">
+                <span class="tab-num">2. Práctica</span>
+                <span>Laboratorio Binomio</span>
+            </button>
+            <button class="tab-btn" data-target="sec-clasificacion" role="tab" aria-selected="false">
+                <span class="tab-num">3. Tipos</span>
+                <span>Clasificación</span>
+            </button>
+            <button class="tab-btn" data-target="sec-test" role="tab" aria-selected="false">
+                <span class="tab-num">4. Quiz</span>
+                <span>Test de Evaluación</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+
+        <!-- ======================================================================
+             SECCIÓN 1: ¿QUÉ ES UNA EXPRESIÓN ALGEBRAICA?
+             ====================================================================== -->
+        <section id="sec-concepto" class="section-panel active">
+            <div class="card">
+                <h2 class="section-title">¿Qué es una Expresión Algebraica?</h2>
+                <p class="section-subtitle">El puente entre las palabras de todos los días y las fórmulas matemáticas.</p>
+
+                <div class="concept-highlight">
+                    Una <strong>expresión algebraica</strong> es una combinación de <strong>números</strong> (valores conocidos o constantes) y <strong>letras</strong> (valores desconocidos o variables), unidos mediante operaciones matemáticas como suma (+), resta (−), multiplicación, división o potencias.
+                </div>
+
+                <h3 style="margin-bottom: 0.85rem; font-size: 1.15rem;">Del lenguaje común al lenguaje algebraico</h3>
+                <div class="translation-grid">
+                    <div class="translation-item">
+                        <span class="lang-common">"El doble de la edad de Carlos"</span>
+                        <div class="lang-algebra">2x</div>
+                    </div>
+                    <div class="translation-item">
+                        <span class="lang-common">"El precio de una camisa más $5 de envío"</span>
+                        <div class="lang-algebra">p + 5</div>
+                    </div>
+                    <div class="translation-item">
+                        <span class="lang-common">"El área de un cuadrado de lado L"</span>
+                        <div class="lang-algebra">L<sup>2</sup></div>
+                    </div>
+                    <div class="translation-item">
+                        <span class="lang-common">"Tres veces un número disminuido en cuatro"</span>
+                        <div class="lang-algebra">3n − 4</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">Los 4 Elementos de un Término Algebraico</h2>
+                <p class="section-subtitle">Todo término algebraico (como <strong>−7x<sup>4</sup></strong>) está formado por cuatro piezas clave:</p>
+
+                <div class="elements-grid">
+                    <!-- Signo -->
+                    <div class="element-card el-signo">
+                        <span class="element-badge">1. Signo</span>
+                        <div class="element-example" style="color: var(--color-signo);">+  o  −</div>
+                        <p>Indica si el término es <strong>positivo</strong> o <strong>negativo</strong>. Si el primer término no tiene signo escrito, se entiende que es positivo (+).</p>
+                    </div>
+
+                    <!-- Coeficiente -->
+                    <div class="element-card el-coef">
+                        <span class="element-badge">2. Coeficiente</span>
+                        <div class="element-example" style="color: var(--color-coef);">7</div>
+                        <p>Es el <strong>número grande</strong> que multiplica a la letra. Si una letra aparece sola (como <em>x</em>), su coeficiente invisible es <strong>1</strong>.</p>
+                    </div>
+
+                    <!-- Base / Parte Literal -->
+                    <div class="element-card el-base">
+                        <span class="element-badge">3. Base (Variable)</span>
+                        <div class="element-example" style="color: var(--color-base);">x, y, a</div>
+                        <p>También llamada <strong>parte literal</strong> o incógnita. Es la letra que representa un valor desconocido o que puede cambiar.</p>
+                    </div>
+
+                    <!-- Exponente -->
+                    <div class="element-card el-exp">
+                        <span class="element-badge">4. Exponente</span>
+                        <div class="element-example" style="color: var(--color-exp);">x<sup>4</sup></div>
+                        <p>Es el <strong>número pequeño</strong> arriba a la derecha de la base. Indica cuántas veces se multiplica la base por sí misma. Si no se ve, vale <strong>1</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SECCIÓN 2: LABORATORIO INTERACTIVO (ANATOMÍA DE UN BINOMIO)
+             ====================================================================== -->
+        <section id="sec-laboratorio" class="section-panel">
+            <div class="card">
+                <h2 class="section-title">Laboratorio Interactivo: Anatomía de un Binomio</h2>
+                <p class="section-subtitle">Observa el binomio en color negro neutro y usa los botones para revelar sus componentes por colores o haz clic sobre cualquier parte.</p>
+
+                <!-- Selector de ejemplos -->
+                <div class="lab-selector-bar">
+                    <span style="font-weight: 700; font-size: 0.92rem; color: var(--text-muted);">Elige un binomio para analizar:</span>
+                    <div class="lab-presets" id="preset-buttons">
+                        <button class="preset-btn active" data-index="0">−5x<sup>3</sup> + 8y<sup>2</sup></button>
+                        <button class="preset-btn" data-index="1">+4a<sup>5</sup> − 9b<sup>3</sup></button>
+                        <button class="preset-btn" data-index="2">−12m<sup>2</sup> + 3n<sup>4</sup></button>
+                        <button class="preset-btn" data-index="3">+7p<sup>6</sup> − 2q<sup>3</sup></button>
+                    </div>
+                </div>
+
+                <!-- Escenario donde se renderiza el binomio -->
+                <div class="binomial-stage">
+                    <span class="stage-status" id="stage-status-badge">Modo Neutro (Negro)</span>
+                    <div class="binomial-display" id="binomial-display" aria-live="polite">
+                        <!-- Generado dinámicamente por JS -->
+                    </div>
+                </div>
+
+                <!-- Botones principales de acción -->
+                <div class="lab-main-actions">
+                    <button class="btn-action btn-colorize" id="btn-show-all">
+                        🎨 Identificar Partes / Colorear Todo
+                    </button>
+                    <button class="btn-action btn-reset-black" id="btn-reset-black">
+                        ⚫ Reiniciar a Negro
+                    </button>
+                </div>
+
+                <!-- Botones para resaltar categorías individuales -->
+                <div class="category-filters" role="group" aria-label="Filtrar por elemento">
+                    <button class="filter-btn" data-cat="signo">
+                        <span class="dot" style="background: var(--color-signo);"></span> Solo Signos
+                    </button>
+                    <button class="filter-btn" data-cat="coef">
+                        <span class="dot" style="background: var(--color-coef);"></span> Solo Coeficientes
+                    </button>
+                    <button class="filter-btn" data-cat="base">
+                        <span class="dot" style="background: var(--color-base);"></span> Solo Bases / Variables
+                    </button>
+                    <button class="filter-btn" data-cat="exp">
+                        <span class="dot" style="background: var(--color-exp);"></span> Solo Exponentes
+                    </button>
+                </div>
+
+                <!-- Caja de inspección dinámica -->
+                <div class="inspector-box" id="inspector-box">
+                    <div class="inspector-title" id="inspector-title">👆 Haz clic en "Identificar Partes" o toca cualquier símbolo del binomio</div>
+                    <div class="inspector-desc" id="inspector-desc">Al pasar el cursor o tocar un elemento, aquí verás su explicación detallada en este binomio.</div>
+                </div>
+
+                <!-- Leyenda interactiva -->
+                <div class="legend-grid">
+                    <div class="legend-card" data-legend-cat="signo">
+                        <div class="legend-swatch" style="background: var(--color-signo);"></div>
+                        <div>
+                            <strong style="color: var(--color-signo);">Signos (+ / −)</strong>
+                            <p style="font-size: 0.84rem; color: var(--text-muted);">Indican la polaridad de cada término y los separan entre sí.</p>
+                        </div>
+                    </div>
+                    <div class="legend-card" data-legend-cat="coef">
+                        <div class="legend-swatch" style="background: var(--color-coef);"></div>
+                        <div>
+                            <strong style="color: var(--color-coef);">Coeficientes</strong>
+                            <p style="font-size: 0.84rem; color: var(--text-muted);">Números que multiplican a las variables.</p>
+                        </div>
+                    </div>
+                    <div class="legend-card" data-legend-cat="base">
+                        <div class="legend-swatch" style="background: var(--color-base);"></div>
+                        <div>
+                            <strong style="color: var(--color-base);">Bases / Variables</strong>
+                            <p style="font-size: 0.84rem; color: var(--text-muted);">Letras que representan cantidades desconocidas.</p>
+                        </div>
+                    </div>
+                    <div class="legend-card" data-legend-cat="exp">
+                        <div class="legend-swatch" style="background: var(--color-exp);"></div>
+                        <div>
+                            <strong style="color: var(--color-exp);">Exponentes</strong>
+                            <p style="font-size: 0.84rem; color: var(--text-muted);">Potencias a las que está elevada cada base.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SECCIÓN 3: CLASIFICACIÓN DE EXPRESIONES ALGEBRAICAS
+             ====================================================================== -->
+        <section id="sec-clasificacion" class="section-panel">
+            <div class="card">
+                <h2 class="section-title">Clasificación según el Número de Términos</h2>
+                <p class="section-subtitle">Los signos <strong>+</strong> y <strong>−</strong> actúan como "fronteras" que dividen una expresión en términos.</p>
+
+                <div class="classification-grid">
+                    <!-- Monomio -->
+                    <div class="class-card">
+                        <div>
+                            <div class="class-header">
+                                <span class="class-name">Monomio</span>
+                                <span class="term-count-pill">1 término</span>
+                            </div>
+                            <p style="font-size: 0.92rem; color: var(--text-muted);">Consta de un solo término algebraico. No tiene sumas ni restas que lo dividan.</p>
+                        </div>
+                        <div class="class-example-box">7a<sup>2</sup></div>
+                    </div>
+
+                    <!-- Binomio -->
+                    <div class="class-card">
+                        <div>
+                            <div class="class-header">
+                                <span class="class-name">Binomio</span>
+                                <span class="term-count-pill">2 términos</span>
+                            </div>
+                            <p style="font-size: 0.92rem; color: var(--text-muted);">Está formado por la suma o resta de exactamente dos monomios.</p>
+                        </div>
+                        <div class="class-example-box">3x − 4y</div>
+                    </div>
+
+                    <!-- Trinomio -->
+                    <div class="class-card">
+                        <div>
+                            <div class="class-header">
+                                <span class="class-name">Trinomio</span>
+                                <span class="term-count-pill">3 términos</span>
+                            </div>
+                            <p style="font-size: 0.92rem; color: var(--text-muted);">Está compuesto por tres términos algebraicos unidos por signos + o −.</p>
+                        </div>
+                        <div class="class-example-box">x<sup>2</sup> + 5x + 6</div>
+                    </div>
+
+                    <!-- Polinomio -->
+                    <div class="class-card">
+                        <div>
+                            <div class="class-header">
+                                <span class="class-name">Polinomio</span>
+                                <span class="term-count-pill">4 o más términos</span>
+                            </div>
+                            <p style="font-size: 0.92rem; color: var(--text-muted);">Expresión general con varios términos (especialmente usada cuando tiene 4 o más).</p>
+                        </div>
+                        <div class="class-example-box">2x<sup>3</sup> − x<sup>2</sup> + 4x − 1</div>
+                    </div>
+                </div>
+
+                <!-- Separador Interactivo de Términos -->
+                <div class="splitter-box">
+                    <h3 style="font-size: 1.2rem; margin-bottom: 0.35rem;">✂️ Separador Visual de Términos</h3>
+                    <p style="font-size: 0.94rem; color: var(--text-muted);">Selecciona una expresión y pulsa el botón para ver cómo los signos <strong>+</strong> y <strong>−</strong> dividen cada término:</p>
+
+                    <div class="splitter-examples" id="splitter-presets">
+                        <button class="split-select-btn active" data-split-idx="0">9m<sup>4</sup></button>
+                        <button class="split-select-btn" data-split-idx="1">5x − 2y</button>
+                        <button class="split-select-btn" data-split-idx="2">a<sup>2</sup> + 6a − 9</button>
+                        <button class="split-select-btn" data-split-idx="3">4x<sup>3</sup> − 2x<sup>2</sup> + 7x − 5</button>
+                    </div>
+
+                    <div class="splitter-stage">
+                        <div class="terms-wrapper" id="terms-wrapper">
+                            <!-- Términos generados por JS -->
+                        </div>
+                        <div class="splitter-result-banner" id="splitter-result-banner"></div>
+                    </div>
+
+                    <div style="text-align: center;">
+                        <button class="btn-action btn-colorize" id="btn-toggle-split">
+                            ✂️ Separar y Contar Términos
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SECCIÓN 4: TEST DE EVALUACIÓN INTERACTIVO
+             ====================================================================== -->
+        <section id="sec-test" class="section-panel">
+            <div class="card">
+                <div class="quiz-header-bar">
+                    <div>
+                        <h2 class="section-title" style="margin-bottom: 0.15rem;">Test de Evaluación (8 Preguntas)</h2>
+                        <p style="font-size: 0.92rem; color: var(--text-muted);">Responde cada pregunta y recibe retroalimentación al instante.</p>
+                    </div>
+                    <div class="quiz-score-pill" id="quiz-score-pill">Progreso: 0 / 8 • Aciertos: 0</div>
+                </div>
+
+                <div class="progress-container" style="margin-bottom: 1.5rem;">
+                    <div class="progress-fill" id="quiz-progress-fill"></div>
+                </div>
+
+                <!-- Contenedor dinámico de las 8 preguntas -->
+                <div id="quiz-questions-container"></div>
+
+                <!-- Tarjeta de Resumen Final -->
+                <div class="final-summary-card" id="final-summary-card">
+                    <div style="font-size: 1.1rem; font-weight: 700; opacity: 0.9;">¡Has completado el test!</div>
+                    <div class="final-score-big" id="final-score-text">0 / 8</div>
+                    <p id="final-feedback-msg" style="max-width: 520px; margin: 0 auto; font-size: 1.05rem;"></p>
+                    <button class="btn-restart-quiz" id="btn-restart-quiz">
+                        🔄 Reiniciar Test con Orden Aleatorio
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Recurso Educativo Interactivo de Álgebra • Diseñado para estudiantes de secundaria
+    </footer>
+
+    <!-- ==========================================================================
+         LÓGICA DE LA APLICACIÓN (JAVASCRIPT PURO AUTOCONTENIDO)
+         ========================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* ----------------------------------------------------------------------
+               1. NAVEGACIÓN POR PESTAÑAS
+               ---------------------------------------------------------------------- */
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const sectionPanels = document.querySelectorAll('.section-panel');
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-target');
+
+                    tabButtons.forEach(b => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-selected', 'false');
+                    });
+                    sectionPanels.forEach(panel => panel.classList.remove('active'));
+
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-selected', 'true');
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+
+            /* ----------------------------------------------------------------------
+               2. LABORATORIO INTERACTIVO: ANATOMÍA DE UN BINOMIO
+               ---------------------------------------------------------------------- */
+            const binomialPresets = [
+                {
+                    name: "−5x³ + 8y²",
+                    tokens: [
+                        { text: "−", cat: "signo", title: "Signo Negativo (−)", desc: "Indica que el primer término (−5x³) tiene valor negativo." },
+                        { text: "5", cat: "coef",  title: "Coeficiente (5)", desc: "Factor numérico que multiplica a la potencia x³ en el primer término." },
+                        { text: "x", cat: "base",  title: "Base o Variable (x)", desc: "Primera incógnita o parte literal del binomio." },
+                        { text: "3", cat: "exp",   isSup: true, title: "Exponente (3)", desc: "Indica que la variable 'x' se multiplica por sí misma 3 veces (x · x · x)." },
+                        { isSpacer: true },
+                        { text: "+", cat: "signo", title: "Signo Positivo (+)", desc: "Separa los dos términos del binomio e indica que el segundo término es positivo." },
+                        { text: "8", cat: "coef",  title: "Coeficiente (8)", desc: "Factor numérico que multiplica a la potencia y² en el segundo término." },
+                        { text: "y", cat: "base",  title: "Base o Variable (y)", desc: "Segunda incógnita o parte literal del binomio." },
+                        { text: "2", cat: "exp",   isSup: true, title: "Exponente (2)", desc: "Indica que la variable 'y' está elevada al cuadrado (y · y)." }
+                    ]
+                },
+                {
+                    name: "+4a⁵ − 9b³",
+                    tokens: [
+                        { text: "+", cat: "signo", title: "Signo Positivo (+)", desc: "Indica que el primer término (+4a⁵) es positivo." },
+                        { text: "4", cat: "coef",  title: "Coeficiente (4)", desc: "Número que multiplica a la base 'a⁵'." },
+                        { text: "a", cat: "base",  title: "Base o Variable (a)", desc: "Parte literal del primer término." },
+                        { text: "5", cat: "exp",   isSup: true, title: "Exponente (5)", desc: "Indica que la base 'a' está elevada a la quinta potencia." },
+                        { isSpacer: true },
+                        { text: "−", cat: "signo", title: "Signo Negativo (−)", desc: "Separa ambos términos e indica que el segundo término (9b³) se resta o es negativo." },
+                        { text: "9", cat: "coef",  title: "Coeficiente (9)", desc: "Número que multiplica a la base 'b³'." },
+                        { text: "b", cat: "base",  title: "Base o Variable (b)", desc: "Parte literal del segundo término." },
+                        { text: "3", cat: "exp",   isSup: true, title: "Exponente (3)", desc: "Indica que la base 'b' está elevada al cubo." }
+                    ]
+                },
+                {
+                    name: "−12m² + 3n⁴",
+                    tokens: [
+                        { text: "−",  cat: "signo", title: "Signo Negativo (−)", desc: "Signo del primer término (−12m²)." },
+                        { text: "12", cat: "coef",  title: "Coeficiente (12)", desc: "Coeficiente numérico de dos cifras que multiplica a m²." },
+                        { text: "m",  cat: "base",  title: "Base o Variable (m)", desc: "Variable del primer término." },
+                        { text: "2",  cat: "exp",   isSup: true, title: "Exponente (2)", desc: "Exponente cuadrático de la variable 'm'." },
+                        { isSpacer: true },
+                        { text: "+",  cat: "signo", title: "Signo Positivo (+)", desc: "Signo de suma que separa al segundo término (+3n⁴)." },
+                        { text: "3",  cat: "coef",  title: "Coeficiente (3)", desc: "Coeficiente numérico del segundo término." },
+                        { text: "n",  cat: "base",  title: "Base o Variable (n)", desc: "Variable del segundo término." },
+                        { text: "4",  cat: "exp",   isSup: true, title: "Exponente (4)", desc: "Indica que 'n' se eleva a la cuarta potencia." }
+                    ]
+                },
+                {
+                    name: "+7p⁶ − 2q³",
+                    tokens: [
+                        { text: "+", cat: "signo", title: "Signo Positivo (+)", desc: "Indica que el primer término es positivo." },
+                        { text: "7", cat: "coef",  title: "Coeficiente (7)", desc: "Número que multiplica a p⁶." },
+                        { text: "p", cat: "base",  title: "Base o Variable (p)", desc: "Letra que representa la primera variable." },
+                        { text: "6", cat: "exp",   isSup: true, title: "Exponente (6)", desc: "Indica que 'p' está elevada a la sexta potencia." },
+                        { isSpacer: true },
+                        { text: "−", cat: "signo", title: "Signo Negativo (−)", desc: "Separa el segundo término e indica signo negativo." },
+                        { text: "2", cat: "coef",  title: "Coeficiente (2)", desc: "Número que multiplica a q³." },
+                        { text: "q", cat: "base",  title: "Base o Variable (q)", desc: "Letra que representa la segunda variable." },
+                        { text: "3", cat: "exp",   isSup: true, title: "Exponente (3)", desc: "Indica que 'q' está elevada al cubo." }
+                    ]
+                }
+            ];
+
+            let currentBinomialIdx = 0;
+            // colorMode puede ser: 'none' (negro), 'all' (todos los colores), 'signo', 'coef', 'base', 'exp'
+            let currentColorMode = 'none';
+
+            const binomialDisplay = document.getElementById('binomial-display');
+            const stageStatusBadge = document.getElementById('stage-status-badge');
+            const inspectorTitle = document.getElementById('inspector-title');
+            const inspectorDesc = document.getElementById('inspector-desc');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const presetButtons = document.querySelectorAll('.preset-btn');
+
+            function renderBinomial() {
+                const data = binomialPresets[currentBinomialIdx];
+                binomialDisplay.innerHTML = '';
+
+                data.tokens.forEach(token => {
+                    if (token.isSpacer) {
+                        const spacer = document.createElement('span');
+                        spacer.className = 'term-spacer';
+                        binomialDisplay.appendChild(spacer);
+                        return;
+                    }
+
+                    const span = document.createElement('span');
+                    span.className = 'alg-token';
+                    span.setAttribute('data-cat', token.cat);
+
+                    // Aplicar color según el modo activo
+                    if (currentColorMode === 'all' || currentColorMode === token.cat) {
+                        span.classList.add(`color-active-${token.cat}`);
+                    }
+
+                    if (token.isSup) {
+                        const sup = document.createElement('sup');
+                        sup.textContent = token.text;
+                        span.appendChild(sup);
+                    } else {
+                        span.textContent = token.text;
+                    }
+
+                    // Interacción al pasar cursor o hacer clic en un símbolo específico
+                    const inspectHandler = () => {
+                        inspectorTitle.textContent = token.title;
+                        inspectorDesc.textContent = token.desc;
+
+                        const colorMap = {
+                            signo: 'var(--color-signo)',
+                            coef:  'var(--color-coef)',
+                            base:  'var(--color-base)',
+                            exp:   'var(--color-exp)'
+                        };
+                        inspectorTitle.style.color = colorMap[token.cat];
+                    };
+
+                    span.addEventListener('mouseenter', inspectHandler);
+                    span.addEventListener('click', () => {
+                        // Al hacer clic en un token en modo negro, también resalta su categoría
+                        if (currentColorMode === 'none') {
+                            setColorMode(token.cat);
+                        }
+                        inspectHandler();
+                    });
+
+                    binomialDisplay.appendChild(span);
+                });
+
+                updateLabStatusUI();
+            }
+
+            function updateLabStatusUI() {
+                const statusLabels = {
+                    none:  'Modo Neutro (Negro Sólido)',
+                    all:   'Todos los Elementos Coloreados',
+                    signo: 'Resaltando: Signos',
+                    coef:  'Resaltando: Coeficientes',
+                    base:  'Resaltando: Bases / Variables',
+                    exp:   'Resaltando: Exponentes'
+                };
+                stageStatusBadge.textContent = statusLabels[currentColorMode];
+
+                filterButtons.forEach(btn => {
+                    const cat = btn.getAttribute('data-cat');
+                    btn.classList.toggle('active', currentColorMode === cat);
+                });
+            }
+
+            function setColorMode(mode) {
+                currentColorMode = mode;
+                renderBinomial();
+
+                if (mode === 'all') {
+                    inspectorTitle.style.color = 'var(--primary)';
+                    inspectorTitle.textContent = '✨ ¡Anatomía completa revelada!';
+                    inspectorDesc.textContent = 'Rojo = Signos | Azul = Coeficientes | Verde = Bases/Variables | Morado = Exponentes. Toca cualquiera para leer su función.';
+                } else if (mode === 'none') {
+                    inspectorTitle.style.color = 'var(--text-main)';
+                    inspectorTitle.textContent = '⚫ Expresión reiniciada a color negro';
+                    inspectorDesc.textContent = 'Pulsa "Identificar Partes / Colorear Todo" o elige una categoría individual abajo.';
+                }
+            }
+
+            // Eventos de botones del laboratorio
+            document.getElementById('btn-show-all').addEventListener('click', () => setColorMode('all'));
+            document.getElementById('btn-reset-black').addEventListener('click', () => setColorMode('none'));
+
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cat = btn.getAttribute('data-cat');
+                    setColorMode(currentColorMode === cat ? 'none' : cat);
+                });
+            });
+
+            // Clic en tarjetas de leyenda también filtra esa categoría
+            document.querySelectorAll('.legend-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const cat = card.getAttribute('data-legend-cat');
+                    setColorMode(cat);
+                });
+            });
+
+            presetButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    presetButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentBinomialIdx = parseInt(btn.getAttribute('data-index'), 10);
+                    currentColorMode = 'none'; // Inicia en negro al cambiar de ejemplo
+                    renderBinomial();
+                    inspectorTitle.style.color = 'var(--text-main)';
+                    inspectorTitle.textContent = 'Nuevo binomio cargado en negro neutro';
+                    inspectorDesc.textContent = 'Haz clic en "Identificar Partes / Colorear Todo" para distinguir sus elementos.';
+                });
+            });
+
+            // Inicializar laboratorio
+            renderBinomial();
+
+            /* ----------------------------------------------------------------------
+               3. SEPARADOR VISUAL DE TÉRMINOS (CLASIFICACIÓN)
+               ---------------------------------------------------------------------- */
+            const splitterData = [
+                {
+                    typeName: "Monomio (1 término)",
+                    terms: ["9m<sup>4</sup>"]
+                },
+                {
+                    typeName: "Binomio (2 términos)",
+                    terms: ["5x", "− 2y"]
+                },
+                {
+                    typeName: "Trinomio (3 términos)",
+                    terms: ["a<sup>2</sup>", "+ 6a", "− 9"]
+                },
+                {
+                    typeName: "Polinomio (4 términos)",
+                    terms: ["4x<sup>3</sup>", "− 2x<sup>2</sup>", "+ 7x", "− 5"]
+                }
+            ];
+
+            let currentSplitIdx = 0;
+            let isSeparated = false;
+
+            const termsWrapper = document.getElementById('terms-wrapper');
+            const splitterBanner = document.getElementById('splitter-result-banner');
+            const btnToggleSplit = document.getElementById('btn-toggle-split');
+            const splitPresetBtns = document.querySelectorAll('.split-select-btn');
+
+            function renderSplitter() {
+                const item = splitterData[currentSplitIdx];
+                termsWrapper.innerHTML = '';
+                termsWrapper.classList.toggle('separated', isSeparated);
+
+                item.terms.forEach((termHtml, i) => {
+                    const block = document.createElement('div');
+                    block.className = 'term-block';
+                    block.innerHTML = `
+                        <div>${termHtml}</div>
+                        <div class="term-label">Término ${i + 1}</div>
+                    `;
+                    termsWrapper.appendChild(block);
+                });
+
+                if (isSeparated) {
+                    splitterBanner.textContent = `Resultado: Tiene ${item.terms.length} término${item.terms.length > 1 ? 's' : ''} → Es un ${item.typeName}.`;
+                    btnToggleSplit.textContent = '🔗 Unir Expresión';
+                } else {
+                    splitterBanner.textContent = 'Pulsa el botón para dividir la expresión por sus signos.';
+                    btnToggleSplit.textContent = '✂️ Separar y Contar Términos';
+                }
+            }
+
+            btnToggleSplit.addEventListener('click', () => {
+                isSeparated = !isSeparated;
+                renderSplitter();
+            });
+
+            splitPresetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    splitPresetBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentSplitIdx = parseInt(btn.getAttribute('data-split-idx'), 10);
+                    isSeparated = false;
+                    renderSplitter();
+                });
+            });
+
+            renderSplitter();
+
+            /* ----------------------------------------------------------------------
+               4. TEST DE EVALUACIÓN INTERACTIVO (8 PREGUNTAS CON RETROALIMENTACIÓN)
+               ---------------------------------------------------------------------- */
+            const quizBank = [
+                {
+                    topic: "Elementos del Término",
+                    question: 'En el término algebraico <span class="math-inline">−9x<sup>4</sup></span>, ¿cuál es el <strong>coeficiente</strong>?',
+                    options: [
+                        "−9 (o el número 9 con signo negativo)",
+                        "4",
+                        "x",
+                        "x⁴"
+                    ],
+                    correctIndex: 0,
+                    explanation: "El coeficiente es el número que multiplica a la parte literal (variable), incluyendo su signo: −9. El 4 es el exponente y 'x' es la base."
+                },
+                {
+                    topic: "Exponentes",
+                    question: 'Observa el término <span class="math-inline">6m<sup>5</sup></span>. ¿Qué número representa el <strong>exponente</strong>?',
+                    options: [
+                        "6",
+                        "m",
+                        "5",
+                        "65"
+                    ],
+                    correctIndex: 2,
+                    explanation: "El exponente es el número pequeño colocado en la parte superior derecha de la base 'm', en este caso el 5."
+                },
+                {
+                    topic: "Base o Parte Literal",
+                    question: '¿Cuál es la <strong>base (variable)</strong> en la expresión <span class="math-inline">+12y<sup>3</sup></span>?',
+                    options: [
+                        "+12",
+                        "3",
+                        "y",
+                        "12"
+                    ],
+                    correctIndex: 2,
+                    explanation: "La base o parte literal es la letra que representa la cantidad desconocida, que en este término es 'y'."
+                },
+                {
+                    topic: "Coeficientes Invisibles",
+                    question: 'En el término <span class="math-inline">−a<sup>2</sup></span>, ¿cuál es el valor numérico de su <strong>coeficiente</strong>?',
+                    options: [
+                        "0",
+                        "2",
+                        "−1",
+                        "No tiene coeficiente"
+                    ],
+                    correctIndex: 2,
+                    explanation: "Cuando una letra aparece sola sin un número escrito delante, su coeficiente es 1. Como tiene signo menos, su coeficiente es −1."
+                },
+                {
+                    topic: "Clasificación por Términos",
+                    question: '¿Cómo se clasifica la expresión algebraica <span class="math-inline">4x<sup>2</sup> − 7y</span>?',
+                    options: [
+                        "Monomio",
+                        "Binomio",
+                        "Trinomio",
+                        "Constante numérica"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Tiene exactamente dos términos (4x² y −7y) separados por un signo menos, por lo tanto es un binomio."
+                },
+                {
+                    topic: "Clasificación por Términos",
+                    question: '¿Cuál de las siguientes expresiones corresponde a un <strong>trinomio</strong>?',
+                    options: [
+                        "8x³y²",
+                        "5a + 2b",
+                        "x² − 3x + 10",
+                        "m⁴ + m³ − m² + m − 1"
+                    ],
+                    correctIndex: 2,
+                    explanation: "La expresión x² − 3x + 10 tiene 3 términos (x², −3x y +10), lo que la define como un trinomio."
+                },
+                {
+                    topic: "Lenguaje Algebraico",
+                    question: '¿Cómo se escribe en lenguaje algebraico: <em>"El triple de un número aumentado en siete"</em>?',
+                    options: [
+                        "x³ + 7",
+                        "3x + 7",
+                        "3 + 7x",
+                        "3(x − 7)"
+                    ],
+                    correctIndex: 1,
+                    explanation: "'El triple de un número' significa multiplicar el número por 3 (3x), y 'aumentado en siete' significa sumar 7 (+ 7)."
+                },
+                {
+                    topic: "Signos y Términos",
+                    question: 'En la expresión <span class="math-inline">3p<sup>2</sup> − 6q + 4</span>, ¿cuál es el signo del <strong>segundo término</strong>?',
+                    options: [
+                        "Positivo (+)",
+                        "Negativo (−)",
+                        "No tiene signo",
+                        "Multiplicación (×)"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Los términos son: 1º (+3p²), 2º (−6q) y 3º (+4). El signo que precede al segundo término es negativo (−)."
+                }
+            ];
+
+            let shuffledQuestions = [];
+            let answeredCount = 0;
+            let correctCount = 0;
+
+            const quizContainer = document.getElementById('quiz-questions-container');
+            const scorePill = document.getElementById('quiz-score-pill');
+            const progressFill = document.getElementById('quiz-progress-fill');
+            const finalCard = document.getElementById('final-summary-card');
+            const finalScoreText = document.getElementById('final-score-text');
+            const finalFeedbackMsg = document.getElementById('final-feedback-msg');
+
+            function shuffleArray(array) {
+                const arr = [...array];
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                return arr;
+            }
+
+            function initQuiz() {
+                shuffledQuestions = shuffleArray(quizBank);
+                answeredCount = 0;
+                correctCount = 0;
+                finalCard.classList.remove('show');
+                updateQuizHeader();
+                renderQuizQuestions();
+            }
+
+            function updateQuizHeader() {
+                const total = shuffledQuestions.length;
+                scorePill.textContent = `Progreso: ${answeredCount} / ${total} • Aciertos: ${correctCount}`;
+                const percent = (answeredCount / total) * 100;
+                progressFill.style.width = `${percent}%`;
+            }
+
+            function renderQuizQuestions() {
+                quizContainer.innerHTML = '';
+                const optionLetters = ['A', 'B', 'C', 'D'];
+
+                shuffledQuestions.forEach((q, qIndex) => {
+                    const card = document.createElement('div');
+                    card.className = 'question-card';
+
+                    const optionsHtml = q.options.map((opt, optIdx) => `
+                        <button class="option-btn" data-q="${qIndex}" data-opt="${optIdx}">
+                            <span class="option-letter">${optionLetters[optIdx]}</span>
+                            <span>${opt}</span>
+                        </button>
+                    `).join('');
+
+                    card.innerHTML = `
+                        <div class="question-meta">Pregunta ${qIndex + 1} de ${shuffledQuestions.length} • ${q.topic}</div>
+                        <div class="question-text">${q.question}</div>
+                        <div class="options-list" id="opts-${qIndex}">
+                            ${optionsHtml}
+                        </div>
+                        <div class="feedback-box" id="fb-${qIndex}"></div>
+                    `;
+
+                    quizContainer.appendChild(card);
+                });
+
+                // Asignar eventos a los botones de opción
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.addEventListener('click', handleOptionClick);
+                });
+            }
+
+            function handleOptionClick(e) {
+                const clickedBtn = e.currentTarget;
+                const qIdx = parseInt(clickedBtn.getAttribute('data-q'), 10);
+                const selectedOpt = parseInt(clickedBtn.getAttribute('data-opt'), 10);
+                const questionObj = shuffledQuestions[qIdx];
+
+                const optsContainer = document.getElementById(`opts-${qIdx}`);
+                const allBtns = optsContainer.querySelectorAll('.option-btn');
+                const feedbackBox = document.getElementById(`fb-${qIdx}`);
+
+                // Deshabilitar todas las opciones de esta pregunta
+                allBtns.forEach(b => b.disabled = true);
+
+                const isCorrect = selectedOpt === questionObj.correctIndex;
+                answeredCount++;
+
+                if (isCorrect) {
+                    correctCount++;
+                    clickedBtn.classList.add('correct');
+                    feedbackBox.className = 'feedback-box show ok';
+                    feedbackBox.innerHTML = `<strong>✅ ¡Excelente!</strong> ${questionObj.explanation}`;
+                } else {
+                    clickedBtn.classList.add('incorrect');
+                    allBtns[questionObj.correctIndex].classList.add('correct');
+                    feedbackBox.className = 'feedback-box show fail';
+                    feedbackBox.innerHTML = `<strong>❌ Respuesta incorrecta.</strong> ${questionObj.explanation}`;
+                }
+
+                updateQuizHeader();
+
+                // Si terminó las 8 preguntas, mostrar tarjeta final
+                if (answeredCount === shuffledQuestions.length) {
+                    showFinalResults();
+                }
+            }
+
+            function showFinalResults() {
+                finalScoreText.textContent = `${correctCount} / ${shuffledQuestions.length}`;
+
+                if (correctCount === 8) {
+                    finalFeedbackMsg.textContent = "¡Puntaje perfecto! Dominas por completo los elementos y la clasificación de las expresiones algebraicas.";
+                } else if (correctCount >= 6) {
+                    finalFeedbackMsg.textContent = "¡Muy buen trabajo! Comprendes muy bien el tema. Revisa las explicaciones de las preguntas que fallaste para alcanzar la perfección.";
+                } else if (correctCount >= 4) {
+                    finalFeedbackMsg.textContent = "¡Buen intento! Te recomendamos practicar un poco más en el Laboratorio de Binomios y volver a intentarlo.";
+                } else {
+                    finalFeedbackMsg.textContent = "¡No te desanimes! Repasa la pestaña 1 y juega con los colores del Laboratorio en la pestaña 2 antes de repetir el test.";
+                }
+
+                finalCard.classList.add('show');
+                finalCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            document.getElementById('btn-restart-quiz').addEventListener('click', () => {
+                initQuiz();
+                document.getElementById('sec-test').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // Inicializar el cuestionario al cargar
+            initQuiz();
+        });
+    </script>
+</body>
+</html>
