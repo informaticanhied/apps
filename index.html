@@ -6,7 +6,6 @@
   <title>Portal de Recursos por Áreas</title>
   <style>
     :root {
-      --bg: #eef2ff;
       --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f0fdf4 50%, #fdf4ff 100%);
       --card: #ffffff;
       --text: #0f172a;
@@ -15,30 +14,20 @@
       --radius: 16px;
       --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
 
-      /* Paleta por área */
-      --c-mat: #2563eb;
-      --c-mat-soft: #eff6ff;
-      --c-mat-border: #bfdbfe;
-
-      --c-fis: #7c3aed;
-      --c-fis-soft: #f5f3ff;
-      --c-fis-border: #ddd6fe;
-
-      --c-qui: #059669;
-      --c-qui-soft: #ecfdf5;
-      --c-qui-border: #a7f3d0;
-
-      --c-soc: #d97706;
-      --c-soc-soft: #fffbeb;
-      --c-soc-border: #fde68a;
-
-      --c-eti: #db2777;
-      --c-eti-soft: #fdf2f8;
-      --c-eti-border: #fbcfe8;
-
-      --c-extra: #0891b2;
-      --c-extra-soft: #ecfeff;
-      --c-extra-border: #a5f3fc;
+      /* 13 paletas predefinidas para asignaturas */
+      --c-1: #2563eb; --c-1-soft: #eff6ff; --c-1-border: #bfdbfe;       /* Matemáticas */
+      --c-2: #7c3aed; --c-2-soft: #f5f3ff; --c-2-border: #ddd6fe;       /* Física */
+      --c-3: #059669; --c-3-soft: #ecfdf5; --c-3-border: #a7f3d0;       /* Química */
+      --c-4: #d97706; --c-4-soft: #fffbeb; --c-4-border: #fde68a;       /* Sociales */
+      --c-5: #db2777; --c-5-soft: #fdf2f8; --c-5-border: #fbcfe8;       /* Ética */
+      --c-6: #0891b2; --c-6-soft: #ecfeff; --c-6-border: #a5f3fc;       /* Tecnología e Informática */
+      --c-7: #dc2626; --c-7-soft: #fef2f2; --c-7-border: #fecaca;       /* Biología */
+      --c-8: #9333ea; --c-8-soft: #faf5ff; --c-8-border: #e9d5ff;       /* Artes */
+      --c-9: #ea580c; --c-9-soft: #fff7ed; --c-9-border: #fed7aa;       /* Recreación y Deportes */
+      --c-10: #4f46e5; --c-10-soft: #eef2ff; --c-10-border: #c7d2fe;    /* Religión */
+      --c-11: #65a30d; --c-11-soft: #f7fee7; --c-11-border: #d9f99d;    /* Inglés */
+      --c-12: #0d9488; --c-12-soft: #f0fdfa; --c-12-border: #99f6e4;    /* Lengua Castellana */
+      --c-13: #475569; --c-13-soft: #f8fafc; --c-13-border: #cbd5e1;    /* Asignatura 13 */
     }
 
     * {
@@ -57,7 +46,7 @@
     }
 
     .container {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
     }
 
@@ -111,14 +100,14 @@
     .quick-nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .quick-nav a {
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      padding: 0.42rem 0.85rem;
+      padding: 0.38rem 0.75rem;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
@@ -140,9 +129,9 @@
     }
 
     .area-card {
-      --area-color: var(--c-extra);
-      --area-soft: var(--c-extra-soft);
-      --area-border: var(--c-extra-border);
+      --area-color: var(--c-1);
+      --area-soft: var(--c-1-soft);
+      --area-border: var(--c-1-border);
 
       background: var(--card);
       border: 1px solid var(--area-border);
@@ -161,41 +150,19 @@
       box-shadow: 0 14px 28px rgba(15, 23, 42, 0.11);
     }
 
-    .area-card.tema-matematicas {
-      --area-color: var(--c-mat);
-      --area-soft: var(--c-mat-soft);
-      --area-border: var(--c-mat-border);
-    }
-
-    .area-card.tema-fisica {
-      --area-color: var(--c-fis);
-      --area-soft: var(--c-fis-soft);
-      --area-border: var(--c-fis-border);
-    }
-
-    .area-card.tema-quimica {
-      --area-color: var(--c-qui);
-      --area-soft: var(--c-qui-soft);
-      --area-border: var(--c-qui-border);
-    }
-
-    .area-card.tema-sociales {
-      --area-color: var(--c-soc);
-      --area-soft: var(--c-soc-soft);
-      --area-border: var(--c-soc-border);
-    }
-
-    .area-card.tema-etica {
-      --area-color: var(--c-eti);
-      --area-soft: var(--c-eti-soft);
-      --area-border: var(--c-eti-border);
-    }
-
-    .area-card.tema-extra {
-      --area-color: var(--c-extre);
-      --area-soft: var(--c-extra-soft);
-      --area-border: var(--c-extra-border);
-    }
+    .tema-1  { --area-color: var(--c-1);  --area-soft: var(--c-1-soft);  --area-border: var(--c-1-border); }
+    .tema-2  { --area-color: var(--c-2);  --area-soft: var(--c-2-soft);  --area-border: var(--c-2-border); }
+    .tema-3  { --area-color: var(--c-3);  --area-soft: var(--c-3-soft);  --area-border: var(--c-3-border); }
+    .tema-4  { --area-color: var(--c-4);  --area-soft: var(--c-4-soft);  --area-border: var(--c-4-border); }
+    .tema-5  { --area-color: var(--c-5);  --area-soft: var(--c-5-soft);  --area-border: var(--c-5-border); }
+    .tema-6  { --area-color: var(--c-6);  --area-soft: var(--c-6-soft);  --area-border: var(--c-6-border); }
+    .tema-7  { --area-color: var(--c-7);  --area-soft: var(--c-7-soft);  --area-border: var(--c-7-border); }
+    .tema-8  { --area-color: var(--c-8);  --area-soft: var(--c-8-soft);  --area-border: var(--c-8-border); }
+    .tema-9  { --area-color: var(--c-9);  --area-soft: var(--c-9-soft);  --area-border: var(--c-9-border); }
+    .tema-10 { --area-color: var(--c-10); --area-soft: var(--c-10-soft); --area-border: var(--c-10-border); }
+    .tema-11 { --area-color: var(--c-11); --area-soft: var(--c-11-soft); --area-border: var(--c-11-border); }
+    .tema-12 { --area-color: var(--c-12); --area-soft: var(--c-12-soft); --area-border: var(--c-12-border); }
+    .tema-13 { --area-color: var(--c-13); --area-soft: var(--c-13-soft); --area-border: var(--c-13-border); }
 
     .area-header {
       display: flex;
@@ -288,230 +255,240 @@
   <div class="container">
     <header>
       <h1>Directorio de Recursos por Áreas</h1>
-      <p>Selecciona un tema o materia para abrir la página correspondiente.</p>
+      <p>Selecciona un tema o asignatura para abrir la página correspondiente.</p>
       <div class="toolbar">
         <input
           type="search"
           id="buscador"
           class="search-input"
-          placeholder="Buscar tema o área (ej. porcentajes, física, reales)..."
-          aria-label="Buscar tema o área"
+          placeholder="Buscar tema o asignatura (ej. porcentajes, biología, inglés)..."
+          aria-label="Buscar tema o asignatura"
         />
-        <nav class="quick-nav" aria-label="Atajos por área">
-          <a href="#matematicas">Matemáticas</a>
-          <a href="#fisica">Física</a>
-          <a href="#quimica">Química</a>
-          <a href="#sociales">Sociales</a>
-          <a href="#etica">Ética</a>
-        </nav>
+        <nav id="atajos-rapidos" class="quick-nav" aria-label="Atajos por asignatura"></nav>
       </div>
     </header>
 
-    <main id="contenedor-areas" class="grid">
-      <!-- BLOQUE 1: MATEMÁTICAS Y APLICACIONES -->
-      <section class="area-card tema-matematicas" id="matematicas" data-area="matematicas y aplicaciones">
-        <div class="area-header">
-          <h2 class="area-title">Matemáticas</h2>
-          <span class="area-badge">Matemáticas</span>
-        </div>
-        <ul class="link-list">
-          
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/MATEMATICAS/FigGeo.html" target="_blank" rel="noopener noreferrer"">
-              <span>Partes Figura Geométrica</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-           <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/MATEMATICAS/naturales.html" target="_blank" rel="noopener noreferrer"">
-              <span>Números Naturales</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/MATEMATICAS/racionales.html" target="_blank" rel="noopener noreferrer"">
-              <span>Números Racionales</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/MATEMATICAS/reales.html" target="_blank" rel="noopener noreferrer"">
-              <span>Números Reales</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/MATEMATICAS/jerarquia.html" target="_blank" rel="noopener noreferrer"">
-              <span>Jerarquía de las operaciones</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/MATEMATICAS/signosRelacion.html" target="_blank" rel="noopener noreferrer"">
-              <span>Signos de relación</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/MATEMATICAS/Porcentajes.html" target="_blank" rel="noopener noreferrer">
-              <span>Porcentajes</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/MATEMATICAS/division.html" target="_blank" rel="noopener noreferrer">
-              <span>División</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/MATEMATICAS/ExpAlgebraica.html" target="_blank" rel="noopener noreferrer">
-              <span>Expresión Algebráica</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <!-- BLOQUE 2: FÍSICA -->
-      <section class="area-card tema-fisica" id="fisica" data-area="fisica">
-        <div class="area-header">
-          <h2 class="area-title">Física</h2>
-          <span class="area-badge">Física</span>
-        </div>
-        <ul class="link-list">
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/FISICA/LanzamientoParabolico.html" target="_blank" rel="noopener noreferrer">
-              <span>lanzamiento Parabólico</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/FISICA/Vector2D.html" target="_blank" rel="noopener noreferrer">
-              <span>Vector 2D</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-         
-        </ul>
-      </section>
-
-      <!-- BLOQUE 3: QUÍMICA -->
-      <section class="area-card tema-quimica" id="quimica" data-area="quimica">
-        <div class="area-header">
-          <h2 class="area-title">Química</h2>
-          <span class="area-badge">Química</span>
-        </div>
-        <ul class="link-list">
-          <li class="link-item">
-            <a href="https://periodic-table.rsc.org/">
-              <span>Tabla periódica y elementos</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/QUIMICA/CapaValencia.html" target="_blank" rel="noopener noreferrer">
-              <span>Capa de Valencia</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <!-- BLOQUE 4: SOCIALES -->
-      <section class="area-card tema-sociales" id="sociales" data-area="sociales">
-        <div class="area-header">
-          <h2 class="area-title">Sociales</h2>
-          <span class="area-badge">Sociales</span>
-        </div>
-        <ul class="link-list">
-          <li class="link-item">
-            <a href="https://www.oldmapsonline.org/en/Central_America#position=5.2906/13.28/-82.59&amp;year=901" target="_blank" rel="noopener noreferrer">
-              <span>Mapas Linea temporal</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/SOCIALES/WWII.html" target="_blank" rel="noopener noreferrer">
-              <span>Segunda Guerra Mundial</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-      <!-- BLOQUE 5: ÉTICA -->
-      <section class="area-card tema-etica" id="etica" data-area="etica">
-        <div class="area-header">
-          <h2 class="area-title">Ética</h2>
-          <span class="area-badge">Ética</span>
-        </div>
-        <ul class="link-list">
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/ETICA/Simeticas.html" target="_blank" rel="noopener noreferrer">
-              <span>Toma de decisiones éticas</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-
-       <!-- BLOQUE 6: TECNOLOGÍA E INFORMÁTICA -->
-      <section class="area-card tema-extra" id="extra" data-area="Extra">
-        <div class="area-header">
-          <h2 class="area-title">Tecnología e Informática</h2>
-          <span class="area-badge">Tecnología e Informática</span>
-        </div>
-        <ul class="link-list">
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/TECNOLOGIA/Resistores.html" target="_blank" rel="noopener noreferrer">
-              <span>Resistores</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-          <li class="link-item">
-            <a href="https://informaticanhied.github.io/apps/APPS/TECNOLOGIA/CompuertasLogicas.html" target="_blank" rel="noopener noreferrer">
-              <span>Compuertas Lógicas</span>
-              <span class="link-meta">Abrir →</span>
-            </a>
-          </li>
-        </ul>
-      </section>
-    </main>
+    <main id="contenedor-areas" class="grid"></main>
 
     <div id="sin-resultados" class="empty-msg">
-      No se encontraron temas o áreas que coincidan con tu búsqueda.
+      No se encontraron temas o asignaturas que coincidan con tu búsqueda.
     </div>
 
     <footer>
-      Archivo único index.html · Cada bloque cuenta con su propia paleta de color.
+      Archivo único index.html · 12 asignaturas configuradas (cupo hasta 13).
     </footer>
   </div>
 
   <script>
+    /**
+     * Solo edita los arreglos "enlaces" de cada asignatura:
+     * { titulo: "Nombre del recurso", url: "https://..." }
+     */
+    const ASIGNATURAS = [
+      {
+        id: "matematicas",
+        nombre: "Matemáticas",
+        tema: "tema-1",
+        enlaces: [
+          { titulo: "Partes Figura Geométrica", url: "https://informaticanhied.github.io/apps/APPS/MATEMATICAS/FigGeo.html" },
+          { titulo: "Números Naturales", url: "https://informaticanhied.github.io/apps/APPS/MATEMATICAS/naturales.html" },
+          { titulo: "Números Racionales", url: "https://informaticanhied.github.io/apps/APPS/MATEMATICAS/racionales.html" },
+          { titulo: "Números Reales", url: "https://informaticanhied.github.io/apps/APPS/MATEMATICAS/reales.html" },
+          { titulo: "Jerarquía de las operaciones", url: "https://informaticanhied.github.io/apps/APPS/MATEMATICAS/jerarquia.html" },
+          { titulo: "Signos de relación", url: "https://informaticanhied.github.io/apps/APPS/MATEMATICAS/signosRelacion.html" },
+          { titulo: "Porcentajes", url: "https://informaticanhied.github.io/apps/APPS/MATEMATICAS/Porcentajes.html" },
+          { titulo: "División", url: "https://informaticanhied.github.io/apps/APPS/MATEMATICAS/division.html" },
+          { titulo: "Expresión Algebráica", url: "https://informaticanhied.github.io/apps/APPS/MATEMATICAS/ExpAlgebraica.html" }
+        ]
+      },
+      {
+        id: "fisica",
+        nombre: "Física",
+        tema: "tema-2",
+        enlaces: [
+          { titulo: "Lanzamiento Parabólico", url: "https://informaticanhied.github.io/apps/APPS/FISICA/LanzamientoParabolico.html" },
+          { titulo: "Vector 2D", url: "https://informaticanhied.github.io/apps/APPS/FISICA/Vector2D.html" }
+        ]
+      },
+      {
+        id: "quimica",
+        nombre: "Química",
+        tema: "tema-3",
+        enlaces: [
+          { titulo: "Tabla periódica y elementos", url: "https://periodic-table.rsc.org/" },
+          { titulo: "Capa de Valencia", url: "https://informaticanhied.github.io/apps/APPS/QUIMICA/CapaValencia.html" }
+        ]
+      },
+      {
+        id: "sociales",
+        nombre: "Sociales",
+        tema: "tema-4",
+        enlaces: [
+          { titulo: "Mapas Línea temporal", url: "https://www.oldmapsonline.org/en/Central_America#position=5.2906/13.28/-82.59&year=901" },
+          { titulo: "Segunda Guerra Mundial", url: "https://informaticanhied.github.io/apps/APPS/SOCIALES/WWII.html" }
+        ]
+      },
+      {
+        id: "etica",
+        nombre: "Ética",
+        tema: "tema-5",
+        enlaces: [
+          { titulo: "Toma de decisiones éticas", url: "https://informaticanhied.github.io/apps/APPS/ETICA/Simeticas.html" }
+        ]
+      },
+      {
+        id: "tecnologia",
+        nombre: "Tecnología e Informática",
+        tema: "tema-6",
+        enlaces: [
+          { titulo: "Resistores", url: "https://informaticanhied.github.io/apps/APPS/TECNOLOGIA/Resistores.html" },
+          { titulo: "Compuertas Lógicas", url: "https://informaticanhied.github.io/apps/APPS/TECNOLOGIA/CompuertasLogicas.html" }
+        ]
+      },
+      {
+        id: "biologia",
+        nombre: "Biología",
+        tema: "tema-7",
+        enlaces: [
+          // { titulo: "Nombre del recurso", url: "https://..." }
+        ]
+      },
+      {
+        id: "artes",
+        nombre: "Artes",
+        tema: "tema-8",
+        enlaces: [
+          // { titulo: "Nombre del recurso", url: "https://..." }
+        ]
+      },
+      {
+        id: "recreacion-deportes",
+        nombre: "Recreación y Deportes",
+        tema: "tema-9",
+        enlaces: [
+          // { titulo: "Nombre del recurso", url: "https://..." }
+        ]
+      },
+      {
+        id: "religion",
+        nombre: "Religión",
+        tema: "tema-10",
+        enlaces: [
+          // { titulo: "Nombre del recurso", url: "https://..." }
+        ]
+      },
+      {
+        id: "ingles",
+        nombre: "Inglés",
+        tema: "tema-11",
+        enlaces: [
+          // { titulo: "Nombre del recurso", url: "https://..." }
+        ]
+      },
+      {
+        id: "lengua-castellana",
+        nombre: "Lengua Castellana",
+        tema: "tema-12",
+        enlaces: [
+          // { titulo: "Nombre del recurso", url: "https://..." }
+        ]
+      }
+      // Cupo #13 disponible con "tema-13"
+    ].slice(0, 13);
+
+    const contenedor = document.getElementById("contenedor-areas");
+    const atajos = document.getElementById("atajos-rapidos");
     const buscador = document.getElementById("buscador");
-    const tarjetas = document.querySelectorAll(".area-card");
     const sinResultados = document.getElementById("sin-resultados");
 
+    function normalizar(texto) {
+      return (texto || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function renderizarPortal() {
+      contenedor.innerHTML = "";
+      atajos.innerHTML = "";
+
+      ASIGNATURAS.forEach((asig) => {
+        const navLink = document.createElement("a");
+        navLink.href = `#${asig.id}`;
+        navLink.textContent = asig.nombre;
+        atajos.appendChild(navLink);
+
+        const section = document.createElement("section");
+        section.className = `area-card ${asig.tema}`;
+        section.id = asig.id;
+        section.dataset.area = normalizar(asig.nombre);
+
+        const header = document.createElement("div");
+        header.className = "area-header";
+
+        const h2 = document.createElement("h2");
+        h2.className = "area-title";
+        h2.textContent = asig.nombre;
+
+        const badge = document.createElement("span");
+        badge.className = "area-badge";
+        badge.textContent = asig.nombre;
+
+        header.append(h2, badge);
+
+        const ul = document.createElement("ul");
+        ul.className = "link-list";
+
+        (asig.enlaces || []).forEach((enlace) => {
+          const li = document.createElement("li");
+          li.className = "link-item";
+
+          const a = document.createElement("a");
+          a.href = enlace.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+
+          const spanTitulo = document.createElement("span");
+          spanTitulo.textContent = enlace.titulo;
+
+          const spanMeta = document.createElement("span");
+          spanMeta.className = "link-meta";
+          spanMeta.textContent = "Abrir →";
+
+          a.append(spanTitulo, spanMeta);
+          li.appendChild(a);
+          ul.appendChild(li);
+        });
+
+        section.append(header, ul);
+        contenedor.appendChild(section);
+      });
+    }
+
+    renderizarPortal();
+
+    const tarjetas = document.querySelectorAll(".area-card");
+
     buscador.addEventListener("input", () => {
-      const termino = buscador.value.trim().toLowerCase();
+      const termino = normalizar(buscador.value);
       let areasVisibles = 0;
 
       tarjetas.forEach((tarjeta) => {
-        const nombreArea = (tarjeta.dataset.area || "").toLowerCase();
+        const nombreArea = tarjeta.dataset.area || "";
         const items = tarjeta.querySelectorAll(".link-item");
         let coincidenciasEnArea = 0;
 
         const areaCoincide = termino === "" || nombreArea.includes(termino);
 
         items.forEach((item) => {
-          const textoEnlace = item.textContent.toLowerCase();
+          const textoEnlace = normalizar(item.textContent);
           const coincide = areaCoincide || textoEnlace.includes(termino);
           item.style.display = coincide ? "" : "none";
           if (coincide) coincidenciasEnArea++;
         });
 
-        const mostrarTarjeta = coincidenciasEnArea > 0;
+        const mostrarTarjeta = areaCoincide || coincidenciasEnArea > 0;
         tarjeta.style.display = mostrarTarjeta ? "" : "none";
         if (mostrarTarjeta) areasVisibles++;
       });
